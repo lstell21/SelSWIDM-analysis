@@ -406,7 +406,7 @@ regression_analyses <- function(ss_data) {
   model3_quasi <- glm(
     net.dynamic.pct.rec ~
       nb.isselective +
-      nb.d1,
+      nb.d,
     family = quasibinomial,
     data = ss_data
   )
@@ -430,7 +430,7 @@ regression_analyses <- function(ss_data) {
     net.dynamic.pct.rec ~
       nb.isselective +
       nb.N +
-      nb.d1 +
+      nb.d +
       nb.alpha +
       nb.omega +
       nb.gamma +
@@ -442,7 +442,7 @@ regression_analyses <- function(ss_data) {
     net.dynamic.pct.rec ~ 
       nb.isselective +
       nb.N +
-      nb.d1 +
+      nb.d +
       nb.alpha +
       nb.omega +
       nb.gamma +
@@ -453,22 +453,22 @@ regression_analyses <- function(ss_data) {
       #     1. are not significant at the 0.001 level
       #     2. estimate > 0.01 && R^2 increase < 0.01
       # nb.N*nb.isselective +         # estimate > 0.01 && R^2 increase < 0.01
-      nb.N*nb.d1 +                  
+      nb.N*nb.d +
       # nb.N*nb.alpha +             # p > 0.001
       # nb.N*nb.omega +               # estimate > 0.01 && R^2 increase < 0.01
       # nb.N*nb.gamma +               # estimate < 0.01 && R^2 increase < 0.01 
       # nb.N*nb.sigma +               # estimate < 0.01 && R^2 increase < 0.01
       
-      # nb.isselective*nb.d1 +      # p > 0.001
+      # nb.isselective*nb.d +      # p > 0.001
       # nb.isselective*nb.alpha +     # estimate < 0.01 && R^2 increase < 0.01
       # nb.isselective*nb.omega +     # estimate < 0.01 && R^2 increase < 0.01
       # nb.isselective*nb.gamma +   # p > 0.001
       # nb.isselective*nb.sigma +   # p > 0.001
       
-      # nb.d1*nb.alpha +                  
-      # nb.d1*nb.omega +              # estimate < 0.01 && R^2 increase < 0.01
-      nb.d1*nb.gamma +
-      # nb.d1*nb.sigma +              # estimate < 0.01 && R^2 increase < 0.01
+      # nb.d*nb.alpha +
+      # nb.d*nb.omega +              # estimate < 0.01 && R^2 increase < 0.01
+      nb.d*nb.gamma +
+      # nb.d*nb.sigma +              # estimate < 0.01 && R^2 increase < 0.01
       
       # nb.alpha*nb.omega +           # estimate < 0.01 && R^2 increase < 0.01
        nb.alpha*nb.gamma +

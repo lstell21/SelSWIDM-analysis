@@ -129,7 +129,7 @@ list(
   ### local vs. global information x network size ----
   tar_target(
     plot_c3_me_01,
-    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.d1", 
+    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.d", 
                                                          mod = "nb.N",
                                                          mod_bins = seq(80, 480, 80),
                                                          mod_group = 1,
@@ -144,7 +144,7 @@ list(
   ### local vs. global information x infectivity ----
   tar_target(
     plot_c3_me_02,
-    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.d1", 
+    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.d", 
                                                          mod = "nb.gamma",
                                                          mod_bins = seq(0.1, 0.4, 0.05),
                                                          mod_group = 2,
@@ -372,7 +372,7 @@ list(
     plot_app_c30,
     ss_data_filtered %>% 
       mutate(
-        nb.d.bin = cut(nb.alpha, 
+        nb.d.bin = cut(nb.d, 
                        breaks = seq(0.0, 1.0, length.out = 6),
                        include.lowest = TRUE,
                        labels = c("d = 0.0-0.2",

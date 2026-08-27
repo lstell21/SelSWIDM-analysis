@@ -139,13 +139,13 @@ variable_names <- c(
   "(Intercept)" = "Intercept",
   "nb.isselective" = "Selective Contact Reduction (s)",
   "nb.N" = "Network Size (N)",
-  "nb.d1" = "Weight of Local Risk Perception (d)",
+  "nb.d" = "Weight of Local Risk Perception (d)",
   "nb.alpha" = "Preferred Proportion of Closed Triads (α)",
   "nb.omega" = "Likelihood of ties similar in risk perception (ω)",
   "nb.gamma" = "Disease Infectivity (γ)",
   "nb.sigma" = "Disease Severity (σ)",
-  "nb.N:nb.d1" = "Network Size × Local Risk (N × d1)",
-  "nb.d1:nb.gamma" = "Local Risk × Infectivity (d1 × γ)",
+  "nb.N:nb.d" = "Network Size × Local Risk (N × d)",
+  "nb.d:nb.gamma" = "Local Risk × Infectivity (d × γ)",
   "nb.alpha:nb.gamma" = "Clustering × Infectivity (α × γ)",
   "nb.omega:nb.gamma" = "Homophily × Infectivity (ω × γ)"
 )
@@ -283,8 +283,7 @@ ss_data_filtered <- tar_read(ss_data_filtered, store = here::here("_targets")) %
   mutate(
     `Contact reduction` = factor(if_else(nb.selective == "true", "selective", "random")),
     `Average risk perception (r)` = nb.r.sigma.av,
-    `Weight for perceived risk of infection (d_1)` = nb.d1,
-    `Weight for perceived prevalence (d_2)` = nb.d2,
+    `Weight for perceived risk of infection (d)` = nb.d,
     `Preferred proportion of closed triads (/alpha)` = nb.alpha,
     `Clustering coefficient at outbreak` = net.clustering.pre.epidemic.av,
     `Likelihood of ties similar in risk perception` = nb.omega,
@@ -297,8 +296,7 @@ ss_data_filtered <- tar_read(ss_data_filtered, store = here::here("_targets")) %
   select(
     `Contact reduction`,
     `Average risk perception (r)`,
-    `Weight for perceived risk of infection (d_1)`,
-    `Weight for perceived prevalence (d_2)`,
+    `Weight for perceived risk of infection (d)`,
     `Preferred proportion of closed triads (/alpha)`,
     `Clustering coefficient at outbreak`,
     `Likelihood of ties similar in risk perception`,
