@@ -281,7 +281,11 @@ library(summarytools)
 
 ss_data_filtered <- tar_read(ss_data_filtered, store = here::here("_targets")) %>%
   mutate(
-    `Contact reduction` = factor(if_else(nb.selective == "true", "selective", "random")),
+    # extend_data() in R/00_data-wrangling.R already maps true/false to
+    # selective/random, so re-testing == "true" here sent every row to
+    # "random". factor() also normalises the read path: the merge branch
+    # returns a factor, the cached-CSV branch a character vector.
+    `Contact reduction` = factor(nb.selective),
     `Average risk perception (r)` = nb.r.sigma.av,
     `Weight for perceived risk of infection (d)` = nb.d,
     `Preferred proportion of closed triads (/alpha)` = nb.alpha,
