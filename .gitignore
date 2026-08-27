@@ -53,7 +53,10 @@ rsconnect/
 SelSWIDM_files/*
 data/
 plots/
-reports/
+# reports/ holds the report SOURCE that _targets.R renders -- track the .qmd,
+# ignore only what quarto generates into it
+reports/*.html
+reports/*_files/
 _targets/
 renv/library/
 renv/cache/
