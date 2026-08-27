@@ -50,7 +50,7 @@ fontsize: 11pt
 #| fig-cap: "Change of homophily during outbreaks."
 #| label: fig-c1
 
-tar_read(plot_c1, store = here::here("_targets"))
+tar_read(plot_c1_1, store = here::here("_targets"))
 ```
 
 ```{r c1-meandiff-homophily}
@@ -61,7 +61,7 @@ tar_read(plot_c1, store = here::here("_targets"))
 
 test_c1 <- tar_read(test_c1, store = here::here("_targets"))
 
-if (test_c1$method == "Wilcoxon rank sum test with continuity correction") {
+if (grepl("Wilcoxon", test_c1$method)) {
   cat("A ", test_c1$method, " was conducted to compare homophily at the last time step of an outbreak between networks with agents reducing contacts selectively (Median = ", round(test_c1$desc_group1$median, 3), ") and randomly (Median = ", round(test_c1$desc_group2$median, 3), "). The test revelealed a significant difference between the two groups, U = ", round(test_c1$U, 3), ", Z = ", round(test_c1$Z, 3), ifelse(test_c1$Z == 8, " (assumed)", ""), ", p = ", round(test_c1$`p-value`, 3), ", r = ", round(test_c1$`effect size (r)`, 3), ".", sep = "")
 } else {
   cat("A ", test_c1$method, " was conducted to compare homophily at the last time step of an outbreak between networks with agents reducing contacts selectively (M =", round(test_c1$desc_group1$mean, 3), ", SD = ", round(test_c1$desc_group1$sd, 3), " and randomly (M = ", round(test_c1$desc_group2$mean, 3), ", SD = ", round(test_c1$desc_group1$sd, 3), "). The test revelealed a significant difference between the two groups, t(", test_c1$df,") = ", round(test_c1$t, 3), ", p = ", round(test_c1$`p-value`, 3), ", d = ", round(test_c1$`effect size (cohen_d)`, 3), ".", sep = "")
@@ -89,7 +89,7 @@ tar_read(plot_c2, store = here::here("_targets"))
 
 test_c2 <- tar_read(test_c2, store = here::here("_targets"))
 
-if (test_c2$method == "Wilcoxon rank sum test with continuity correction") {
+if (grepl("Wilcoxon", test_c2$method)) {
   cat("A ", test_c2$method, " was conducted to compare final outbreak size between networks with agents reducing contacts selectively (Median = ", round(test_c2$desc_group1$median, 3), ") and randomly (Median = ", round(test_c2$desc_group2$median, 3), "). The test revelealed a significant difference between the two groups, U = ", round(test_c2$U, 3), ", Z = ", round(test_c2$Z, 3), ifelse(test_c2$Z == 8, " (assumed)", ""), ", p = ", round(test_c2$`p-value`, 3), ", r = ", round(test_c2$`effect size (r)`, 3), ".", sep = "")
 } else {
   cat("A ", test_c2$method, " was conducted to compare final outbreak size between networks with agents reducing contacts selectively (M =", round(test_c2$desc_group1$mean, 3), ", SD = ", round(test_c2$desc_group1$sd, 3), " and randomly (M = ", round(test_c2$desc_group2$mean, 3), ", SD = ", round(test_c2$desc_group1$sd, 3), "). The test revelealed a significant difference between the two groups, t(", test_c2$df,") = ", round(test_c2$t, 3), ", p = ", round(test_c2$`p-value`, 3), ", d = ", round(test_c2$`effect size (cohen_d)`, 3), ".", sep = "")
