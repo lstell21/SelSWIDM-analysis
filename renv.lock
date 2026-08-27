@@ -123,12 +123,10 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "R",
         "Rcpp",
         "stats",
         "utils"
-      ],
-      "Hash": "4ac8e423216b8b70cb9653d1b3f71eb9"
+      ]
     },
     "SparseM": {
       "Package": "SparseM",
@@ -998,26 +996,24 @@
     },
     "igraph": {
       "Package": "igraph",
-      "Version": "2.1.1",
+      "Version": "2.3.3",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "Matrix",
-        "R",
         "cli",
-        "cpp11",
-        "grDevices",
         "graphics",
+        "grDevices",
         "lifecycle",
         "magrittr",
-        "methods",
+        "Matrix",
         "pkgconfig",
         "rlang",
         "stats",
         "utils",
-        "vctrs"
-      ],
-      "Hash": "c03878b48737a0e2da3b772d7b2e22da"
+        "vctrs",
+        "methods",
+        "cpp11"
+      ]
     },
     "insight": {
       "Package": "insight",
@@ -1146,18 +1142,16 @@
     },
     "lobstr": {
       "Package": "lobstr",
-      "Version": "1.1.2",
+      "Version": "1.2.1",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "R",
-        "cpp11",
         "crayon",
         "methods",
         "prettyunits",
-        "rlang"
-      ],
-      "Hash": "f2a94f8fc9db382a642e965339635ad6"
+        "rlang",
+        "cpp11"
+      ]
     },
     "lubridate": {
       "Package": "lubridate",
@@ -1174,15 +1168,14 @@
     },
     "magick": {
       "Package": "magick",
-      "Version": "2.8.5",
+      "Version": "2.9.1",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
         "Rcpp",
-        "curl",
-        "magrittr"
-      ],
-      "Hash": "9bba16130de599cfe8e6a644911d7f32"
+        "magrittr",
+        "curl"
+      ]
     },
     "magrittr": {
       "Package": "magrittr",
@@ -1358,21 +1351,19 @@
     },
     "pander": {
       "Package": "pander",
-      "Version": "0.6.5",
+      "Version": "0.6.6",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "R",
-        "Rcpp",
-        "digest",
         "grDevices",
         "graphics",
         "methods",
+        "utils",
         "stats",
+        "digest",
         "tools",
-        "utils"
-      ],
-      "Hash": "737924139a1e4fc96356ff377c754c35"
+        "Rcpp"
+      ]
     },
     "patchwork": {
       "Package": "patchwork",
@@ -1444,10 +1435,8 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "R",
         "Rcpp"
-      ],
-      "Hash": "6b8177fd19982f0020743fadbfdbd933"
+      ]
     },
     "polynom": {
       "Package": "polynom",
@@ -1630,18 +1619,16 @@
     },
     "readxl": {
       "Package": "readxl",
-      "Version": "1.4.3",
+      "Version": "1.5.0",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "R",
         "cellranger",
-        "cpp11",
-        "progress",
         "tibble",
-        "utils"
-      ],
-      "Hash": "8cf9c239b96df1bbb133b74aef77ad0a"
+        "utils",
+        "cpp11",
+        "progress"
+      ]
     },
     "rematch": {
       "Package": "rematch",
