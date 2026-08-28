@@ -1329,12 +1329,10 @@
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
-        "R",
         "Rcpp",
-        "curl",
-        "magrittr"
-      ],
-      "Hash": "08bc94aee802d6c774a48d734355e190"
+        "magrittr",
+        "curl"
+      ]
     },
     "magrittr": {
       "Package": "magrittr",

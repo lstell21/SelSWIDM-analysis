@@ -14,6 +14,12 @@
 
 library(renv)
 
+# jsonlite is used below to read the lockfile, but a clean renv library does
+# not have it yet -- without this the script aborts before installing anything.
+if (!requireNamespace("jsonlite", quietly = TRUE)) {
+  renv::install("jsonlite", prompt = FALSE)
+}
+
 # ---- Helpers ----
 
 lib_path <- renv::paths$library()
@@ -65,6 +71,9 @@ build_record <- function(pkg) {
   req_fields <- c("Imports", "Depends", "LinkingTo")
   reqs <- character()
   for (f in req_fields) {
+    # desc[, f] errors with 'subscript out of bounds' when the field is absent,
+    # which aborts build_record() and silently skips the lockfile entry
+    if (!(f %in% colnames(desc))) next
     val <- desc[, f]
     if (!is.na(val) && val != "") {
       deps <- trimws(strsplit(val, ",")[[1]])

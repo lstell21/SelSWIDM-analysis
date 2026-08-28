@@ -21,10 +21,18 @@ read_and_merge_csvs <- function(filename, merge_root_dir = MERGE_ROOT_DIR) {
     # add nb.N from config.properties
     cfgFilepath <- paste(d, "/config.properties", sep = "")
     configFile <- readLines(cfgFilepath)
-    nbNLine <- grep("nb.N=", configFile, value = TRUE)
+    # Anchor the match: an unanchored "nb.N=" also matches nb.N.random.min,
+    # commented-out settings, and any comment quoting the key -- and strsplit()
+    # then takes whichever matched first, silently yielding NA for every row.
+    nbNLine <- grep("^nb\\.N=", configFile, value = TRUE)
     if (length(nbNLine) > 0) {
-      nbN <- as.numeric(strsplit(nbNLine, "=")[[1]][2])
+      nbN <- as.numeric(sub("^nb\\.N=", "", nbNLine[1]))
+      if (is.na(nbN)) {
+        stop("could not parse nb.N from ", cfgFilepath, ": '", nbNLine[1], "'")
+      }
       csvContent$nb.N <- nbN
+    } else {
+      stop("no nb.N= setting found in ", cfgFilepath)
     } 
     
     if (is.null(merged)) {
