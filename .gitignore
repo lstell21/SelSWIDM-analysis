@@ -71,3 +71,4 @@ _extensions/*
 
 
 .posit/assistant
+.vscode/settings.json
