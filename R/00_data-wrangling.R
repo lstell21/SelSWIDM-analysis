@@ -6,6 +6,28 @@ RS_DATA_COMPLETE_PATH <- "./data/round-summary-complete.csv"
 RS_DATA_FILTERED_PATH <- "./data/round-summary-filtered.csv"
 
 
+# DESIGNS ----
+# Each simulation batch is a separate design with its own split directory and
+# its own merge cache. The pipeline previously handled one batch at a time,
+# which meant hot-swapping data/split and renaming the outputs by hand.
+# Registering designs here lets them live side by side; add a row to run a
+# further batch (a restricted-prior design, say) without touching anything else.
+DESIGNS <- list(
+  main = list(split = "./data/split",       prefix = "./data/"),
+  w0   = list(split = "./data/runB/merged", prefix = "./data/runB/")
+)
+
+# Merge-cache path for one design. Deliberately consistent with the constants
+# above, so the "main" design reuses a merge that already exists.
+design_cache_path <- function(design, type = c("simulation", "round"), filter) {
+  type <- match.arg(type)
+  d <- DESIGNS[[design]]
+  if (is.null(d)) stop("unknown design: ", design, call. = FALSE)
+  paste0(d$prefix, type, "-summary-",
+         if (filter) "filtered" else "complete", ".csv")
+}
+
+
 # LOCAL HELPER FUNCTIONS ----
 
 # Recursively reads and merges all CSVs
@@ -71,10 +93,11 @@ extend_data <- function(data, type = "ss") {
 }
 
 # Merges simulation summary data, if no such data already exists
-merge_ss_data <- function(ss_data_path, filter) {
-  
+merge_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
+
   # read
-  ss_data <- read_and_merge_csvs(gsub("-(complete|filtered)", "", basename(ss_data_path)))
+  ss_data <- read_and_merge_csvs(gsub("-(complete|filtered)", "", basename(ss_data_path)),
+                                 merge_root_dir = merge_root)
   
   # extend
   ss_data <- extend_data(ss_data, type = "ss")
@@ -95,10 +118,12 @@ merge_ss_data <- function(ss_data_path, filter) {
 }
 
 # Merges round summary data, if no such data already exists
-merge_rs_data <- function(rs_data_path, filter) {
-  
+merge_rs_data <- function(rs_data_path, filter, merge_root = MERGE_ROOT_DIR,
+                          ss_filtered_path = SS_DATA_FILTERED_PATH) {
+
   # read
-  rs_data <- read_and_merge_csvs(gsub("-(complete|filtered)", "", basename(rs_data_path)))
+  rs_data <- read_and_merge_csvs(gsub("-(complete|filtered)", "", basename(rs_data_path)),
+                                 merge_root_dir = merge_root)
   
   # extend
   rs_data <- extend_data(rs_data, type = "rs")
@@ -106,7 +131,7 @@ merge_rs_data <- function(rs_data_path, filter) {
   # filter
   if (filter) {
     rs_data <- rs_data %>% 
-      filter(sim.cnt %in% unique(read_ss_data_filtered()$sim.cnt))
+      filter(sim.cnt %in% unique(read_ss_data(ss_filtered_path, TRUE, merge_root)$sim.cnt))
   }
   
   # write
@@ -120,12 +145,12 @@ merge_rs_data <- function(rs_data_path, filter) {
 # ss_data_path  - path to the simulation summary CSV file to be imported
 # filter        - flag indicating whether to filter out negligible data, consisting of
 #                   1. disconnected networks
-read_ss_data <- function(ss_data_path, filter) {
-  
+read_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
+
   # read
   if (!file.exists(ss_data_path)) {
     message(ss_data_path, " not yet merged. Starting to merge ...")
-    ss_data <- merge_ss_data(ss_data_path, filter)
+    ss_data <- merge_ss_data(ss_data_path, filter, merge_root)
     message("Merge complete.")
   } else {
     message("Starting to read already merged ", ss_data_path, " ...")
@@ -141,12 +166,13 @@ read_ss_data <- function(ss_data_path, filter) {
 # rs_data_path  - path to the round summary CSV file to be imported
 # filter        - flag indicating whether to filter out negligible data, consisting of
 #                   1. disconnected networks -- realized via simulation IDs (sim.cnt) taken from filtered simulation summary data
-read_rs_data <- function(rs_data_path, filter) {
-  
+read_rs_data <- function(rs_data_path, filter, merge_root = MERGE_ROOT_DIR,
+                         ss_filtered_path = SS_DATA_FILTERED_PATH) {
+
   # read
   if (!file.exists(rs_data_path)) {
     message(rs_data_path, " not yet merged. Starting to merge ...")
-    rs_data <- merge_rs_data(rs_data_path, filter)
+    rs_data <- merge_rs_data(rs_data_path, filter, merge_root, ss_filtered_path)
     message("Merge complete.")
   } else {
     message("Starting to read already merged ", rs_data_path, " ...")
@@ -180,4 +206,20 @@ read_rs_data_complete <- function() {
 # Reads filtered round summary data
 read_rs_data_filtered <- function() {
   return(read_rs_data(RS_DATA_FILTERED_PATH, filter = TRUE))
+}
+
+
+# Reads simulation summary data for a registered design
+read_ss_data_design <- function(design, filter) {
+  read_ss_data(design_cache_path(design, "simulation", filter),
+               filter,
+               DESIGNS[[design]]$split)
+}
+
+# Reads round summary data for a registered design
+read_rs_data_design <- function(design, filter) {
+  read_rs_data(design_cache_path(design, "round", filter),
+               filter,
+               DESIGNS[[design]]$split,
+               design_cache_path(design, "simulation", TRUE))
 }

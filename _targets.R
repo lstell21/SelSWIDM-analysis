@@ -474,6 +474,99 @@ list(
   ),
   
   
+  # omega = 0 design (Run B) ----
+  # Registered as design "w0" in R/00_data-wrangling.R: reads from
+  # data/runB/merged, caches its own merge under data/runB/.
+  tar_target(
+    ss_data_w0_filtered,
+    read_ss_data_design("w0", TRUE)
+  ),
+  tar_target(
+    ss_data_w0_complete,
+    read_ss_data_design("w0", FALSE)
+  ),
+  tar_target(
+    rs_data_w0_filtered,
+    read_rs_data_design("w0", TRUE)
+  ),
+
+  ## C1 without baseline homophily: is homophily generated at all? ----
+  tar_target(
+    test_c1_w0,
+    compare_groups(
+      homophily_at_outbreak_end(rs_data_w0_filtered, 1),
+      homophily_at_outbreak_end(rs_data_w0_filtered, 0),
+      is_correlation = TRUE
+    )
+  ),
+  ## C2 without baseline homophily: does it reduce outbreak size? ----
+  tar_target(
+    test_c2_w0,
+    compare_groups(
+      ss_data_w0_filtered %>% filter(nb.isselective == 1) %>% pull(net.dynamic.pct.rec),
+      ss_data_w0_filtered %>% filter(nb.isselective == 0) %>% pull(net.dynamic.pct.rec)
+    )
+  ),
+  ## Regression with the omega terms dropped ----
+  tar_target(
+    test_c3_w0,
+    regression_analyses_no_omega(
+      ss_data_w0_filtered %>%
+        mutate(
+          net.dynamic.pct.rec = net.dynamic.pct.rec/100,
+          nb.isselective_scaled = scale(nb.isselective)
+        )
+    )
+  ),
+  ## Control: the main design under the same reduced specification ----
+  tar_target(
+    test_c3_main_reduced,
+    regression_main_reduced(
+      ss_data_filtered %>%
+        mutate(
+          net.dynamic.pct.rec = net.dynamic.pct.rec/100,
+          nb.isselective_scaled = scale(nb.isselective)
+        )
+    )
+  ),
+
+  ## figures ----
+  tar_target(
+    plot_w0_c1_1,
+    rs_data_w0_filtered %>% plot_change_homophily()
+  ),
+  tar_target(
+    export_plot_w0_c1_1,
+    plot_w0_c1_1 %>% export_plots("w0_c1_1_change_homophily", 1800, 1000)
+  ),
+  tar_target(
+    plot_w0_c2,
+    ss_data_w0_filtered %>% plot_violin(x_var    = "nb.selective",
+                                        y_var    = "net.dynamic.pct.rec",
+                                        x_name   = "Contact reduction",
+                                        y_name   = "Final outbreak size",
+                                        show_p   = FALSE)
+  ),
+  tar_target(
+    export_plot_w0_c2,
+    plot_w0_c2 %>% export_plots("w0_c2_final_size", 1800, 1000)
+  ),
+  tar_target(
+    plot_w0_c3_me_03,
+    test_c3_w0$models[["model2"]] %>% plot_marginal_effects(pred = "nb.alpha",
+                                                            mod = "nb.gamma",
+                                                            mod_bins = seq(0.1, 0.4, 0.05),
+                                                            mod_group = 2,
+                                                            labels = list("x" = "Preferred proportion of closed triads (α)",
+                                                                          "y" = "Final outbreak size",
+                                                                          "color" = "Disease\ninfectivity (γ)"))
+  ),
+  tar_target(
+    export_plot_w0_c3_me_03,
+    plot_w0_c3_me_03 %>% export_plots("w0_c3_me_03_alphagamma", 1500, 1000)
+  ),
+
+
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
   
