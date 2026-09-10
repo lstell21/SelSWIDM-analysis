@@ -56,6 +56,8 @@ plots/
 # reports/ holds the report SOURCE that _targets.R renders -- track the .qmd,
 # ignore only what quarto generates into it
 reports/*.html
+# working notes and memos: kept beside the analysis, deliberately not tracked
+reports/memo/
 reports/*_files/
 _targets/
 renv/library/
