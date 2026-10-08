@@ -1,0 +1,356 @@
+# Model specification and the analyses built on it.
+#
+# Two changes to the published specification live here.
+#
+# 1. alpha enters as a natural spline, interacted with gamma. The observed
+#    relationship between preferred clustering and outbreak size is
+#    non-monotone -- it rises to a peak near alpha = 0.45 at low and moderate
+#    infectivity and falls steeply above it at every infectivity -- which a
+#    single slope cannot represent. alpha_bins_by_gamma() is the shape-free
+#    check: it makes no assumption about functional form at all.
+#
+# 2. Interactions involving selective contact reduction (s) are screened on
+#    significance (p < 0.001) and magnitude (|estimate| > 0.01 per SD of the
+#    continuous variable) only, without the delta pseudo-R2 > 0.01 test the
+#    structural interactions face. The s effect explains almost nothing in
+#    variance terms (a model with s alone has pseudo-R2 = 0.000), so the R2
+#    test removes every s interaction regardless of the evidence.
+#    screen_s_interactions() applies the rule as a forward screen against the
+#    final specification and is the record of which terms it admits.
+
+
+ALPHA_SPLINE <- "ns(nb.alpha, df = 4)"
+
+# Final specification, main design. The s interactions are the ones the
+# forward screen admits against this base, in order (see screen_s_main).
+MAIN_TERMS <- c(
+  "nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.gamma", "nb.sigma",
+  ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"),
+  "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma",
+  "nb.isselective:nb.omega", "nb.isselective:nb.alpha", "nb.isselective:nb.N"
+)
+
+# Final specification, omega = 0 design. Terms involving omega are inestimable
+# because omega is constant; s x gamma is the only s interaction admitted.
+W0_TERMS <- c(
+  "nb.isselective", "nb.N", "nb.d", "nb.gamma", "nb.sigma",
+  ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"),
+  "nb.N:nb.d", "nb.d:nb.gamma",
+  "nb.isselective:nb.gamma"
+)
+
+# Base used inside strata of omega: no omega terms (omega is near-constant
+# within a band) and no s interactions, so the s coefficient is the average
+# effect of s within the band.
+STRATUM_TERMS <- c(
+  "nb.isselective", "nb.N", "nb.d", "nb.gamma", "nb.sigma",
+  ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"),
+  "nb.N:nb.d", "nb.d:nb.gamma"
+)
+
+CENTER_VARS <- c("nb.isselective", "nb.N", "nb.d", "nb.d1", "nb.alpha",
+                 "nb.omega", "nb.gamma", "nb.sigma")
+
+OMEGA_BANDS <- list(c(0, 0.05), c(0.05, 0.15), c(0.15, 0.35),
+                    c(0.35, 0.65), c(0.65, 0.85), c(0.85, 1.01))
+OMEGA_BAND_LABELS <- c("< 0.05", "0.05-0.15", "0.15-0.35",
+                       "0.35-0.65", "0.65-0.85", "> 0.85")
+ALPHA_BANDS <- list(c(0, 0.2), c(0.2, 0.4), c(0.4, 0.6), c(0.6, 0.8), c(0.8, 1.01))
+ALPHA_BAND_LABELS <- c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")
+
+
+# helpers ----
+
+make_formula <- function(terms, response = "net.dynamic.pct.rec") {
+  as.formula(paste(response, "~", paste(terms, collapse = " + ")))
+}
+
+fit_quasi <- function(terms, data) {
+  # The formula is built here and written into the call, so that its environment
+  # holds `data`: ggeffects re-reads the raw predictors from there whenever the
+  # model frame only holds the spline basis.
+  f <- make_formula(terms)
+  environment(f) <- environment()
+  eval(bquote(glm(.(f), family = quasibinomial, data = data)))
+}
+
+# Mean-centres the predictors so that main effects in a model with interactions
+# describe the average case rather than the other variable at zero. Centring is
+# a reparameterisation: predictions, interaction coefficients and fit are
+# unchanged. Constant columns (omega in the omega = 0 design) centre to zero.
+center_predictors <- function(data, vars = CENTER_VARS) {
+  for (v in intersect(vars, names(data))) data[[v]] <- data[[v]] - mean(data[[v]])
+  data
+}
+
+# Outcome expected on the 0-1 scale.
+as_proportion <- function(data) {
+  data %>% mutate(net.dynamic.pct.rec = net.dynamic.pct.rec / 100)
+}
+
+block_test <- function(full, reduced) {
+  a <- anova(reduced, full, test = "F")
+  # these p-values underflow double precision, so log10(p) is kept as well
+  data.frame(df = a$Df[2], df_resid = a$`Resid. Df`[2], F = a$F[2], p = a$`Pr(>F)`[2],
+             log10_p = pf(a$F[2], a$Df[2], a$`Resid. Df`[2], lower.tail = FALSE,
+                          log.p = TRUE) / log(10))
+}
+
+
+# regression tables ----
+
+# Fits a specification on centred predictors and returns everything a results
+# table needs: the linear coefficients, joint F-tests for the spline blocks
+# (eight spline coefficients are not readable individually), and pseudo-R2.
+table_model <- function(terms, data) {
+  dc <- center_predictors(data)
+  m  <- fit_quasi(terms, dc)
+  m0 <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = dc)
+  co <- as.data.frame(summary(m)$coefficients)
+  co$term <- rownames(co)
+  co <- co[!grepl("ns\\(", co$term), ]
+  names(co)[1:4] <- c("estimate", "se", "t", "p")
+
+  blocks <- NULL
+  if (ALPHA_SPLINE %in% terms) {
+    no_int   <- setdiff(terms, paste0(ALPHA_SPLINE, ":nb.gamma"))
+    no_alpha <- setdiff(no_int, ALPHA_SPLINE)
+    m_no_int   <- fit_quasi(no_int, dc)
+    m_no_alpha <- fit_quasi(no_alpha, dc)
+    blocks <- rbind(
+      cbind(block = "alpha (spline and its interaction with gamma)",
+            block_test(m, m_no_alpha)),
+      cbind(block = "alpha x gamma (spline)", block_test(m, m_no_int))
+    )
+  }
+  list(model = m, coefficients = co, blocks = blocks,
+       pseudo_r2 = 1 - deviance(m) / deviance(m0), n = nrow(dc))
+}
+
+
+# screening record ----
+
+# Forward screen: each round tests every remaining candidate against the base
+# plus the terms already admitted, admits the one with the smallest p if it
+# passes, and stops when none does. Testing candidates only one at a time
+# against the base can admit terms that fail once the others are in the model
+# (s x d did: p = 0.00014 alone, 0.0076 next to s x omega and s x alpha), so
+# every admitted term here meets the rule in the final model. Returns each
+# candidate's test from the last round it took part in.
+#
+# The magnitude test is applied per standard deviation of each continuous
+# variable in the term (s stays 0/1). On raw units it would depend on the unit:
+# s x N is -0.0005 per agent but -0.06 per SD of N, and N x d, which the
+# original screen retained, is -0.002 per unit but about -0.07 per SD.
+per_sd <- function(term, data) {
+  vars <- strsplit(term, ":", fixed = TRUE)[[1]]
+  prod(vapply(vars, function(v) if (v == "nb.isselective") 1 else sd(data[[v]]), numeric(1)))
+}
+
+screen_s_interactions <- function(data, base_terms, candidates) {
+  m0 <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = data)
+  r2 <- function(m) 1 - deviance(m) / deviance(m0)
+  admitted <- character(0)
+  out <- NULL
+  round <- 0
+  repeat {
+    round <- round + 1
+    remaining <- setdiff(candidates, admitted)
+    if (length(remaining) == 0) break
+    current <- c(base_terms, admitted)
+    mb <- fit_quasi(current, data)
+    tests <- do.call(rbind, lapply(remaining, function(tm) {
+      m  <- fit_quasi(c(current, tm), data)
+      co <- summary(m)$coefficients[tm, ]
+      std <- co[1] * per_sd(tm, data)
+      data.frame(term = tm, round = round, estimate = co[1], estimate_per_sd = std,
+                 se = co[2], p = co[4], delta_r2 = r2(m) - r2(mb),
+                 passes = unname(co[4] < 0.001 & abs(std) > 0.01))
+    }))
+    best <- tests[tests$passes, ]
+    if (nrow(best) == 0) {
+      out <- rbind(out, transform(tests, admitted = FALSE))
+      break
+    }
+    pick <- best$term[which.min(best$p)]
+    admitted <- c(admitted, pick)
+    out <- rbind(out, transform(tests[tests$term == pick, ], admitted = TRUE))
+  }
+  out$passes <- NULL
+  rownames(out) <- NULL
+  out
+}
+
+S_CANDIDATES <- c("nb.isselective:nb.omega", "nb.isselective:nb.alpha",
+                  "nb.isselective:nb.gamma", "nb.isselective:nb.N",
+                  "nb.isselective:nb.d", "nb.isselective:nb.sigma")
+
+
+# conjecture 2: the omega gradient ----
+
+# Effect of s fitted separately within bands of omega. dvar lets the same
+# function run on the preprint data, which predates the single nb.d weight.
+omega_gradient <- function(data, dvar = "nb.d") {
+  terms <- gsub("nb.d", dvar, STRATUM_TERMS, fixed = TRUE)
+  rows <- do.call(rbind, lapply(seq_along(OMEGA_BANDS), function(i) {
+    b <- OMEGA_BANDS[[i]]
+    d <- data %>% filter(nb.omega >= b[1], nb.omega < b[2])
+    co <- summary(fit_quasi(terms, d))$coefficients["nb.isselective", ]
+    data.frame(band = OMEGA_BAND_LABELS[i], n = nrow(d),
+               estimate = co[1], se = co[2], p = co[4])
+  }))
+  rows$share <- rows$n / sum(rows$n)
+  pooled <- summary(fit_quasi(terms, data))$coefficients["nb.isselective", ]
+  list(bands = rows,
+       pooled = unname(pooled[1]),
+       weighted_sum = sum(rows$share * rows$estimate),
+       share_above_015 = sum(rows$share[3:6]))
+}
+
+# The omega = 0 design fitted with the same within-stratum specification, so
+# its estimate sits on the same footing as the bands as the endpoint at omega 0.
+omega_zero_endpoint <- function(data_w0) {
+  co <- summary(fit_quasi(STRATUM_TERMS, data_w0))$coefficients["nb.isselective", ]
+  data.frame(band = "omega = 0", n = nrow(data_w0),
+             estimate = co[1], se = co[2], p = co[4])
+}
+
+# Is the connectivity exclusion balanced between the two arms within each band?
+exclusion_balance <- function(data_complete, var, bands, labels) {
+  do.call(rbind, lapply(seq_along(bands), function(i) {
+    b <- bands[[i]]
+    d <- data_complete %>% filter(.data[[var]] >= b[1], .data[[var]] < b[2]) %>%
+      mutate(excluded = net.pathlength.pre.epidemic.av >= 100)
+    by_arm <- d %>% group_by(nb.isselective) %>% summarise(x = mean(excluded), .groups = "drop")
+    data.frame(band = labels[i], n = nrow(d),
+               excluded_pct = 100 * mean(d$excluded),
+               gap_pp = 100 * diff(by_arm$x[order(by_arm$nb.isselective)]))
+  }))
+}
+
+
+# conjecture 3: the clustering clause ----
+
+alpha_stratified_s <- function(data_filtered, data_complete) {
+  terms <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma",
+             "nb.sigma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
+  do.call(rbind, lapply(seq_along(ALPHA_BANDS), function(i) {
+    b  <- ALPHA_BANDS[[i]]
+    d  <- data_filtered %>% filter(nb.alpha >= b[1], nb.alpha < b[2])
+    dc <- data_complete %>% filter(nb.alpha >= b[1], nb.alpha < b[2])
+    co <- summary(fit_quasi(terms, d))$coefficients["nb.isselective", ]
+    data.frame(band = ALPHA_BAND_LABELS[i], n = nrow(d),
+               estimate = co[1], se = co[2], p = co[4],
+               excluded_pct = 100 * (1 - nrow(d) / nrow(dc)))
+  }))
+}
+
+# s x alpha within the alpha range the connectivity exclusion leaves untouched.
+# The 0.5 cut is where the exclusion begins; it was chosen after seeing that.
+s_alpha_restricted <- function(data, cut = 0.5) {
+  m <- fit_quasi(MAIN_TERMS, center_predictors(data %>% filter(nb.alpha < cut)))
+  co <- summary(m)$coefficients["nb.isselective:nb.alpha", ]
+  data.frame(estimate = co[1], se = co[2], t = co[3], p = co[4],
+             df = df.residual(m), n = nrow(data %>% filter(nb.alpha < cut)))
+}
+
+
+# figure 3c: shape-free check ----
+
+# alpha in bins, every other parameter at its mean, fitted separately within
+# each gamma band. No functional form is imposed on alpha.
+alpha_bins_by_gamma <- function(data) {
+  gs <- seq(0.10, 0.35, 0.05)
+  do.call(rbind, lapply(gs, function(g0) {
+    d <- data %>% filter(nb.gamma >= g0, nb.gamma < g0 + 0.05) %>%
+      mutate(ab = cut(nb.alpha, seq(0, 0.9, 0.1), include.lowest = TRUE)) %>%
+      filter(!is.na(ab)) %>% mutate(ab = droplevels(ab))
+    m <- glm(net.dynamic.pct.rec ~ ab + nb.isselective + nb.N + nb.d + nb.omega +
+               nb.sigma + nb.gamma, family = quasibinomial, data = d)
+    nd <- d %>% group_by(ab) %>% summarise(alpha = mean(nb.alpha), n = n(), .groups = "drop") %>%
+      mutate(nb.isselective = mean(d$nb.isselective), nb.N = mean(d$nb.N),
+             nb.d = mean(d$nb.d), nb.omega = mean(d$nb.omega),
+             nb.sigma = mean(d$nb.sigma), nb.gamma = g0 + 0.025)
+    pr <- predict(m, nd, type = "link", se.fit = TRUE)
+    nd %>% mutate(gamma_band = sprintf("%.2f-%.2f", g0, g0 + 0.05),
+                  fit = 100 * plogis(pr$fit),
+                  lo  = 100 * plogis(pr$fit - 1.96 * pr$se.fit),
+                  hi  = 100 * plogis(pr$fit + 1.96 * pr$se.fit)) %>%
+      filter(n >= 100) %>%
+      select(gamma_band, ab, alpha, n, fit, lo, hi)
+  }))
+}
+
+
+# figures ----
+
+plot_omega_gradient <- function(gradient, endpoint) {
+  d <- rbind(gradient$bands[, c("band", "estimate", "se")],
+             endpoint[, c("band", "estimate", "se")])
+  d$band <- factor(d$band, levels = c("omega = 0", OMEGA_BAND_LABELS),
+                   labels = c("ω = 0", OMEGA_BAND_LABELS))
+  d$design <- ifelse(d$band == "ω = 0", "ω fixed at 0 (separate design)",
+                     "main design, within bands of ω")
+  ggplot(d, aes(band, estimate, colour = design)) +
+    geom_hline(yintercept = 0, colour = "grey55") +
+    geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
+                  width = 0.15, linewidth = 0.6) +
+    geom_point(size = 2.8) +
+    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"),
+                                          c("main design, within bands of ω",
+                                            "ω fixed at 0 (separate design)"))) +
+    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
+         y = "Effect of selective contact
+reduction (log-odds)", colour = NULL) +
+    theme_minimal() +
+    theme(legend.position = "bottom", text = element_text(size = 12),
+          axis.title = element_text(face = "bold"))
+}
+
+plot_omega_gradient_replication <- function(gradient_main, gradient_preprint) {
+  d <- rbind(cbind(gradient_main$bands, data = "re-run reported here (47,624)"),
+             cbind(gradient_preprint$bands, data = "earlier batch (94,881)"))
+  d$band <- factor(d$band, levels = OMEGA_BAND_LABELS)
+  ggplot(d, aes(band, estimate, colour = data, group = data)) +
+    geom_hline(yintercept = 0, colour = "grey55") +
+    geom_line(position = position_dodge(0.3), alpha = 0.6) +
+    geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
+                  width = 0.13, position = position_dodge(0.3), linewidth = 0.6) +
+    geom_point(position = position_dodge(0.3), size = 2.6) +
+    scale_colour_manual(values = c("re-run reported here (47,624)" = "#1B5E9B",
+                                   "earlier batch (94,881)" = "#C1272D")) +
+    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
+         y = "Effect of selective contact
+reduction (log-odds)", colour = NULL) +
+    theme_minimal() +
+    theme(legend.position = "bottom", text = element_text(size = 12),
+          axis.title = element_text(face = "bold"))
+}
+
+plot_alpha_bins_by_gamma <- function(bins) {
+  ggplot(bins, aes(alpha, fit, colour = gamma_band, fill = gamma_band)) +
+    annotate("rect", xmin = 0.5, xmax = 0.9, ymin = -Inf, ymax = Inf,
+             fill = "grey50", alpha = 0.08) +
+    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
+    geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
+    scale_colour_viridis_d(option = "plasma", end = 0.9, direction = -1) +
+    scale_fill_viridis_d(option = "plasma", end = 0.9, direction = -1) +
+    labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"),
+         y = "Final outbreak size (%)",
+         colour = expression("Infectivity (" * gamma * ")"),
+         fill = expression("Infectivity (" * gamma * ")")) +
+    theme_minimal() +
+    theme(legend.position = "right", text = element_text(size = 12),
+          axis.title = element_text(face = "bold"))
+}
+
+
+# preprint data ----
+
+# The batch reported in the accepted extended abstract. It is the cached,
+# already-wrangled merge, so nb.selective is "selective"/"random" rather than
+# the raw "true"/"false", and it carries the older nb.d1/nb.d2 weights.
+read_preprint_filtered <- function(path = "./data/preprint data/simulation-summary-filtered.csv") {
+  read.csv(path) %>%
+    mutate(nb.isselective = if_else(nb.selective == "selective", 1, 0))
+}

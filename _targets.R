@@ -10,6 +10,7 @@ library(ggeffects)
 library(viridis)
 library(ggpubr)
 library(patchwork)
+library(splines)
 
 
 # tun the R scripts in the R/ folder
@@ -159,7 +160,7 @@ list(
   ### clustering x infectivity ----
   tar_target(
     plot_c3_me_03,
-    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.alpha", 
+    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.alpha", shade_from = 0.5, 
                                                          mod = "nb.gamma",
                                                          mod_bins = seq(0.1, 0.4, 0.05),
                                                          mod_group = 2,
@@ -553,7 +554,7 @@ list(
   ),
   tar_target(
     plot_w0_c3_me_03,
-    test_c3_w0$models[["model2"]] %>% plot_marginal_effects(pred = "nb.alpha",
+    test_c3_w0$models[["model2"]] %>% plot_marginal_effects(pred = "nb.alpha", shade_from = 0.5,
                                                             mod = "nb.gamma",
                                                             mod_bins = seq(0.1, 0.4, 0.05),
                                                             mod_group = 2,
@@ -564,6 +565,86 @@ list(
   tar_target(
     export_plot_w0_c3_me_03,
     plot_w0_c3_me_03 %>% export_plots("w0_c3_me_03_alphagamma", 1500, 1000)
+  ),
+
+
+  # specification checks and the analyses behind conjectures 2 and 3 ----
+  # see R/03_specification.R
+  tar_target(
+    screen_s_main,
+    screen_s_interactions(ss_data_filtered %>% as_proportion(),
+                          setdiff(MAIN_TERMS, c("nb.isselective:nb.omega",
+                                                "nb.isselective:nb.alpha",
+                                                "nb.isselective:nb.N")),
+                          S_CANDIDATES)
+  ),
+  tar_target(
+    screen_s_w0,
+    screen_s_interactions(ss_data_w0_filtered %>% as_proportion(),
+                          setdiff(W0_TERMS, "nb.isselective:nb.gamma"),
+                          setdiff(S_CANDIDATES, "nb.isselective:nb.omega"))
+  ),
+  tar_target(
+    gradient_main,
+    omega_gradient(ss_data_filtered %>% as_proportion())
+  ),
+  tar_target(
+    gradient_endpoint_w0,
+    omega_zero_endpoint(ss_data_w0_filtered %>% as_proportion())
+  ),
+  tar_target(
+    preprint_file,
+    "./data/preprint data/simulation-summary-filtered.csv",
+    format = "file"
+  ),
+  tar_target(
+    gradient_preprint,
+    omega_gradient(read_preprint_filtered(preprint_file) %>% as_proportion(), dvar = "nb.d1")
+  ),
+  tar_target(
+    exclusion_by_omega,
+    exclusion_balance(ss_data_complete, "nb.omega", OMEGA_BANDS, OMEGA_BAND_LABELS)
+  ),
+  tar_target(
+    exclusion_by_alpha,
+    exclusion_balance(ss_data_complete, "nb.alpha", ALPHA_BANDS, ALPHA_BAND_LABELS)
+  ),
+  tar_target(
+    s_by_alpha,
+    alpha_stratified_s(ss_data_filtered %>% as_proportion(), ss_data_complete)
+  ),
+  tar_target(
+    s_alpha_below_05,
+    s_alpha_restricted(ss_data_filtered %>% as_proportion())
+  ),
+  tar_target(
+    alpha_bins,
+    alpha_bins_by_gamma(ss_data_filtered %>% as_proportion())
+  ),
+  tar_target(
+    plot_c2_omega_gradient,
+    plot_omega_gradient(gradient_main, gradient_endpoint_w0)
+  ),
+  tar_target(
+    export_plot_c2_omega_gradient,
+    plot_c2_omega_gradient %>% export_plots("c2_2_omega_gradient", 1800, 1000)
+  ),
+  tar_target(
+    plot_app_omega_gradient_replication,
+    plot_omega_gradient_replication(gradient_main, gradient_preprint)
+  ),
+  tar_target(
+    export_plot_app_omega_gradient_replication,
+    plot_app_omega_gradient_replication %>%
+      export_plots("b41_omega_gradient_replication", 1800, 1000, is_appendix = TRUE)
+  ),
+  tar_target(
+    plot_app_alpha_bins,
+    plot_alpha_bins_by_gamma(alpha_bins)
+  ),
+  tar_target(
+    export_plot_app_alpha_bins,
+    plot_app_alpha_bins %>% export_plots("b51_alpha_bins_by_gamma", 1800, 1000, is_appendix = TRUE)
   ),
 
 

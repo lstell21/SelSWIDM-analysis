@@ -236,7 +236,8 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
 }
 
 # Creates marginal effects plots for interaction effects of regression models
-plot_marginal_effects <- function(model, pred, mod, mod_bins, mod_group, labels) {
+plot_marginal_effects <- function(model, pred, mod, mod_bins, mod_group, labels,
+                                  shade_from = NULL) {
 
   # data preparations  
   predicted_data <- ggpredict(
@@ -269,7 +270,14 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, mod_group, labels)
   color_palette <- setNames(viridis(length(values), option = viridis_option, direction = -1), values)
   
   # plot
-  p <- ggplot(predicted_data, aes(x = x, y = predicted, color = group)) +
+  p <- ggplot(predicted_data, aes(x = x, y = predicted, color = group))
+  if (!is.null(shade_from)) {
+    # above shade_from the connectivity exclusion removes many runs, so the
+    # curves there rest on fewer, selected networks
+    p <- p + annotate("rect", xmin = shade_from, xmax = Inf, ymin = -Inf, ymax = Inf,
+                      fill = "grey50", alpha = 0.08)
+  }
+  p <- p +
     geom_line(linewidth = 1) +
     geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.1, color = NA) +
     labs(
@@ -438,51 +446,21 @@ regression_analyses <- function(ss_data) {
     family = quasibinomial,
     data = ss_data
   )
-  model7_quasi <- glm(
-    net.dynamic.pct.rec ~ 
-      nb.isselective +
-      nb.N +
-      nb.d +
-      nb.alpha +
-      nb.omega +
-      nb.gamma +
-      nb.sigma +
-      
-      # interactions
-      ## SENSITIVITY ANALYSIS -- removing all interactions that
-      #     1. are not significant at the 0.001 level
-      #     2. estimate > 0.01 && R^2 increase < 0.01
-      # nb.N*nb.isselective +         # estimate > 0.01 && R^2 increase < 0.01
-      nb.N*nb.d +
-      # nb.N*nb.alpha +             # p > 0.001
-      # nb.N*nb.omega +               # estimate > 0.01 && R^2 increase < 0.01
-      # nb.N*nb.gamma +               # estimate < 0.01 && R^2 increase < 0.01 
-      # nb.N*nb.sigma +               # estimate < 0.01 && R^2 increase < 0.01
-      
-      # nb.isselective*nb.d +      # p > 0.001
-      # nb.isselective*nb.alpha +     # estimate < 0.01 && R^2 increase < 0.01
-      # nb.isselective*nb.omega +     # estimate < 0.01 && R^2 increase < 0.01
-      # nb.isselective*nb.gamma +   # p > 0.001
-      # nb.isselective*nb.sigma +   # p > 0.001
-      
-      # nb.d*nb.alpha +
-      # nb.d*nb.omega +              # estimate < 0.01 && R^2 increase < 0.01
-      nb.d*nb.gamma +
-      # nb.d*nb.sigma +              # estimate < 0.01 && R^2 increase < 0.01
-      
-      # nb.alpha*nb.omega +           # estimate < 0.01 && R^2 increase < 0.01
-       nb.alpha*nb.gamma +
-      # nb.alpha*nb.sigma +           # estimate < 0.01 && R^2 increase < 0.01
-      
-      nb.omega*nb.gamma,
-      # nb.omega*nb.sigma +           # estimate < 0.01 && R^2 increase < 0.01
-      
-      # nb.gamma*nb.sigma,            # estimate < 0.01 && R^2 increase < 0.01
+  # Model 7 is the full specification reported as Model 2 of Table 3. It is
+  # defined in R/03_specification.R (MAIN_TERMS) together with the reasons for
+  # its two departures from the published version: alpha as a natural spline
+  # interacted with gamma, and the s interactions admitted by a forward screen
+  # on p < 0.001 and |estimate per SD| > 0.01 without the delta-R2 test
+  # (record: target screen_s_main).
+  #
+  # The structural interactions are the published set (N x d, d x gamma,
+  # omega x gamma, alpha x gamma). NOTE: the stated rule (p < 0.001,
+  # |estimate| > 0.01, delta pseudo-R2 > 0.01) does not reproduce this set on
+  # the re-run data: against the main-effects model only alpha x gamma clears
+  # delta-R2 > 0.01 (d x gamma 0.008, omega x gamma 0.002, N x d 0.001), and
+  # N x omega (0.0014) would rank above N x d. Open with Hendrik.
+  model7_quasi <- fit_quasi(MAIN_TERMS, ss_data)
 
-    family = quasibinomial,
-    data = ss_data
-  )
-  
   return(list(
     "models" = list(
       "model0"    = model0_quasi,
@@ -494,6 +472,9 @@ regression_analyses <- function(ss_data) {
       "model6"    = model6_quasi,
       "model7"    = model7_quasi
     ),
+    # centred refits for the results table; predictions are identical
+    "table_model1" = table_model("nb.isselective", ss_data),
+    "table_model2" = table_model(MAIN_TERMS, ss_data),
     "pseudo_r2" = list(
       "model1_r2" = round(pseudoR2(model0_quasi, model1_quasi), 3),
       "model2_r2" = round(pseudoR2(model0_quasi, model2_quasi), 3),
