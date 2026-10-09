@@ -691,6 +691,82 @@ list(
   ),
 
 
+  # Phase 3 design (BOTH) ----
+  # Each run's outbreak on the frozen network (static arm) and, from the same
+  # index case, on the adapting network (dynamic arm); see R/04_phase3.R.
+  # Registered as design "p3" (data/phase3/split). Until data are unpacked
+  # there, the read targets return NULL and everything below is skipped; the
+  # analyses that need the full batch also skip below P3_MIN_N runs.
+  # manifest of data/phase3: checked on every run, so unpacking data triggers the reads
+  tar_target(
+    manifest_p3,
+    design_manifest("p3"),
+    cue = tar_cue(mode = "always")
+  ),
+  tar_target(
+    check_layout_p3,
+    check_layout("p3", manifest_p3)
+  ),
+  tar_target(
+    ss_data_p3_filtered,
+    read_ss_data_p3(TRUE, manifest_p3)
+  ),
+  tar_target(
+    ss_data_p3_complete,
+    read_ss_data_p3(FALSE, manifest_p3)
+  ),
+  tar_target(
+    rs_data_p3_filtered,
+    read_rs_data_p3(manifest_p3)
+  ),
+  ## the three the Phase 3 subsection depends on ----
+  tar_target(
+    paired_p3,
+    paired_comparison(ss_data_p3_filtered)
+  ),
+  tar_target(
+    placebo_p3,
+    placebo_static_arm(ss_data_p3_filtered)
+  ),
+  tar_target(
+    alpha_bins_p3,
+    alpha_bins_both_arms(ss_data_p3_filtered)
+  ),
+  tar_target(
+    plot_alpha_bins_p3,
+    plot_alpha_bins_both_arms(alpha_bins_p3)
+  ),
+  tar_target(
+    export_plot_alpha_bins_p3,
+    plot_alpha_bins_p3 %>% export_plots_if("p3_b51_alpha_bins_by_gamma", 1800, 1000)
+  ),
+  ## further analyses ----
+  tar_target(
+    model_p3,
+    model_both_arms(ss_data_p3_filtered)
+  ),
+  tar_target(
+    omega_gradient_p3,
+    omega_gradient_both_arms(ss_data_p3_filtered)
+  ),
+  tar_target(
+    twopart_p3,
+    twopart_both_arms(ss_data_p3_filtered)
+  ),
+  tar_target(
+    check_p3,
+    check_static_frozen(rs_data_p3_filtered)
+  ),
+  tar_target(
+    plot_c1_p3,
+    plot_homophily_dynamic_arm(rs_data_p3_filtered)
+  ),
+  tar_target(
+    export_plot_c1_p3,
+    plot_c1_p3 %>% export_plots_if("p3_c1_1_change_homophily", 1800, 1000)
+  ),
+
+
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
   

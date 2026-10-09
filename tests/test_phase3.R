@@ -1,0 +1,124 @@
+# Phase 3 functions (R/04_phase3.R) on synthetic BOTH data, until the smoke
+# test exists.   Rscript tests/test_phase3.R
+#   - the guards: no data -> NULL; a 12-run batch -> paired/placebo/check work,
+#     the full-batch analyses return NULL
+#   - the analyses on >= 1000 synthetic runs built from the main design with
+#     gamma < 0.2: the "static arm" is the dynamic outcome of another, randomly
+#     drawn run, so it is independent of s and the placebo must find ~0
+#   - check_layout() and check_static_frozen() catch what they should
+source("tests/setup.R")
+quiet <- function(x) suppressMessages(x)
+
+
+cat("\n## no data yet: the pipeline's p3 targets return NULL\n")
+empty <- with_synth_design(file.path(tempfile("nop3"), "split"), design_manifest("p3"))
+check("manifest of a missing split is empty", nrow(empty) == 0 && !design_has_data(empty))
+check("read targets return NULL", is.null(quiet(read_ss_data_p3(TRUE, empty))) && is.null(quiet(read_rs_data_p3(empty))))
+check("check_layout() returns NULL", is.null(quiet(check_layout("p3", empty))))
+check("every analysis returns NULL on NULL data",
+      all(vapply(list(paired_comparison, placebo_static_arm, alpha_bins_both_arms, model_both_arms,
+                      omega_gradient_both_arms, twopart_both_arms, check_static_frozen,
+                      plot_homophily_dynamic_arm, plot_alpha_bins_both_arms),
+                 function(f) is.null(quiet(f(NULL))), logical(1))))
+check("export_plots_if(NULL) writes nothing", is.null(export_plots_if(NULL, "p3_never", 10, 10)))
+
+
+cat("\n## a 12-run synthetic batch (smoke-test size)\n")
+root <- file.path(tempfile("p3synth"), "split")
+write_synth_split(root, dirs = c("a", "b", "c"), sims_per_dir = c(4, 4, 4))
+with_synth_design(root, {
+  man <- design_manifest("p3")
+  check("manifest lists the CSVs and batch-info.txt",
+        design_has_data(man) && any(grepl("batch-info\\.txt$", man$path)))
+  lay <- check_layout("p3", man)
+  check("check_layout(): 3 directories, 12 simulations, matches batch-info.txt",
+        lay$n_dirs == 3 && lay$total == 12 && isTRUE(lay$total_matches) && all(lay$per_dir$ok))
+  ss <- quiet(read_ss_data_p3(TRUE, man)); ssc <- quiet(read_ss_data_p3(FALSE, man)); rs <- quiet(read_rs_data_p3(man))
+  check("ss_data_p3_*: read with the paired outcome added",
+        nrow(ssc) == 12 && nrow(ss) == 9 && all(c("delta.pct.rec", "takeoff.static", "takeoff.dynamic") %in% names(ss)))
+  check("rs_data_p3_filtered: phases added", all(c("phase", "t.phase") %in% names(rs)))
+  pc <- quiet(paired_comparison(ss))
+  check("paired_comparison() works on the small batch",
+        nrow(pc$by_condition) == 2 && nrow(pc$signed_rank) == 2 && is.null(pc$compare_groups) &&
+          isTRUE(all.equal(sum(pc$by_condition$n), nrow(ss))))
+  check("... shares reduced / unchanged / increased sum to 1",
+        isTRUE(all.equal(rowSums(pc$by_condition[, c("share_reduced", "share_unchanged", "share_increased")]), c(1, 1),
+                         check.attributes = FALSE)))
+  pl <- quiet(suppressWarnings(placebo_static_arm(ss)))
+  check("placebo_static_arm(): unadjusted estimate on the small batch, adjusted skipped",
+        is.data.frame(pl$unadjusted) && is.finite(pl$unadjusted$se) && is.null(pl$adjusted))
+  ck <- check_static_frozen(rs)
+  check("check_static_frozen() passes on a frozen static arm",
+        ck$n_sims == 9 && ck$max_range_assortativity == 0 && ck$max_range_clustering == 0)
+  check("full-batch analyses skip below P3_MIN_N",
+        all(vapply(list(alpha_bins_both_arms, model_both_arms, omega_gradient_both_arms, twopart_both_arms),
+                   function(f) is.null(quiet(f(ss))), logical(1))))
+  pp <- plot_homophily_dynamic_arm(rs)
+  check("plot_homophily_dynamic_arm() builds", inherits(pp, "ggplot") && !is.null(ggplot_build(pp)))
+  thawed <- rs; i <- which(thawed$phase == "static")[2]
+  thawed$net.clustering.av[i] <- thawed$net.clustering.av[i] + 1e-6
+  check_error("check_static_frozen() stops when the static network changes", check_static_frozen(thawed), "static arm")
+})
+unlink(dirname(root), recursive = TRUE)
+
+
+cat("\n## check_layout() failures\n")
+root <- file.path(tempfile("p3bad"), "split")
+write_synth_split(root, dirs = c("a", "b"), sims_per_dir = c(3, 3))
+rs_file <- file.path(root, "a", "data", "nunnerbuskens", "round-summary.csv")
+rsa <- read.csv(rs_file, sep = ";"); last <- max(which(rsa$sim.round == 1))
+write.table(rsa[seq_len(last - 1), ], rs_file, sep = ";", row.names = FALSE, quote = FALSE)   # partial directory
+with_synth_design(root, check_error("a directory with a missing round-summary run stops",
+                                    check_layout("p3", design_manifest("p3")), "disagree in a"))
+unlink(dirname(root), recursive = TRUE)
+root <- file.path(tempfile("p3bad2"), "split")
+write_synth_split(root, dirs = c("a", "b"), sims_per_dir = c(3, 3), batch_info = 7)
+with_synth_design(root, check_error("a total that disagrees with batch-info.txt stops",
+                                    check_layout("p3", design_manifest("p3")), "states 7"))
+unlink(dirname(root), recursive = TRUE)
+check("batch_info_count() reads '60,000 simulations'",
+      { f <- tempfile(); writeLines(c("Phase 3 batch", "Total: 60,000 simulations"), f); batch_info_count(f) == 60000 })
+check("batch_info_count() is NA without a count",
+      { f <- tempfile(); writeLines("no numbers here", f); is.na(suppressWarnings(batch_info_count(f))) })
+
+
+cat("\n## full-batch analyses on >= 1000 synthetic runs (main design, gamma < 0.2)\n")
+set.seed(3)
+big <- tar_read(ss_data_filtered) %>% filter(nb.gamma < 0.2) %>%
+  mutate(nb.ep.structure = "both",
+         net.static.pct.rec = sample(net.dynamic.pct.rec)) %>%   # independent of s by construction
+  with_static_outcome()
+cat("synthetic runs:", nrow(big), "\n")
+pl <- placebo_static_arm(big)
+check("placebo: adjusted model fitted on the static arm", is.data.frame(pl$adjusted))
+check("placebo: s coefficient indistinguishable from zero (|z| < 3)", abs(pl$adjusted$estimate / pl$adjusted$se) < 3)
+ab <- alpha_bins_both_arms(big)
+check("alpha_bins_both_arms(): both arms in 0.025-wide gamma bands",
+      setequal(unique(ab$bins$arm), c("static", "dynamic")) &&
+        setequal(unique(ab$bins$gamma_band), c("0.100-0.125", "0.125-0.150", "0.150-0.175", "0.175-0.200")))
+check("... difference = dynamic - static per bin",
+      isTRUE(all.equal(ab$difference$dynamic_minus_static, ab$difference$dynamic - ab$difference$static)))
+pab <- plot_alpha_bins_both_arms(ab)
+check("... plot with the arms as line types builds",
+      inherits(pab, "ggplot") && !is.null(ggplot_build(pab)) && "linetype" %in% names(pab$mapping))
+mo <- model_both_arms(big)
+check("model_both_arms(): dynamic arm keeps the s terms, static arm has none",
+      any(grepl("nb.isselective", mo$dynamic$coefficients$term)) &&
+        !any(grepl("nb.isselective", mo$static$coefficients$term)) &&
+        all.vars(formula(mo$static$model))[1] == "net.static.pct.rec")
+og <- omega_gradient_both_arms(big)
+check("omega_gradient_both_arms(): dynamic arm, delta (pp, main) and delta (empirical logits)",
+      nrow(og$dynamic$bands) == 6 && nrow(og$delta_pp$bands) == 6 && nrow(og$delta_elogit$bands) == 6 &&
+        og$main_version == "delta_pp")
+check("... the dynamic-arm gradient equals omega_gradient() on the dynamic outcome",
+      isTRUE(all.equal(og$dynamic, omega_gradient(big %>% as_proportion()))))
+check("empirical_logit() is symmetric and finite at 0 and 100 %",
+      isTRUE(all.equal(empirical_logit(c(0, 50, 100), 80), c(-1, 0, 1) * log(80.5 / 0.5))))
+tp <- twopart_both_arms(big)
+check("twopart_both_arms(): both arms and the take-off test",
+      nrow(tp$dynamic) == 1 && nrow(tp$static) == 1 && !is.null(tp$takeoff_dynamic$chisq))
+pc <- paired_comparison(big)
+check("paired_comparison(): compare_groups() runs once both conditions have >= 8 runs",
+      !is.null(pc$compare_groups))
+
+done()
