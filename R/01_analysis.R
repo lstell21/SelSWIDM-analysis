@@ -1,3 +1,10 @@
+# CONSTANTS ----
+# One color per condition, used by every figure that distinguishes the two
+# arms, so that the captions ("yellow: random, purple: selective") hold
+# everywhere. viridis(2, direction = -1) = c("#FDE725FF", "#440154FF").
+CONDITION_COLORS <- c("random" = "#FDE725FF", "selective" = "#440154FF")
+
+
 # LOCAL HELPER FUNCTIONS ----
 # Export a plot
 export_plot <- function(plot, name, plots_dir = "./plots/", width, height, res) {
@@ -63,8 +70,11 @@ cohen_d <- function(x, y) {
   return(d)
 }
 
-# Performs Fisher's r-to-z transformation
-fisher_r_to_z <- function(r) {
+# Performs Fisher's r-to-z transformation.
+# |r| = 1 is possible for small, fully sorted networks and would give z = Inf,
+# which propagates silently into the t test; clamp just inside (-1, 1).
+fisher_r_to_z <- function(r, eps = 1e-6) {
+  r <- pmin(pmax(r, -1 + eps), 1 - eps)
   z <- 0.5 * log((1 + r) / (1 - r))
   return(z)
 } 
@@ -96,6 +106,7 @@ overdisp_fun <- function(model) {
 
 # Visualization of change of homophily over time
 plot_change_homophily <- function(rs_data) {
+  assert_dynamic_only(rs_data, "round summary")   # one epidemic per sim.cnt assumed
   
   # create a complete grid for all rounds and fill missing values with last entry for homophily
   rs_data <- rs_data %>%
@@ -112,12 +123,8 @@ plot_change_homophily <- function(rs_data) {
       Q3 = quantile(net.assortativity.risk.perception, 0.75)
     )
   
-  # viridis colors
-  nb_selective_values <- unique(summary_data$nb.selective)
-  color_palette <- setNames(viridis(length(nb_selective_values), 
-                                    option = "viridis", 
-                                    direction = -1), 
-                            nb_selective_values)
+  # condition colors (fixed mapping, see CONDITION_COLORS)
+  color_palette <- CONDITION_COLORS
   
   # plot the data
   plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
@@ -139,6 +146,7 @@ plot_change_homophily <- function(rs_data) {
 
 # Visualization of change of clustering over time
 plot_change_clustering <- function(rs_data) {
+  assert_dynamic_only(rs_data, "round summary")   # one epidemic per sim.cnt assumed
   
   # create a complete grid for all rounds and fill missing values with last entry for clustering
   rs_data <- rs_data %>%
@@ -155,12 +163,8 @@ plot_change_clustering <- function(rs_data) {
       Q3 = quantile(net.clustering.av, 0.75)
     )
   
-  # viridis colors
-  nb_selective_values <- unique(summary_data$nb.selective)
-  color_palette <- setNames(viridis(length(nb_selective_values), 
-                                    option = "viridis", 
-                                    direction = -1), 
-                            nb_selective_values)
+  # condition colors (fixed mapping, see CONDITION_COLORS)
+  color_palette <- CONDITION_COLORS
   
   # plot the data
   plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
@@ -196,12 +200,11 @@ plot_scatter <- function(df, x_var, y_var, x_name, y_name) {
 # Creates a violin plot for the given data and names
 plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_var = NULL) {
   
-  # viridis colors
-  nb_selective_values <- unique(df$nb.selective)
-  color_palette <- setNames(viridis(length(nb_selective_values), 
-                                    option = "viridis", 
-                                    direction = 1), 
-                            nb_selective_values)
+  # condition colors (fixed mapping, see CONDITION_COLORS). The palette used to
+  # be built from unique(df$nb.selective), whose order depends on which
+  # condition happens to come first in the data, so Figure 2 ended up with the
+  # colors of Figure 1 swapped while both captions say yellow = random.
+  color_palette <- CONDITION_COLORS
   
   # basic violin plot
   plot_violin <- ggplot(df, aes(x = .data[[x_var]], y = .data[[y_var]], fill = .data[[x_var]])) + 
@@ -214,8 +217,7 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
       fill = "Contact selection"
     ) + 
     theme_minimal() +
-    scale_color_manual(values = color_palette) +
-    scale_fill_manual(values = color_palette)
+    scale_fill_manual(values = color_palette)   # only fill is mapped in this plot
   
   # p-value(s)
   if (show_p) {
@@ -316,9 +318,16 @@ compare_groups <- function(group1, group2, is_correlation = FALSE) {
   desc_group1 <- get_descriptives(group1)
   desc_group2 <- get_descriptives(group2)
   
+  # For correlations the test and Cohen's d are computed on the Fisher-z
+  # scale, while desc_group1/2 above describe the raw assortativity. Both
+  # scales are returned so that the text can say which one a number is on.
+  desc_group1_z <- NULL
+  desc_group2_z <- NULL
   if (is_correlation) {
     group1 <- fisher_r_to_z(group1)
     group2 <- fisher_r_to_z(group2)
+    desc_group1_z <- get_descriptives(group1)
+    desc_group2_z <- get_descriptives(group2)
   }
   
   is_normal <- ((norm_test(group1)$p.value > 0.05) && (norm_test(group2)$p.value > 0.05))
@@ -353,13 +362,16 @@ compare_groups <- function(group1, group2, is_correlation = FALSE) {
     return(list(
       "desc_group1"           = desc_group1,
       "desc_group2"           = desc_group2,
+      "desc_group1_z"         = desc_group1_z,   # Fisher-z scale (correlations only)
+      "desc_group2_z"         = desc_group2_z,
       "is_normal"             = is_normal,
       "test"                  = test,
       "method"                = test$method,
       "t"                     = test$statistic,
       "df"                    = test$parameter,
       "p-value"               = test$p.value,
-      "effect size (cohen_d)" = cohen_d(group1, group2)
+      "effect size (cohen_d)" = cohen_d(group1, group2),   # on the Fisher-z scale when is_correlation
+      "effect size scale"     = ifelse(is_correlation, "Fisher z", "raw")
     ))
   }
 }

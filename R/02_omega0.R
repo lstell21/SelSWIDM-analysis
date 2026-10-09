@@ -50,6 +50,7 @@ regression_main_reduced <- function(ss_data) {
 # Pulled out because both designs need it and the expression is easy to get
 # subtly wrong -- it is the LAST active-epidemic round of each run.
 homophily_at_outbreak_end <- function(rs_data, selective) {
+  assert_dynamic_only(rs_data, "round summary")   # one epidemic per sim.cnt assumed
   rs_data %>%
     filter(nb.isselective == selective) %>%
     filter(sim.stage == "active-epidemic") %>%

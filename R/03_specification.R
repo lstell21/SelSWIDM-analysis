@@ -345,6 +345,153 @@ plot_alpha_bins_by_gamma <- function(bins) {
 }
 
 
+# conjecture 2: take-off versus size given take-off ----
+#
+# Final outbreak size is bimodal (contained vs. widespread outbreaks, see
+# Appendix B.1), so a single mean model -- and a Mann-Whitney test on medians --
+# mixes two different quantities: whether the index case seeds a major
+# outbreak at all, and how large a major outbreak becomes. The two-part
+# decomposition fits them separately with the within-band specification
+# (STRATUM_TERMS): a logistic model for take-off (final size above
+# TAKEOFF_PCT) and the quasi-binomial size model on the take-off runs only.
+# Added 8 Oct 2026 after the review of the omega = 0 results: at omega = 0 the
+# harm of s is almost entirely a higher take-off probability, at high omega the
+# protection is mostly in the size of outbreaks that do take off.
+
+TAKEOFF_PCT <- 10
+
+with_takeoff <- function(data) {
+  data %>% mutate(takeoff = as.integer(net.dynamic.pct.rec * 100 > TAKEOFF_PCT))
+}
+
+# s coefficient from the three models, for one data set (already a proportion)
+twopart_s <- function(data, terms = STRATUM_TERMS) {
+  d  <- with_takeoff(data)
+  f  <- make_formula(terms)
+  environment(f) <- environment()
+  ft <- make_formula(terms, response = "takeoff")
+  environment(ft) <- environment()
+  m_all  <- eval(bquote(glm(.(f),  family = quasibinomial, data = d)))
+  m_take <- eval(bquote(glm(.(ft), family = binomial,      data = d)))
+  dt <- d %>% filter(takeoff == 1)
+  m_cond <- eval(bquote(glm(.(f),  family = quasibinomial, data = dt)))
+  pick <- function(m) summary(m)$coefficients["nb.isselective", ]
+  a <- pick(m_all); t <- pick(m_take); k <- pick(m_cond)
+  data.frame(n = nrow(d), n_takeoff = nrow(dt),
+             p_takeoff_random    = mean(d$takeoff[d$nb.isselective == 0]),
+             p_takeoff_selective = mean(d$takeoff[d$nb.isselective == 1]),
+             size_given_takeoff_random    = 100 * mean(dt$net.dynamic.pct.rec[dt$nb.isselective == 0]),
+             size_given_takeoff_selective = 100 * mean(dt$net.dynamic.pct.rec[dt$nb.isselective == 1]),
+             b_all  = a[1], se_all  = a[2], p_all  = a[4],
+             b_take = t[1], se_take = t[2], p_take = t[4],
+             b_cond = k[1], se_cond = k[2], p_cond = k[4])
+}
+
+# Within bands of omega, main design.
+omega_twopart <- function(data) {
+  do.call(rbind, lapply(seq_along(OMEGA_BANDS), function(i) {
+    b <- OMEGA_BANDS[[i]]
+    d <- data %>% filter(nb.omega >= b[1], nb.omega < b[2])
+    cbind(band = OMEGA_BAND_LABELS[i], twopart_s(d))
+  }))
+}
+
+# The omega = 0 design, same specification: the endpoint of the gradient.
+omega_zero_twopart <- function(data_w0) {
+  cbind(band = "omega = 0", twopart_s(data_w0))
+}
+
+# Unadjusted take-off test for the omega = 0 design, to replace the
+# Mann-Whitney test on medians in Section 6.4.2: a 2 x 2 chi-square on
+# condition x take-off, plus the difference in take-off proportions.
+takeoff_test <- function(data) {
+  d  <- with_takeoff(data)
+  tb <- table(selective = d$nb.isselective, takeoff = d$takeoff)
+  ct <- chisq.test(tb, correct = FALSE)
+  p  <- prop.table(tb, 1)[, "1"]
+  list(table = tb, chisq = unname(ct$statistic), df = unname(ct$parameter),
+       p = ct$p.value, p_takeoff_random = unname(p["0"]),
+       p_takeoff_selective = unname(p["1"]), diff_pp = 100 * unname(p["1"] - p["0"]))
+}
+
+plot_twopart <- function(gradient_twopart, endpoint_twopart) {
+  d <- rbind(endpoint_twopart, gradient_twopart)
+  long <- rbind(
+    data.frame(band = d$band, part = "final size (all runs)",      estimate = d$b_all,  se = d$se_all),
+    data.frame(band = d$band, part = "P(outbreak takes off)",      estimate = d$b_take, se = d$se_take),
+    data.frame(band = d$band, part = "size given take-off",        estimate = d$b_cond, se = d$se_cond))
+  long$band <- factor(long$band, levels = c("omega = 0", OMEGA_BAND_LABELS),
+                      labels = c("ω = 0", "< 0.05", "0.05–\n0.15", "0.15–\n0.35",
+                                 "0.35–\n0.65", "0.65–\n0.85", "≥ 0.85"))
+  long$part <- factor(long$part, levels = c("final size (all runs)", "P(outbreak takes off)", "size given take-off"))
+  long$design <- ifelse(long$band == "ω = 0", "ω fixed at 0 (separate design)", "main design, within bands of ω")
+  ggplot(long, aes(band, estimate, colour = design)) +
+    geom_hline(yintercept = 0, colour = "grey55") +
+    geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
+                  width = 0.15, linewidth = 0.6) +
+    geom_point(size = 2.4) +
+    facet_wrap(~ part, nrow = 1) +
+    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"),
+                                          c("main design, within bands of ω",
+                                            "ω fixed at 0 (separate design)"))) +
+    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
+         y = "Effect of selective contact\nreduction (log-odds)", colour = NULL) +
+    theme_minimal() +
+    theme(legend.position = "bottom", text = element_text(size = 12),
+          axis.title = element_text(face = "bold"),
+          axis.text.x = element_text(size = 8, lineheight = 0.85))
+}
+
+
+# tie turnover during the outbreak ----
+
+# Ties dissolved (actively) and formed per agent during the epidemic, by
+# condition, plus the s coefficient of the omega = 0 Model 2 once both turnover
+# rates are added as covariates. Backs the Discussion sentence that the seeding
+# effect at omega = 0 is not a matter of how much the network is rewired.
+tie_turnover <- function(data, terms = W0_TERMS) {
+  d <- data %>%
+    mutate(broken_pa = net.dynamic.ties.broken.active.epidemic / nb.N,
+           formed_pa = net.dynamic.ties.out.accepted.epidemic / nb.N)
+  by_cond <- d %>% group_by(nb.isselective) %>%
+    summarise(ties_broken_per_agent = mean(broken_pa),
+              ties_formed_per_agent = mean(formed_pa), n = n(), .groups = "drop")
+  m0 <- fit_quasi(terms, center_predictors(d))
+  m1 <- fit_quasi(c(terms, "broken_pa", "formed_pa"), center_predictors(d))
+  list(by_condition = as.data.frame(by_cond),
+       b_s_without_turnover = unname(coef(m0)["nb.isselective"]),
+       b_s_with_turnover    = unname(coef(m1)["nb.isselective"]),
+       se_s_with_turnover   = unname(summary(m1)$coefficients["nb.isselective", 2]))
+}
+
+
+# spline degrees of freedom ----
+
+# Why df = 4: deviance and pseudo-R2 of the final specification with the alpha
+# spline at df = 3..6, main design. The text reports the smallest df after
+# which the gain in pseudo-R2 is negligible.
+spline_df_check <- function(data, dfs = 3:6, terms = MAIN_TERMS) {
+  m0 <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = data)
+  do.call(rbind, lapply(dfs, function(k) {
+    tk <- gsub(ALPHA_SPLINE, sprintf("ns(nb.alpha, df = %d)", k), terms, fixed = TRUE)
+    m  <- fit_quasi(tk, data)
+    data.frame(df = k, deviance = deviance(m), pseudo_r2 = 1 - deviance(m) / deviance(m0),
+               n_coef = length(coef(m)))
+  }))
+}
+
+
+# screening record for the appendix ----
+
+# The forward screen's record (screen_s_main / screen_s_w0) as a table with the
+# per-SD estimate, p and delta R2 for every candidate, for Appendix B.
+screen_table <- function(screen) {
+  screen %>%
+    mutate(term = gsub("nb.isselective:nb.", "s x ", term, fixed = TRUE)) %>%
+    select(term, round, estimate, estimate_per_sd, se, p, delta_r2, admitted)
+}
+
+
 # preprint data ----
 
 # The batch reported in the accepted extended abstract. It is the cached,

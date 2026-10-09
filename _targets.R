@@ -88,8 +88,7 @@ list(
     regression_analyses(
       ss_data_filtered %>%
         mutate(
-          net.dynamic.pct.rec = net.dynamic.pct.rec/100,
-          nb.isselective_scaled = scale(nb.isselective)
+          net.dynamic.pct.rec = net.dynamic.pct.rec/100
         )
     )
   ),
@@ -514,8 +513,7 @@ list(
     regression_analyses_no_omega(
       ss_data_w0_filtered %>%
         mutate(
-          net.dynamic.pct.rec = net.dynamic.pct.rec/100,
-          nb.isselective_scaled = scale(nb.isselective)
+          net.dynamic.pct.rec = net.dynamic.pct.rec/100
         )
     )
   ),
@@ -525,8 +523,7 @@ list(
     regression_main_reduced(
       ss_data_filtered %>%
         mutate(
-          net.dynamic.pct.rec = net.dynamic.pct.rec/100,
-          nb.isselective_scaled = scale(nb.isselective)
+          net.dynamic.pct.rec = net.dynamic.pct.rec/100
         )
     )
   ),
@@ -645,6 +642,52 @@ list(
   tar_target(
     export_plot_app_alpha_bins,
     plot_app_alpha_bins %>% export_plots("b51_alpha_bins_by_gamma", 1800, 1000, is_appendix = TRUE)
+  ),
+
+  # two-part decomposition of the s effect (added 8 Oct 2026) ----
+  # take-off (final size > 10 %) vs. size given take-off; see R/03_specification.R
+  tar_target(
+    twopart_main,
+    omega_twopart(ss_data_filtered %>% as_proportion())
+  ),
+  tar_target(
+    twopart_w0,
+    omega_zero_twopart(ss_data_w0_filtered %>% as_proportion())
+  ),
+  tar_target(
+    test_takeoff_w0,
+    takeoff_test(ss_data_w0_filtered %>% as_proportion())
+  ),
+  tar_target(
+    test_takeoff_main,
+    takeoff_test(ss_data_filtered %>% as_proportion())
+  ),
+  tar_target(
+    plot_c2_twopart,
+    plot_twopart(twopart_main, twopart_w0)
+  ),
+  tar_target(
+    export_plot_c2_twopart,
+    plot_c2_twopart %>% export_plots("c2_3_twopart", 2400, 1000)
+  ),
+  # tie turnover during the outbreak, omega = 0 design (Discussion, mechanism paragraph)
+  tar_target(
+    turnover_w0,
+    tie_turnover(ss_data_w0_filtered %>% as_proportion())
+  ),
+  # why ns(df = 4): fit at df = 3..6
+  tar_target(
+    spline_df_main,
+    spline_df_check(ss_data_filtered %>% as_proportion())
+  ),
+  # screening record as appendix tables
+  tar_target(
+    screen_table_main,
+    screen_table(screen_s_main)
+  ),
+  tar_target(
+    screen_table_w0,
+    screen_table(screen_s_w0)
   ),
 
 

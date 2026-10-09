@@ -30,6 +30,30 @@ design_cache_path <- function(design, type = c("simulation", "round"), filter) {
 
 # LOCAL HELPER FUNCTIONS ----
 
+# Guard against batches with nb.ep.structure = both (or static). The analysis
+# functions assume ONE dynamic epidemic per simulation: net.dynamic.* is the
+# outcome, and the round-summary helpers take "the last active-epidemic round
+# per sim.cnt". With ep.structure = both the generator runs a static epidemic
+# and then a dynamic one on the same pre-epidemic network, so every sim.cnt has
+# two active-epidemic phases in the round summary and net.static.* carries the
+# paired outcome. Reading such a batch here would silently analyse the dynamic
+# phase only. A BOTH-aware reader needs (1) a phase index per sim.cnt in the
+# round summary, (2) both net.static.pct.rec and net.dynamic.pct.rec as
+# outcomes, and (3) design registration in DESIGNS with the structure named.
+assert_dynamic_only <- function(data, what = "data") {
+  if ("nb.ep.structure" %in% names(data)) {
+    structs <- unique(as.character(data$nb.ep.structure))
+    if (!identical(structs, "dynamic")) {
+      stop(what, " contains nb.ep.structure = ", paste(structs, collapse = ", "),
+           "; the pipeline only handles 'dynamic' (see assert_dynamic_only()).",
+           call. = FALSE)
+    }
+  }
+  invisible(data)
+}
+
+
+
 # Recursively reads and merges all CSVs
 # filename        - the filename of the CSVs to read
 # merge_root_dir  - the root directory to read the CSVs from
@@ -158,6 +182,7 @@ read_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
     message("Read complete.")
   }
   
+  assert_dynamic_only(ss_data, basename(ss_data_path))
   # return
   return(ss_data)
 }
@@ -180,6 +205,7 @@ read_rs_data <- function(rs_data_path, filter, merge_root = MERGE_ROOT_DIR,
     message("Read complete.")
   }
   
+  assert_dynamic_only(rs_data, basename(rs_data_path))
   # return  
   return(rs_data)
 }
