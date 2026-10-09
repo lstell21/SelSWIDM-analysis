@@ -49,9 +49,12 @@ regression_main_reduced <- function(ss_data) {
 # End-of-outbreak homophily per simulation, for one condition.
 # Pulled out because both designs need it and the expression is easy to get
 # subtly wrong -- it is the LAST active-epidemic round of each run.
-homophily_at_outbreak_end <- function(rs_data, selective) {
-  assert_dynamic_only(rs_data, "round summary")   # one epidemic per sim.cnt assumed
-  rs_data %>%
+# phase - for a BOTH design (after add_phase_time()): "static" or "dynamic",
+#         the arm within which the last active-epidemic round is taken.
+homophily_at_outbreak_end <- function(rs_data, selective, phase = NULL) {
+  # select_phase() keeps the pre-epidemic rounds and the requested arm only, so
+  # the active-epidemic rounds below all belong to that arm
+  select_phase(rs_data, phase) %>%   # dynamic-only data: checked, unchanged
     filter(nb.isselective == selective) %>%
     filter(sim.stage == "active-epidemic") %>%
     group_by(sim.cnt) %>%

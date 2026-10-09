@@ -61,18 +61,33 @@ ALPHA_BAND_LABELS <- c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")
 
 # helpers ----
 
+# Outcome of the dynamic-only designs and of the dynamic arm of a BOTH design.
+DEFAULT_RESPONSE <- "net.dynamic.pct.rec"
+
 make_formula <- function(terms, response = "net.dynamic.pct.rec") {
   as.formula(paste(response, "~", paste(terms, collapse = " + ")))
 }
 
-fit_quasi <- function(terms, data) {
+fit_quasi <- function(terms, data, response = "net.dynamic.pct.rec") {
   # The formula is built here and written into the call, so that its environment
   # holds `data`: ggeffects re-reads the raw predictors from there whenever the
   # model frame only holds the spline basis.
-  f <- make_formula(terms)
+  f <- make_formula(terms, response)
+  # This frame is stored (and hashed) with every model as the formula
+  # environment; dropping `response` keeps it identical to the frame before the
+  # argument existed, so the stored models of existing targets are unchanged.
+  rm(response)
   environment(f) <- environment()
   eval(bquote(glm(.(f), family = quasibinomial, data = data)))
 }
+
+# Intercept-only model, the pseudo-R2 baseline.
+fit_null <- function(data, response = "net.dynamic.pct.rec") {
+  glm(reformulate("1", response), family = quasibinomial, data = data)
+}
+
+# Outcome columns stored in percent; as_proportion() rescales whichever exist.
+OUTCOME_PCT_COLS <- c("net.dynamic.pct.rec", "net.static.pct.rec")
 
 # Mean-centres the predictors so that main effects in a model with interactions
 # describe the average case rather than the other variable at zero. Centring is
@@ -83,9 +98,12 @@ center_predictors <- function(data, vars = CENTER_VARS) {
   data
 }
 
-# Outcome expected on the 0-1 scale.
+# Outcome expected on the 0-1 scale. Rescales the dynamic and, in a BOTH
+# design, the static final size (delta.pct.rec stays in percentage points).
+# Dynamic-only batches carry net.static.pct.rec as an all-NA logical column;
+# only numeric columns are rescaled, so their data come back as before.
 as_proportion <- function(data) {
-  data %>% mutate(net.dynamic.pct.rec = net.dynamic.pct.rec / 100)
+  data %>% mutate(across(any_of(OUTCOME_PCT_COLS) & where(is.numeric), ~ .x / 100))
 }
 
 block_test <- function(full, reduced) {
@@ -102,10 +120,13 @@ block_test <- function(full, reduced) {
 # Fits a specification on centred predictors and returns everything a results
 # table needs: the linear coefficients, joint F-tests for the spline blocks
 # (eight spline coefficients are not readable individually), and pseudo-R2.
-table_model <- function(terms, data) {
+table_model <- function(terms, data, response = "net.dynamic.pct.rec") {
   dc <- center_predictors(data)
-  m  <- fit_quasi(terms, dc)
-  m0 <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = dc)
+  # The returned model keeps fit_quasi()'s frame, and the lazy `data` argument
+  # in it records this call verbatim; on the default outcome the call is kept
+  # exactly as before so stored models of existing targets stay bit-identical.
+  m  <- if (identical(response, DEFAULT_RESPONSE)) fit_quasi(terms, dc) else fit_quasi(terms, dc, response)
+  m0 <- fit_null(dc, response)
   co <- as.data.frame(summary(m)$coefficients)
   co$term <- rownames(co)
   co <- co[!grepl("ns\\(", co$term), ]
@@ -115,8 +136,8 @@ table_model <- function(terms, data) {
   if (ALPHA_SPLINE %in% terms) {
     no_int   <- setdiff(terms, paste0(ALPHA_SPLINE, ":nb.gamma"))
     no_alpha <- setdiff(no_int, ALPHA_SPLINE)
-    m_no_int   <- fit_quasi(no_int, dc)
-    m_no_alpha <- fit_quasi(no_alpha, dc)
+    m_no_int   <- fit_quasi(no_int, dc, response)
+    m_no_alpha <- fit_quasi(no_alpha, dc, response)
     blocks <- rbind(
       cbind(block = "alpha (spline and its interaction with gamma)",
             block_test(m, m_no_alpha)),
@@ -147,8 +168,8 @@ per_sd <- function(term, data) {
   prod(vapply(vars, function(v) if (v == "nb.isselective") 1 else sd(data[[v]]), numeric(1)))
 }
 
-screen_s_interactions <- function(data, base_terms, candidates) {
-  m0 <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = data)
+screen_s_interactions <- function(data, base_terms, candidates, response = "net.dynamic.pct.rec") {
+  m0 <- fit_null(data, response)
   r2 <- function(m) 1 - deviance(m) / deviance(m0)
   admitted <- character(0)
   out <- NULL
@@ -158,9 +179,9 @@ screen_s_interactions <- function(data, base_terms, candidates) {
     remaining <- setdiff(candidates, admitted)
     if (length(remaining) == 0) break
     current <- c(base_terms, admitted)
-    mb <- fit_quasi(current, data)
+    mb <- fit_quasi(current, data, response)
     tests <- do.call(rbind, lapply(remaining, function(tm) {
-      m  <- fit_quasi(c(current, tm), data)
+      m  <- fit_quasi(c(current, tm), data, response)
       co <- summary(m)$coefficients[tm, ]
       std <- co[1] * per_sd(tm, data)
       data.frame(term = tm, round = round, estimate = co[1], estimate_per_sd = std,
@@ -258,21 +279,25 @@ s_alpha_restricted <- function(data, cut = 0.5) {
 # figure 3c: shape-free check ----
 
 # alpha in bins, every other parameter at its mean, fitted separately within
-# each gamma band. No functional form is imposed on alpha.
-alpha_bins_by_gamma <- function(data) {
-  gs <- seq(0.10, 0.35, 0.05)
-  do.call(rbind, lapply(gs, function(g0) {
-    d <- data %>% filter(nb.gamma >= g0, nb.gamma < g0 + 0.05) %>%
+# each gamma band. No functional form is imposed on alpha. `gammas` are the
+# lower edges of the bands and `width` their width (Phase 3 samples gamma in
+# [0.10, 0.20] only and uses bands of 0.025); `response` is the outcome, as a
+# proportion.
+alpha_bins_by_gamma <- function(data, gammas = seq(0.10, 0.35, 0.05), width = 0.05,
+                                response = "net.dynamic.pct.rec") {
+  f <- make_formula(c("ab", "nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma"),
+                    response)
+  do.call(rbind, lapply(gammas, function(g0) {
+    d <- data %>% filter(nb.gamma >= g0, nb.gamma < g0 + width) %>%
       mutate(ab = cut(nb.alpha, seq(0, 0.9, 0.1), include.lowest = TRUE)) %>%
       filter(!is.na(ab)) %>% mutate(ab = droplevels(ab))
-    m <- glm(net.dynamic.pct.rec ~ ab + nb.isselective + nb.N + nb.d + nb.omega +
-               nb.sigma + nb.gamma, family = quasibinomial, data = d)
+    m <- glm(f, family = quasibinomial, data = d)
     nd <- d %>% group_by(ab) %>% summarise(alpha = mean(nb.alpha), n = n(), .groups = "drop") %>%
       mutate(nb.isselective = mean(d$nb.isselective), nb.N = mean(d$nb.N),
              nb.d = mean(d$nb.d), nb.omega = mean(d$nb.omega),
-             nb.sigma = mean(d$nb.sigma), nb.gamma = g0 + 0.025)
+             nb.sigma = mean(d$nb.sigma), nb.gamma = g0 + width / 2)
     pr <- predict(m, nd, type = "link", se.fit = TRUE)
-    nd %>% mutate(gamma_band = sprintf("%.2f-%.2f", g0, g0 + 0.05),
+    nd %>% mutate(gamma_band = sprintf(if (width < 0.05) "%.3f-%.3f" else "%.2f-%.2f", g0, g0 + width),
                   fit = 100 * plogis(pr$fit),
                   lo  = 100 * plogis(pr$fit - 1.96 * pr$se.fit),
                   hi  = 100 * plogis(pr$fit + 1.96 * pr$se.fit)) %>%
@@ -327,8 +352,13 @@ reduction (log-odds)", colour = NULL) +
           axis.title = element_text(face = "bold"))
 }
 
+# With an `arm` column (Phase 3: static vs dynamic), the arms are drawn as line
+# types within each gamma band; without one the figure is the single-arm
+# version. (The arm mapping is added as a term rather than an argument so that
+# the function frame -- stored in the plot as plot_env -- is unchanged.)
 plot_alpha_bins_by_gamma <- function(bins) {
   ggplot(bins, aes(alpha, fit, colour = gamma_band, fill = gamma_band)) +
+    (if ("arm" %in% names(bins)) aes(linetype = arm, group = interaction(gamma_band, arm))) +
     annotate("rect", xmin = 0.5, xmax = 0.9, ymin = -Inf, ymax = Inf,
              fill = "grey50", alpha = 0.08) +
     geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
@@ -339,6 +369,7 @@ plot_alpha_bins_by_gamma <- function(bins) {
          y = "Final outbreak size (%)",
          colour = expression("Infectivity (" * gamma * ")"),
          fill = expression("Infectivity (" * gamma * ")")) +
+    (if ("arm" %in% names(bins)) labs(linetype = "Network during outbreak")) +
     theme_minimal() +
     theme(legend.position = "right", text = element_text(size = 12),
           axis.title = element_text(face = "bold"))
@@ -360,14 +391,14 @@ plot_alpha_bins_by_gamma <- function(bins) {
 
 TAKEOFF_PCT <- 10
 
-with_takeoff <- function(data) {
-  data %>% mutate(takeoff = as.integer(net.dynamic.pct.rec * 100 > TAKEOFF_PCT))
+with_takeoff <- function(data, response = "net.dynamic.pct.rec") {
+  data %>% mutate(takeoff = as.integer(.data[[response]] * 100 > TAKEOFF_PCT))
 }
 
 # s coefficient from the three models, for one data set (already a proportion)
-twopart_s <- function(data, terms = STRATUM_TERMS) {
-  d  <- with_takeoff(data)
-  f  <- make_formula(terms)
+twopart_s <- function(data, terms = STRATUM_TERMS, response = "net.dynamic.pct.rec") {
+  d  <- with_takeoff(data, response)
+  f  <- make_formula(terms, response)
   environment(f) <- environment()
   ft <- make_formula(terms, response = "takeoff")
   environment(ft) <- environment()
@@ -380,8 +411,8 @@ twopart_s <- function(data, terms = STRATUM_TERMS) {
   data.frame(n = nrow(d), n_takeoff = nrow(dt),
              p_takeoff_random    = mean(d$takeoff[d$nb.isselective == 0]),
              p_takeoff_selective = mean(d$takeoff[d$nb.isselective == 1]),
-             size_given_takeoff_random    = 100 * mean(dt$net.dynamic.pct.rec[dt$nb.isselective == 0]),
-             size_given_takeoff_selective = 100 * mean(dt$net.dynamic.pct.rec[dt$nb.isselective == 1]),
+             size_given_takeoff_random    = 100 * mean(dt[[response]][dt$nb.isselective == 0]),
+             size_given_takeoff_selective = 100 * mean(dt[[response]][dt$nb.isselective == 1]),
              b_all  = a[1], se_all  = a[2], p_all  = a[4],
              b_take = t[1], se_take = t[2], p_take = t[4],
              b_cond = k[1], se_cond = k[2], p_cond = k[4])
@@ -404,8 +435,8 @@ omega_zero_twopart <- function(data_w0) {
 # Unadjusted take-off test for the omega = 0 design, to replace the
 # Mann-Whitney test on medians in Section 6.4.2: a 2 x 2 chi-square on
 # condition x take-off, plus the difference in take-off proportions.
-takeoff_test <- function(data) {
-  d  <- with_takeoff(data)
+takeoff_test <- function(data, response = "net.dynamic.pct.rec") {
+  d  <- with_takeoff(data, response)
   tb <- table(selective = d$nb.isselective, takeoff = d$takeoff)
   ct <- chisq.test(tb, correct = FALSE)
   p  <- prop.table(tb, 1)[, "1"]
@@ -470,11 +501,11 @@ tie_turnover <- function(data, terms = W0_TERMS) {
 # Why df = 4: deviance and pseudo-R2 of the final specification with the alpha
 # spline at df = 3..6, main design. The text reports the smallest df after
 # which the gain in pseudo-R2 is negligible.
-spline_df_check <- function(data, dfs = 3:6, terms = MAIN_TERMS) {
-  m0 <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = data)
+spline_df_check <- function(data, dfs = 3:6, terms = MAIN_TERMS, response = "net.dynamic.pct.rec") {
+  m0 <- fit_null(data, response)
   do.call(rbind, lapply(dfs, function(k) {
     tk <- gsub(ALPHA_SPLINE, sprintf("ns(nb.alpha, df = %d)", k), terms, fixed = TRUE)
-    m  <- fit_quasi(tk, data)
+    m  <- fit_quasi(tk, data, response)
     data.frame(df = k, deviance = deviance(m), pseudo_r2 = 1 - deviance(m) / deviance(m0),
                n_coef = length(coef(m)))
   }))

@@ -105,9 +105,13 @@ overdisp_fun <- function(model) {
 ## Visualizations ----
 
 # Visualization of change of homophily over time
-plot_change_homophily <- function(rs_data) {
-  assert_dynamic_only(rs_data, "round summary")   # one epidemic per sim.cnt assumed
-  
+# phase - for a BOTH design (round summary passed through add_phase_time()):
+#         "static" or "dynamic"; the pre-epidemic rounds plus that arm are
+#         plotted against t.phase. NULL for a dynamic-only design.
+plot_change_homophily <- function(rs_data, phase = NULL) {
+  rs_data <- select_phase(rs_data, phase)   # dynamic-only data: checked, unchanged
+  rm(phase)   # this frame is the plot's plot_env; keep it as it was before `phase`
+
   # create a complete grid for all rounds and fill missing values with last entry for homophily
   rs_data <- rs_data %>%
     group_by(sim.cnt, nb.selective) %>%
@@ -144,10 +148,11 @@ plot_change_homophily <- function(rs_data) {
   return(plot)
 }
 
-# Visualization of change of clustering over time
-plot_change_clustering <- function(rs_data) {
-  assert_dynamic_only(rs_data, "round summary")   # one epidemic per sim.cnt assumed
-  
+# Visualization of change of clustering over time (phase: see plot_change_homophily())
+plot_change_clustering <- function(rs_data, phase = NULL) {
+  rs_data <- select_phase(rs_data, phase)   # dynamic-only data: checked, unchanged
+  rm(phase)   # this frame is the plot's plot_env; keep it as it was before `phase`
+
   # create a complete grid for all rounds and fill missing values with last entry for clustering
   rs_data <- rs_data %>%
     group_by(sim.cnt, nb.selective) %>%
@@ -377,7 +382,13 @@ compare_groups <- function(group1, group2, is_correlation = FALSE) {
 }
 
 
-regression_analyses <- function(ss_data) {
+regression_analyses <- function(ss_data, response = "net.dynamic.pct.rec") {
+  # The models' formula environment is this frame, and it is stored with them
+  # (test_c3). The formulas are written with the response spliced in by
+  # bquote(), which yields the same call as the literal formula, and the two
+  # helper variables are dropped on exit, so the stored frame is unchanged.
+  y <- as.name(response)
+  on.exit(rm(y, response))
   
   # model0 <- glmer(
   #   net.dynamic.pct.rec ~
@@ -404,50 +415,50 @@ regression_analyses <- function(ss_data) {
   # ### Quasibinomial regression allows for this extra variability by adding a dispersion parameter that adjusts the model to account for overdispersion. This makes the model more flexible and better suited for real-world data where variability is often higher than expected.
   
   
-  model0_quasi <- glm(
-    net.dynamic.pct.rec ~
+  model0_quasi <- eval(bquote(glm(
+    .(y) ~
       1,
     family = quasibinomial,
     data = ss_data
-  )
-  model1_quasi <- glm(
-    net.dynamic.pct.rec ~
+  )))
+  model1_quasi <- eval(bquote(glm(
+    .(y) ~
       nb.isselective,
     family = quasibinomial,
     data = ss_data
-  )
-  model2_quasi <- glm(
-    net.dynamic.pct.rec ~
+  )))
+  model2_quasi <- eval(bquote(glm(
+    .(y) ~
       nb.isselective +
       nb.N,
     family = quasibinomial,
     data = ss_data
-  )
-  model3_quasi <- glm(
-    net.dynamic.pct.rec ~
+  )))
+  model3_quasi <- eval(bquote(glm(
+    .(y) ~
       nb.isselective +
       nb.d,
     family = quasibinomial,
     data = ss_data
-  )
-  model4_quasi <- glm(
-    net.dynamic.pct.rec ~
+  )))
+  model4_quasi <- eval(bquote(glm(
+    .(y) ~
       nb.isselective +
       nb.alpha +
       nb.omega,
     family = quasibinomial,
     data = ss_data
-  )
-  model5_quasi <- glm(
-    net.dynamic.pct.rec ~
+  )))
+  model5_quasi <- eval(bquote(glm(
+    .(y) ~
       nb.isselective +
       nb.gamma +
       nb.sigma,
     family = quasibinomial,
     data = ss_data
-  )
-  model6_quasi <- glm(
-    net.dynamic.pct.rec ~
+  )))
+  model6_quasi <- eval(bquote(glm(
+    .(y) ~
       nb.isselective +
       nb.N +
       nb.d +
@@ -457,7 +468,7 @@ regression_analyses <- function(ss_data) {
       nb.sigma,
     family = quasibinomial,
     data = ss_data
-  )
+  )))
   # Model 7 is the full specification reported as Model 2 of Table 3. It is
   # defined in R/03_specification.R (MAIN_TERMS) together with the reasons for
   # its two departures from the published version: alpha as a natural spline
@@ -471,7 +482,9 @@ regression_analyses <- function(ss_data) {
   # the re-run data: against the main-effects model only alpha x gamma clears
   # delta-R2 > 0.01 (d x gamma 0.008, omega x gamma 0.002, N x d 0.001), and
   # N x omega (0.0014) would rank above N x d. Open with Hendrik.
-  model7_quasi <- fit_quasi(MAIN_TERMS, ss_data)
+  # (default outcome: the call is kept verbatim, see table_model())
+  model7_quasi <- if (identical(response, DEFAULT_RESPONSE)) fit_quasi(MAIN_TERMS, ss_data) else
+    fit_quasi(MAIN_TERMS, ss_data, response)
 
   return(list(
     "models" = list(
@@ -485,8 +498,8 @@ regression_analyses <- function(ss_data) {
       "model7"    = model7_quasi
     ),
     # centred refits for the results table; predictions are identical
-    "table_model1" = table_model("nb.isselective", ss_data),
-    "table_model2" = table_model(MAIN_TERMS, ss_data),
+    "table_model1" = table_model("nb.isselective", ss_data, response),
+    "table_model2" = table_model(MAIN_TERMS, ss_data, response),
     "pseudo_r2" = list(
       "model1_r2" = round(pseudoR2(model0_quasi, model1_quasi), 3),
       "model2_r2" = round(pseudoR2(model0_quasi, model2_quasi), 3),
