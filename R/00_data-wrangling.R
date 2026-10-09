@@ -12,9 +12,14 @@ RS_DATA_FILTERED_PATH <- "./data/round-summary-filtered.csv"
 # which meant hot-swapping data/split and renaming the outputs by hand.
 # Registering designs here lets them live side by side; add a row to run a
 # further batch (a restricted-prior design, say) without touching anything else.
+# `structure` is the nb.ep.structure the batch was generated with: "dynamic"
+# (one adaptive epidemic per simulation) or "both" (a static epidemic on the
+# frozen network, then a dynamic one from the same index case on the same
+# network). The readers check the data against it (assert_structure()).
 DESIGNS <- list(
-  main = list(split = "./data/split",       prefix = "./data/"),
-  w0   = list(split = "./data/runB/merged", prefix = "./data/runB/")
+  main = list(split = "./data/split",        prefix = "./data/",        structure = "dynamic"),
+  w0   = list(split = "./data/runB/merged",  prefix = "./data/runB/",   structure = "dynamic"),
+  p3   = list(split = "./data/phase3/split", prefix = "./data/phase3/", structure = "both")
 )
 
 # Merge-cache path for one design. Deliberately consistent with the constants
@@ -30,26 +35,38 @@ design_cache_path <- function(design, type = c("simulation", "round"), filter) {
 
 # LOCAL HELPER FUNCTIONS ----
 
-# Guard against batches with nb.ep.structure = both (or static). The analysis
-# functions assume ONE dynamic epidemic per simulation: net.dynamic.* is the
-# outcome, and the round-summary helpers take "the last active-epidemic round
-# per sim.cnt". With ep.structure = both the generator runs a static epidemic
-# and then a dynamic one on the same pre-epidemic network, so every sim.cnt has
-# two active-epidemic phases in the round summary and net.static.* carries the
-# paired outcome. Reading such a batch here would silently analyse the dynamic
-# phase only. A BOTH-aware reader needs (1) a phase index per sim.cnt in the
-# round summary, (2) both net.static.pct.rec and net.dynamic.pct.rec as
-# outcomes, and (3) design registration in DESIGNS with the structure named.
-assert_dynamic_only <- function(data, what = "data") {
+# Checks that a batch has the epidemic structure its design declares.
+#
+# With ep.structure = both the generator runs a static epidemic and then a
+# dynamic one on the same pre-epidemic network: the simulation summary says
+# "both" in every row and carries the paired outcome in net.static.*, while the
+# round summary labels each round "static" or "dynamic", so every sim.cnt has
+# two active-epidemic stretches. Functions that assume one dynamic epidemic per
+# simulation ("the last active-epidemic round per sim.cnt") would silently mix
+# or drop an arm if handed such data, hence the check.
+#
+# Simulation summary: exactly `expected`. Round summary: exactly "dynamic" for
+# a dynamic design, exactly static + dynamic (any order) for a BOTH design.
+# `type` defaults to "round" when the data have a sim.round column.
+assert_structure <- function(data, expected, what = "data",
+                             type = if ("sim.round" %in% names(data)) "round" else "simulation") {
+  expected <- match.arg(expected, c("dynamic", "both"))
+  type     <- match.arg(type, c("simulation", "round"))
   if ("nb.ep.structure" %in% names(data)) {
-    structs <- unique(as.character(data$nb.ep.structure))
-    if (!identical(structs, "dynamic")) {
+    structs <- sort(unique(as.character(data$nb.ep.structure)), na.last = TRUE)
+    allowed <- if (type == "round" && expected == "both") c("dynamic", "static") else expected
+    if (!identical(structs, allowed)) {
       stop(what, " contains nb.ep.structure = ", paste(structs, collapse = ", "),
-           "; the pipeline only handles 'dynamic' (see assert_dynamic_only()).",
-           call. = FALSE)
+           "; expected ", paste(allowed, collapse = " + "), " for a '", expected,
+           "' design (see assert_structure()).", call. = FALSE)
     }
   }
   invisible(data)
+}
+
+# For the functions that assume one dynamic epidemic per simulation.
+assert_dynamic_only <- function(data, what = "data") {
+  assert_structure(data, "dynamic", what)
 }
 
 
@@ -143,19 +160,19 @@ merge_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
 
 # Merges round summary data, if no such data already exists
 merge_rs_data <- function(rs_data_path, filter, merge_root = MERGE_ROOT_DIR,
-                          ss_filtered_path = SS_DATA_FILTERED_PATH) {
+                          ss_filtered_path = SS_DATA_FILTERED_PATH, structure = "dynamic") {
 
   # read
   rs_data <- read_and_merge_csvs(gsub("-(complete|filtered)", "", basename(rs_data_path)),
                                  merge_root_dir = merge_root)
-  
+
   # extend
   rs_data <- extend_data(rs_data, type = "rs")
-  
+
   # filter
   if (filter) {
-    rs_data <- rs_data %>% 
-      filter(sim.cnt %in% unique(read_ss_data(ss_filtered_path, TRUE, merge_root)$sim.cnt))
+    rs_data <- rs_data %>%
+      filter(sim.cnt %in% unique(read_ss_data(ss_filtered_path, TRUE, merge_root, structure)$sim.cnt))
   }
   
   # write
@@ -169,7 +186,8 @@ merge_rs_data <- function(rs_data_path, filter, merge_root = MERGE_ROOT_DIR,
 # ss_data_path  - path to the simulation summary CSV file to be imported
 # filter        - flag indicating whether to filter out negligible data, consisting of
 #                   1. disconnected networks
-read_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
+# structure     - the design's nb.ep.structure ("dynamic" or "both"), checked on read
+read_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR, structure = "dynamic") {
 
   # read
   if (!file.exists(ss_data_path)) {
@@ -182,7 +200,7 @@ read_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
     message("Read complete.")
   }
   
-  assert_dynamic_only(ss_data, basename(ss_data_path))
+  assert_structure(ss_data, structure, basename(ss_data_path), type = "simulation")
   # return
   return(ss_data)
 }
@@ -191,21 +209,22 @@ read_ss_data <- function(ss_data_path, filter, merge_root = MERGE_ROOT_DIR) {
 # rs_data_path  - path to the round summary CSV file to be imported
 # filter        - flag indicating whether to filter out negligible data, consisting of
 #                   1. disconnected networks -- realized via simulation IDs (sim.cnt) taken from filtered simulation summary data
+# structure     - the design's nb.ep.structure ("dynamic" or "both"), checked on read
 read_rs_data <- function(rs_data_path, filter, merge_root = MERGE_ROOT_DIR,
-                         ss_filtered_path = SS_DATA_FILTERED_PATH) {
+                         ss_filtered_path = SS_DATA_FILTERED_PATH, structure = "dynamic") {
 
   # read
   if (!file.exists(rs_data_path)) {
     message(rs_data_path, " not yet merged. Starting to merge ...")
-    rs_data <- merge_rs_data(rs_data_path, filter, merge_root, ss_filtered_path)
+    rs_data <- merge_rs_data(rs_data_path, filter, merge_root, ss_filtered_path, structure)
     message("Merge complete.")
   } else {
     message("Starting to read already merged ", rs_data_path, " ...")
     rs_data <- read.csv(rs_data_path)
     message("Read complete.")
   }
-  
-  assert_dynamic_only(rs_data, basename(rs_data_path))
+
+  assert_structure(rs_data, structure, basename(rs_data_path), type = "round")
   # return  
   return(rs_data)
 }
@@ -239,7 +258,8 @@ read_rs_data_filtered <- function() {
 read_ss_data_design <- function(design, filter) {
   read_ss_data(design_cache_path(design, "simulation", filter),
                filter,
-               DESIGNS[[design]]$split)
+               DESIGNS[[design]]$split,
+               DESIGNS[[design]]$structure)
 }
 
 # Reads round summary data for a registered design
@@ -247,5 +267,88 @@ read_rs_data_design <- function(design, filter) {
   read_rs_data(design_cache_path(design, "round", filter),
                filter,
                DESIGNS[[design]]$split,
-               design_cache_path(design, "simulation", TRUE))
+               design_cache_path(design, "simulation", TRUE),
+               DESIGNS[[design]]$structure)
+}
+
+
+# PHASES OF A SIMULATION ----
+
+# Adds the epidemic phase of every round and a round index re-based to the
+# start of that phase's outbreak.
+#   phase    "pre" (pre-epidemic), "static" / "dynamic" (the active and the
+#            stopped round of each arm, by the per-round nb.ep.structure),
+#            "post" (post-epidemic)
+#   t.phase  sim.round, re-based so that each arm's outbreak starts at round
+#            zeta + 1 = 11 as it does in a dynamic-only design. Within each
+#            sim.cnt the dynamic arm and the post-epidemic phase that follows
+#            it are shifted by min(sim.round of the dynamic arm's active
+#            rounds) - 11, the static arm likewise by its own start; pre-epidemic
+#            rounds keep t.phase = sim.round.
+# In a dynamic-only design every outbreak starts at round 11, so t.phase equals
+# sim.round exactly.
+add_phase_time <- function(rs_data, zeta = 10) {
+  stage  <- as.character(rs_data$sim.stage)
+  struct <- as.character(rs_data$nb.ep.structure)
+  known  <- c("pre-epidemic", "active-epidemic", "stopped-epidemic", "post-epidemic")
+  if (any(!stage %in% known)) {
+    stop("unknown sim.stage: ", paste(setdiff(unique(stage), known), collapse = ", "), call. = FALSE)
+  }
+  phase <- case_when(stage == "pre-epidemic"  ~ "pre",
+                     stage == "post-epidemic" ~ "post",
+                     TRUE                     ~ struct)
+  if (any(!phase %in% c("pre", "static", "dynamic", "post"))) {
+    stop("epidemic rounds with nb.ep.structure other than static/dynamic", call. = FALSE)
+  }
+  rs_data %>%
+    mutate(phase = phase) %>%
+    group_by(sim.cnt) %>%
+    mutate(
+      start.static  = suppressWarnings(min(sim.round[phase == "static"  & sim.stage == "active-epidemic"])),
+      start.dynamic = suppressWarnings(min(sim.round[phase == "dynamic" & sim.stage == "active-epidemic"])),
+      t.phase = case_when(
+        phase == "pre"                       ~ sim.round,
+        phase == "static"                    ~ sim.round - start.static  + (zeta + 1),
+        phase %in% c("dynamic", "post")      ~ sim.round - start.dynamic + (zeta + 1)
+      )
+    ) %>%
+    ungroup() %>%
+    select(-start.static, -start.dynamic) %>%
+    as.data.frame()
+}
+
+# Restricts a round summary to one arm for the plotting and end-of-outbreak
+# helpers. Data without a phase column (a dynamic-only design read as before)
+# come back unchanged after the one-epidemic check, so the existing figures and
+# tests are untouched. Data with a phase column are reduced to the pre-epidemic
+# rounds plus the requested arm, with t.phase as the time axis (sim.round is
+# overwritten with it, so the plotting code is the same for both cases).
+select_phase <- function(rs_data, phase = NULL, what = "round summary") {
+  if (!"phase" %in% names(rs_data)) {
+    if (!is.null(phase)) stop(what, " has no phase column; run add_phase_time() first", call. = FALSE)
+    assert_dynamic_only(rs_data, what)   # one epidemic per sim.cnt assumed
+    return(rs_data)
+  }
+  if (is.null(phase)) stop(what, " carries two arms; choose phase = \"static\" or \"dynamic\"", call. = FALSE)
+  phase <- match.arg(phase, c("static", "dynamic"))
+  rs_data[rs_data$phase %in% c("pre", phase), , drop = FALSE] %>%
+    mutate(sim.round = t.phase)
+}
+
+
+# PAIRED OUTCOME OF A BOTH DESIGN ----
+
+# Simulation summaries of a BOTH design (outcomes in percent, as read):
+#   delta.pct.rec    dynamic minus static final size, in percentage points;
+#                    negative = adapting contacts reduced the outbreak
+#   takeoff.static,  final size above TAKEOFF_PCT in each arm (0/1)
+#   takeoff.dynamic
+with_static_outcome <- function(ss_data) {
+  if (!"net.static.pct.rec" %in% names(ss_data) || all(is.na(ss_data$net.static.pct.rec))) {
+    stop("net.static.pct.rec is missing or all NA: not a BOTH design?", call. = FALSE)
+  }
+  ss_data %>%
+    mutate(delta.pct.rec   = net.dynamic.pct.rec - net.static.pct.rec,
+           takeoff.static  = as.integer(net.static.pct.rec  > TAKEOFF_PCT),
+           takeoff.dynamic = as.integer(net.dynamic.pct.rec > TAKEOFF_PCT))
 }
