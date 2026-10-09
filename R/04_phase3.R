@@ -33,7 +33,7 @@ P3_GAMMA_W <- 0.025
 design_manifest <- function(design) {
   d <- DESIGNS[[design]]
   files <- c(if (dir.exists(d$split)) list.files(d$split, recursive = TRUE, full.names = TRUE),
-             Filter(file.exists, paste0(d$prefix, "batch-info.txt")))
+             batch_info_files(design))
   info <- file.info(files)
   data.frame(path = files, size = info$size, mtime = format(info$mtime, "%Y-%m-%d %H:%M:%OS3"),
              row.names = NULL, stringsAsFactors = FALSE)
@@ -80,19 +80,37 @@ read_rs_data_p3 <- function(manifest) {
 
 # layout integrity ----
 
-# Count recorded in batch-info.txt. Its format is not fixed yet; this takes the
-# first number on a line that mentions simulations/runs/outbreaks/total and
-# returns NA (with a warning) if there is none. Check against the real file.
-batch_info_count <- function(path) {
-  if (!file.exists(path)) return(NA_real_)
-  lines <- readLines(path, warn = FALSE)
-  hit <- grep("(simulation|runs?\\b|outbreak|total)", lines, ignore.case = TRUE, value = TRUE)
-  num <- regmatches(hit, regexpr("[0-9][0-9,.' ]*[0-9]|[0-9]", hit))
-  if (length(num) == 0) {
-    warning("no simulation count found in ", path, call. = FALSE)
-    return(NA_real_)
+# Provenance written by nidm-simulation-sel/batch/run-batch.sh, one
+# batch-info.txt per run. The chunked driver (run-phase2.sh) installs them as
+# <prefix>provenance/c<i>-batch-info.txt; a single run (the smoke-test tarball)
+# has <prefix>batch-info.txt. The chunk files are used when present.
+batch_info_files <- function(design) {
+  d <- DESIGNS[[design]]
+  chunks <- Sys.glob(paste0(d$prefix, "provenance/*batch-info.txt"))
+  if (length(chunks) > 0) return(sort(chunks))
+  Filter(file.exists, paste0(d$prefix, "batch-info.txt"))
+}
+
+# Simulations stated by the provenance: run-batch.sh records no total, but
+# "ngrid : 80,160,..." (one level per entry) and "reps per N : <n>", so each
+# file stands for length(ngrid) * reps runs. NA (with a warning) if a file
+# lacks either field.
+batch_info_count <- function(paths) {
+  if (length(paths) == 0) return(NA_real_)
+  field <- function(lines, key) {
+    hit <- grep(paste0("^", key, "\\s*:"), lines, value = TRUE)
+    if (length(hit) == 0) NA_character_ else trimws(sub("^[^:]*:", "", hit[1]))
   }
-  as.numeric(gsub("[,.' ]", "", num[1]))
+  per_file <- vapply(paths, function(p) {
+    lines <- readLines(p, warn = FALSE)
+    ngrid <- field(lines, "ngrid"); reps <- suppressWarnings(as.numeric(field(lines, "reps per N")))
+    if (is.na(ngrid) || is.na(reps)) {
+      warning("no ngrid / reps per N in ", p, call. = FALSE)
+      return(NA_real_)
+    }
+    length(strsplit(ngrid, ",", fixed = TRUE)[[1]]) * reps
+  }, numeric(1))
+  sum(per_file)
 }
 
 # Per run directory: rows of simulation-summary.csv must equal the sim.round == 1
@@ -116,15 +134,18 @@ check_layout <- function(design, manifest) {
   }))
   per_dir$ok <- per_dir$ss_rows == per_dir$rs_starts
   total <- sum(per_dir$ss_rows)
-  stated <- batch_info_count(paste0(d$prefix, "batch-info.txt"))
+  info <- batch_info_files(design)
+  stated <- batch_info_count(info)
   out <- list(per_dir = per_dir, n_dirs = nrow(per_dir), total = total,
-              batch_info_total = stated, total_matches = if (is.na(stated)) NA else total == stated)
+              batch_info_files = basename(info), batch_info_total = stated,
+              total_matches = if (is.na(stated)) NA else total == stated)
   if (!all(per_dir$ok)) {
     stop("layout check failed: simulation and round summaries disagree in ",
          paste(per_dir$dir[!per_dir$ok], collapse = ", "), call. = FALSE)
   }
   if (isFALSE(out$total_matches)) {
-    stop("layout check failed: ", total, " simulations read, batch-info.txt states ", stated, call. = FALSE)
+    stop("layout check failed: ", total, " simulations read, batch-info states ", stated,
+         " (", paste(basename(info), collapse = ", "), ")", call. = FALSE)
   }
   out
 }

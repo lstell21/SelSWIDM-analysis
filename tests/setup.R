@@ -77,10 +77,25 @@ write_synth_split <- function(root, dirs = c("alpha", "run-7", "zz_last"), sims_
                 sep = ";", row.names = FALSE, quote = FALSE)
   }
   if (!is.null(batch_info)) {
-    writeLines(c("Phase 3 synthetic batch", sprintf("simulations: %d", batch_info)),
-               file.path(dirname(root), "batch-info.txt"))
+    write_batch_info(file.path(dirname(root), "batch-info.txt"), ngrid = "80", reps = batch_info)
   }
   invisible(root)
+}
+
+# batch-info.txt as run-batch.sh writes it (the command line carries numbers
+# that must not be taken for the count).
+write_batch_info <- function(path, ngrid = "80,160,240,320,400,480", reps = 2) {
+  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+  writeLines(c("started         : 2026-10-09T15:50:00+02:00",
+               "git commit      : c3de40adba7ab70ce1f7b1b7d9e1c55adcf75cb8",
+               "git dirty       : 0 modified files",
+               paste0("ngrid           : ", ngrid),
+               paste0("reps per N      : ", reps),
+               "shards          : 6",
+               "ep structure    : both",
+               "gamma range     : 0.1..0.2",
+               "command         : ./batch/run-batch.sh --reps 9999 --shards 6 --gamma-min 0.1 --gamma-max 0.2",
+               "finished        : 2026-10-09T16:10:00+02:00"), path)
 }
 
 # A temporary design "p3" pointing at a synthetic split (restored by the caller).

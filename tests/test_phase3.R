@@ -76,10 +76,28 @@ write_synth_split(root, dirs = c("a", "b"), sims_per_dir = c(3, 3), batch_info =
 with_synth_design(root, check_error("a total that disagrees with batch-info.txt stops",
                                     check_layout("p3", design_manifest("p3")), "states 7"))
 unlink(dirname(root), recursive = TRUE)
-check("batch_info_count() reads '60,000 simulations'",
-      { f <- tempfile(); writeLines(c("Phase 3 batch", "Total: 60,000 simulations"), f); batch_info_count(f) == 60000 })
-check("batch_info_count() is NA without a count",
-      { f <- tempfile(); writeLines("no numbers here", f); is.na(suppressWarnings(batch_info_count(f))) })
+check("batch_info_count(): smoke test, 6 N levels x 2 reps = 12 (not the --reps on the command line)",
+      { f <- tempfile(); write_batch_info(f, reps = 2); batch_info_count(f) == 12 })
+check("batch_info_count(): five chunks of 6 x 2000 = 60,000",
+      { d <- tempfile(); fs <- file.path(d, sprintf("c%d-batch-info.txt", 1:5))
+        for (f in fs) write_batch_info(f, reps = 2000); batch_info_count(fs) == 60000 })
+check("batch_info_count() is NA without ngrid / reps per N",
+      { f <- tempfile(); writeLines("command : ./batch/run-batch.sh --reps 2", f); is.na(suppressWarnings(batch_info_count(f))) })
+check("batch_info_count() of no files is NA", is.na(batch_info_count(character(0))))
+root <- file.path(tempfile("p3prov"), "split")
+write_synth_split(root, dirs = c("c1-n80-s1", "c2-n80-s1"), sims_per_dir = c(3, 5), batch_info = NULL)
+prov <- file.path(dirname(root), "provenance")
+write_batch_info(file.path(prov, "c1-batch-info.txt"), ngrid = "80", reps = 3)
+write_batch_info(file.path(prov, "c2-batch-info.txt"), ngrid = "80", reps = 5)
+writeLines("decoy", file.path(dirname(root), "batch-info.txt"))   # chunk files take precedence
+with_synth_design(root, {
+  lay <- check_layout("p3", design_manifest("p3"))
+  check("check_layout(): chunked provenance/ layout, totals summed over chunk files",
+        lay$total == 8 && lay$batch_info_total == 8 && isTRUE(lay$total_matches) &&
+          identical(lay$batch_info_files, c("c1-batch-info.txt", "c2-batch-info.txt")))
+  check("design_manifest() includes the provenance files", sum(grepl("provenance/", design_manifest("p3")$path)) == 2)
+})
+unlink(dirname(root), recursive = TRUE)
 
 
 cat("\n## full-batch analyses on >= 1000 synthetic runs (main design, gamma < 0.2)\n")
