@@ -282,11 +282,12 @@ s_alpha_restricted <- function(data, cut = 0.5) {
 # each gamma band. No functional form is imposed on alpha. `gammas` are the
 # lower edges of the bands and `width` their width (Phase 3 samples gamma in
 # [0.10, 0.20] only and uses bands of 0.025); `response` is the outcome, as a
-# proportion.
+# proportion. `covariates` are the linear adjustment terms (drop
+# nb.isselective when the data hold one condition only).
 alpha_bins_by_gamma <- function(data, gammas = seq(0.10, 0.35, 0.05), width = 0.05,
-                                response = "net.dynamic.pct.rec") {
-  f <- make_formula(c("ab", "nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma"),
-                    response)
+                                response = "net.dynamic.pct.rec",
+                                covariates = c("nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma")) {
+  f <- make_formula(c("ab", covariates), response)
   do.call(rbind, lapply(gammas, function(g0) {
     d <- data %>% filter(nb.gamma >= g0, nb.gamma < g0 + width) %>%
       mutate(ab = cut(nb.alpha, seq(0, 0.9, 0.1), include.lowest = TRUE)) %>%

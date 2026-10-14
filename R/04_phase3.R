@@ -196,6 +196,9 @@ paired_comparison <- function(ss) {
 # from zero. `adjusted` uses STRATUM_TERMS (s main effect, no s interactions)
 # via table_model() and needs the full batch; `unadjusted` (s alone) is
 # estimable on the smoke test and is the one to read there (wide CI expected).
+# `joint`: all four s terms of Model 2 (s, s x omega, s x alpha, s x N) tested
+# together on the static arm -- quasi-binomial F test on the deviance
+# difference between MAIN_TERMS and MAIN_TERMS without the s terms (4 df).
 placebo_static_arm <- function(ss) {
   if (!p3_enough(ss, "placebo_p3", min_n = 4)) return(NULL)
   d <- ss %>% as_proportion()
@@ -205,16 +208,24 @@ placebo_static_arm <- function(ss) {
   unadj <- table_model("nb.isselective", d, response = "net.static.pct.rec")
   out <- list(n = nrow(d),
               unadjusted = pick(unadj$coefficients["nb.isselective", ]),
-              adjusted = NULL)
+              adjusted = NULL, joint = NULL)
   if (nrow(d) >= P3_MIN_N) {
     adj <- table_model(STRATUM_TERMS, d, response = "net.static.pct.rec")
     out$adjusted <- pick(adj$coefficients["nb.isselective", ])
+    s_terms <- MAIN_TERMS[grepl("nb.isselective", MAIN_TERMS, fixed = TRUE)]
+    full    <- fit_quasi(MAIN_TERMS, d, "net.static.pct.rec")
+    reduced <- fit_quasi(setdiff(MAIN_TERMS, s_terms), d, "net.static.pct.rec")
+    out$joint <- cbind(terms = paste(s_terms, collapse = " + "), block_test(full, reduced))
   } else {
-    message("placebo_p3: adjusted model skipped below ", P3_MIN_N, " runs")
+    message("placebo_p3: adjusted model and joint test skipped below ", P3_MIN_N, " runs")
   }
   chk <- if (is.null(out$adjusted)) out$unadjusted else out$adjusted
   if (chk$p < 0.05) warning("placebo_p3: s coefficient on the static arm has p = ",
                             signif(chk$p, 3), " -- check the data and the readers", call. = FALSE)
+  if (!is.null(out$joint) && out$joint$p < 0.05) {
+    warning("placebo_p3: the s terms jointly have p = ", signif(out$joint$p, 3),
+            " on the static arm -- check the data and the readers", call. = FALSE)
+  }
   out
 }
 
@@ -224,6 +235,10 @@ placebo_static_arm <- function(ss) {
 # alpha_bins_by_gamma() on each arm with 0.025-wide gamma bands, stacked with
 # an `arm` column (for plot_alpha_bins_by_gamma()), plus dynamic - static per
 # bin. A peak at moderate alpha in the static arm is structural.
+# `by_condition`: the reacting arm fitted separately for random and selective
+# contact reduction, in 0.05-wide gamma bands (s is constant within each fit,
+# so it is dropped from the covariates). Shows whether the peak needs
+# selective sorting.
 alpha_bins_both_arms <- function(ss) {
   if (!p3_enough(ss, "alpha_bins_p3")) return(NULL)
   d <- ss %>% as_proportion()
@@ -237,7 +252,13 @@ alpha_bins_both_arms <- function(ss) {
     tidyr::pivot_wider(names_from = arm, values_from = fit) %>%
     mutate(dynamic_minus_static = dynamic - static) %>%
     as.data.frame()
-  list(bins = bins, difference = diff)
+  by_condition <- do.call(rbind, lapply(c("random", "selective"), function(cond) {
+    alpha_bins_by_gamma(d %>% filter(nb.selective == cond), gammas = c(0.10, 0.15), width = 0.05,
+                        response = "net.dynamic.pct.rec",
+                        covariates = c("nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma")) %>%
+      mutate(nb.selective = cond)
+  }))
+  list(bins = bins, difference = diff, by_condition = as.data.frame(by_condition))
 }
 
 

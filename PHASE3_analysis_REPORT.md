@@ -203,6 +203,42 @@ The per-band two-part estimates are in section 5 (computed there with `omega_two
 
 Nothing was copied into the manuscript.
 
+### 4.3a Additions of 14 Oct (second request)
+
+**Joint placebo test (`placebo_p3$joint`).** All four s terms of Model 2 (s, s×ω, s×α, s×N) were tested together on the frozen arm: quasi-binomial F test on the deviance difference between `MAIN_TERMS` and `MAIN_TERMS` without the s terms.
+
+| | R (`placebo_p3$joint`) | Claude Science (Python) |
+|---|---|---|
+| F(4, 47344) | 0.7944 | 0.795 |
+| p | 0.5286 | 0.528 |
+
+The two agree to the printed digits. The manuscript now reports F = 0.79 (it had 0.80, rounded from Python's 0.795).
+
+**Reacting-arm α bins by condition (`alpha_bins_p3$by_condition`).** `alpha_bins_by_gamma()` fitted separately for random and selective contact reduction, in 0.05-wide γ bands. s is constant within each fit and is dropped from the covariates through the new `covariates` argument; its default keeps the `alpha_bins` target unchanged, which re-ran with the same hash. Adjusted final size, %:
+
+| γ band | α bin | random | selective |
+|---|---|---|---|
+| 0.10–0.15 | [0, 0.1] | 17.34 | 17.80 |
+| 0.10–0.15 | (0.1, 0.2] | 20.77 | 23.21 |
+| 0.10–0.15 | (0.2, 0.3] | 27.57 | 30.09 |
+| 0.10–0.15 | (0.3, 0.4] | 36.81 | 35.38 |
+| 0.10–0.15 | (0.4, 0.5] | **42.03** | **36.51** |
+| 0.10–0.15 | (0.5, 0.6] | 34.85 | 30.64 |
+| 0.10–0.15 | (0.6, 0.7] | 22.10 | 22.10 |
+| 0.10–0.15 | (0.7, 0.8] | 15.78 | 15.61 |
+| 0.10–0.15 | (0.8, 0.9] | 7.34 | 6.53 |
+| 0.15–0.20 | [0, 0.1] | 21.81 | 26.15 |
+| 0.15–0.20 | (0.1, 0.2] | 30.83 | 33.71 |
+| 0.15–0.20 | (0.2, 0.3] | 39.11 | 39.86 |
+| 0.15–0.20 | (0.3, 0.4] | 52.08 | 46.87 |
+| 0.15–0.20 | (0.4, 0.5] | **58.59** | **50.79** |
+| 0.15–0.20 | (0.5, 0.6] | 54.66 | 48.68 |
+| 0.15–0.20 | (0.6, 0.7] | 35.95 | 34.32 |
+| 0.15–0.20 | (0.7, 0.8] | 25.71 | 25.55 |
+| 0.15–0.20 | (0.8, 0.9] | 10.70 | 10.25 |
+
+The peak at α 0.4–0.5 appears under both conditions and in both bands, so it does not depend on selective sorting. At γ 0.10–0.15 the values match Claude Science's (random 17.3 / 42.0 / 7.3 %, selective 17.8 / 36.5 / 6.5 % at α < 0.1 / 0.4–0.5 / 0.8–0.9).
+
 ### 4.4 Printed objects
 
 `check_layout_p3`, the data checks, `check_p3`, `placebo_p3`, `paired_p3`, `alpha_bins_p3`, `model_p3`, `omega_gradient_p3`, `twopart_p3`. `alpha_bins_p3$bins` is abbreviated by the printer; all 72 values are in `$difference` and in section 5.

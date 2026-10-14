@@ -130,10 +130,23 @@ cat("synthetic runs:", nrow(big), "\n")
 pl <- placebo_static_arm(big)
 check("placebo: adjusted model fitted on the static arm", is.data.frame(pl$adjusted))
 check("placebo: s coefficient indistinguishable from zero (|z| < 3)", abs(pl$adjusted$estimate / pl$adjusted$se) < 3)
+check("placebo: joint F test of the four s terms of Model 2, 4 df, not significant",
+      is.data.frame(pl$joint) && pl$joint$df == 4 && pl$joint$p > 0.001 &&
+        grepl("nb.isselective:nb.omega", pl$joint$terms))
+check("... equals anova() of Model 2 with vs without the s terms",
+      isTRUE(all.equal(pl$joint$F, anova(fit_quasi(MAIN_TERMS[!grepl("isselective", MAIN_TERMS)], big %>% as_proportion(), "net.static.pct.rec"),
+                                         fit_quasi(MAIN_TERMS, big %>% as_proportion(), "net.static.pct.rec"), test = "F")$F[2])))
 ab <- alpha_bins_both_arms(big)
 check("alpha_bins_both_arms(): both arms in 0.025-wide gamma bands",
       setequal(unique(ab$bins$arm), c("static", "dynamic")) &&
         setequal(unique(ab$bins$gamma_band), c("0.100-0.125", "0.125-0.150", "0.150-0.175", "0.175-0.200")))
+check("alpha_bins_both_arms()$by_condition: reacting arm per condition, 0.05-wide gamma bands",
+      setequal(unique(ab$by_condition$nb.selective), c("random", "selective")) &&
+        setequal(unique(ab$by_condition$gamma_band), c("0.10-0.15", "0.15-0.20")) &&
+        !anyNA(ab$by_condition$fit))
+check("... each condition fitted on its own runs",
+      { r <- ab$by_condition %>% filter(nb.selective == "random", gamma_band == "0.10-0.15")
+        sum(r$n) == nrow(big %>% filter(nb.selective == "random", nb.gamma < 0.15, nb.alpha <= 0.9)) })
 check("... difference = dynamic - static per bin",
       isTRUE(all.equal(ab$difference$dynamic_minus_static, ab$difference$dynamic - ab$difference$static)))
 pab <- plot_alpha_bins_both_arms(ab)
