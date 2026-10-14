@@ -340,7 +340,54 @@ check_static_frozen <- function(rs, tol = 1e-9) {
        max_range_degree        = max(ranges$range_degree),
        max_range_clustering    = max(ranges$range_clustering),
        max_range_assortativity = max(ranges$range_assortativity),
-       tolerance = tol)
+       tolerance = tol,
+       start_network_shift = start_network_shift(rs, tol))
+}
+
+# Diagnostic, not a check: how far the dynamic arm's starting network is from
+# the network the static outbreak ran on. The generator reuses the same
+# network object for the dynamic arm and only resets disease states, so the
+# dynamic arm starts after the tie decisions of the static arm's
+# stopped-epidemic round. Compared here: that stopped round (still labelled
+# static) against the static arm's last active-epidemic round. Not against the
+# dynamic arm's first round, which already contains one round of reacting.
+# Selection acts only while an infection is active, so the shift should not
+# differ between conditions.
+start_network_shift <- function(rs, tol = 1e-9) {
+  per_sim <- rs %>%
+    filter(phase == "static", sim.stage %in% c("active-epidemic", "stopped-epidemic")) %>%
+    group_by(sim.cnt) %>%
+    arrange(sim.round, .by_group = TRUE) %>%
+    summarise(
+      nb.selective = first(nb.selective),
+      d_degree     = last(net.degree.av[sim.stage == "stopped-epidemic"]) -
+                     last(net.degree.av[sim.stage == "active-epidemic"]),
+      d_clustering = last(net.clustering.av[sim.stage == "stopped-epidemic"]) -
+                     last(net.clustering.av[sim.stage == "active-epidemic"]),
+      d_homophily  = last(net.assortativity.risk.perception[sim.stage == "stopped-epidemic"]) -
+                     last(net.assortativity.risk.perception[sim.stage == "active-epidemic"]),
+      .groups = "drop") %>%
+    mutate(changed = abs(d_degree) > tol | abs(d_clustering) > tol | abs(d_homophily) > tol)
+  by_condition <- per_sim %>%
+    group_by(nb.selective) %>%
+    summarise(n = n(), share_changed = mean(changed),
+              mean_d_degree = mean(d_degree),         mean_abs_d_degree = mean(abs(d_degree)),
+              mean_d_clustering = mean(d_clustering), mean_abs_d_clustering = mean(abs(d_clustering)),
+              mean_d_homophily = mean(d_homophily),   mean_abs_d_homophily = mean(abs(d_homophily)),
+              .groups = "drop") %>%
+    as.data.frame()
+  welch <- function(v) {
+    t <- t.test(per_sim[[v]] ~ per_sim$nb.selective)
+    data.frame(measure = v, t = unname(t$statistic), df = unname(t$parameter), p = t$p.value)
+  }
+  share <- suppressWarnings(chisq.test(table(per_sim$nb.selective, per_sim$changed), correct = FALSE))
+  list(compared = "static stopped-epidemic round vs last static active-epidemic round",
+       n_sims = nrow(per_sim), share_changed = mean(per_sim$changed),
+       by_condition = by_condition,
+       tests = rbind(data.frame(measure = "share_changed", t = NA_real_, df = unname(share$parameter),
+                                p = share$p.value, chisq = unname(share$statistic)),
+                     cbind(do.call(rbind, lapply(c("d_degree", "d_clustering", "d_homophily"), welch)),
+                           chisq = NA_real_)))
 }
 
 plot_homophily_dynamic_arm <- function(rs) {

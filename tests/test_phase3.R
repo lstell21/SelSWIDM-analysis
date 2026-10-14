@@ -53,6 +53,20 @@ with_synth_design(root, {
   check("... the synthetic stopped round does change (so the pass is not trivial)",
         all(rs %>% filter(phase == "static") %>% group_by(sim.cnt) %>%
               summarise(ch = diff(range(net.clustering.av)) > 0) %>% pull(ch)))
+  sh <- ck$start_network_shift
+  expect <- rs %>% filter(phase == "static") %>% group_by(sim.cnt) %>% arrange(sim.round, .by_group = TRUE) %>%
+    summarise(sel = first(nb.selective),
+              dd = last(net.degree.av) - nth(net.degree.av, -2),
+              dc = last(net.clustering.av) - nth(net.clustering.av, -2),
+              dh = last(net.assortativity.risk.perception) - nth(net.assortativity.risk.perception, -2), .groups = "drop")
+  check("start_network_shift(): stopped round vs last active static round, all synthetic runs changed",
+        sh$n_sims == 9 && sh$share_changed == 1 && all(sh$by_condition$share_changed == 1))
+  check("... mean changes by condition match a direct computation",
+        isTRUE(all.equal(sh$by_condition$mean_d_degree, as.vector(tapply(expect$dd, expect$sel, mean)))) &&
+          isTRUE(all.equal(sh$by_condition$mean_d_clustering, as.vector(tapply(expect$dc, expect$sel, mean)))) &&
+          isTRUE(all.equal(sh$by_condition$mean_abs_d_homophily, as.vector(tapply(abs(expect$dh), expect$sel, mean)))))
+  check("... with a test per measure between conditions",
+        identical(sh$tests$measure, c("share_changed", "d_degree", "d_clustering", "d_homophily")))
   check("full-batch analyses skip below P3_MIN_N",
         all(vapply(list(alpha_bins_both_arms, model_both_arms, omega_gradient_both_arms, twopart_both_arms),
                    function(f) is.null(quiet(f(ss))), logical(1))))
