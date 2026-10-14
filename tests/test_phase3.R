@@ -48,16 +48,22 @@ with_synth_design(root, {
   check("placebo_static_arm(): unadjusted estimate on the small batch, adjusted skipped",
         is.data.frame(pl$unadjusted) && is.finite(pl$unadjusted$se) && is.null(pl$adjusted))
   ck <- check_static_frozen(rs)
-  check("check_static_frozen() passes on a frozen static arm",
-        ck$n_sims == 9 && ck$max_range_assortativity == 0 && ck$max_range_clustering == 0)
+  check("check_static_frozen() passes: frozen while infected, ties revised only in the stopped round",
+        ck$n_sims == 9 && ck$max_range_degree == 0 && ck$max_range_assortativity == 0 && ck$max_range_clustering == 0)
+  check("... the synthetic stopped round does change (so the pass is not trivial)",
+        all(rs %>% filter(phase == "static") %>% group_by(sim.cnt) %>%
+              summarise(ch = diff(range(net.clustering.av)) > 0) %>% pull(ch)))
   check("full-batch analyses skip below P3_MIN_N",
         all(vapply(list(alpha_bins_both_arms, model_both_arms, omega_gradient_both_arms, twopart_both_arms),
                    function(f) is.null(quiet(f(ss))), logical(1))))
   pp <- plot_homophily_dynamic_arm(rs)
   check("plot_homophily_dynamic_arm() builds", inherits(pp, "ggplot") && !is.null(ggplot_build(pp)))
-  thawed <- rs; i <- which(thawed$phase == "static")[2]
-  thawed$net.clustering.av[i] <- thawed$net.clustering.av[i] + 1e-6
-  check_error("check_static_frozen() stops when the static network changes", check_static_frozen(thawed), "static arm")
+  i <- which(rs$phase == "static" & rs$sim.stage == "active-epidemic")[2]
+  for (v in c("net.clustering.av", "net.assortativity.risk.perception", "net.degree.av")) {
+    thawed <- rs; thawed[[v]][i] <- thawed[[v]][i] + 1e-6
+    check_error(sprintf("check_static_frozen() stops when %s changes in an active static round", v),
+                check_static_frozen(thawed), "infection was active in the static arm")
+  }
 })
 unlink(dirname(root), recursive = TRUE)
 

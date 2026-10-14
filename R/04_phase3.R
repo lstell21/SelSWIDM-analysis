@@ -310,29 +310,36 @@ twopart_both_arms <- function(ss) {
 
 # 7. homophily over time, and the frozen-network check ----
 
-# During the static arm the network is frozen, so its clustering and its
-# assortativity must not change within a simulation.
+# While an infection is active in the static arm the model makes no tie
+# decisions (Simulation.computeSingleRound(): agent dynamics run only if no
+# infection is active or the epidemic is not static), so degree, clustering
+# and homophily must not change across the static arm's active-epidemic
+# rounds. The arm's stopped-epidemic round is excluded on purpose: in the
+# round in which the last infection clears, the model runs one round of tie
+# decisions after marking the epidemic stopped, even in the static arm.
 check_static_frozen <- function(rs, tol = 1e-9) {
   if (is.null(rs)) {
     message("check_p3: no Phase 3 round summary yet -- skipped")
     return(NULL)
   }
   ranges <- rs %>%
-    filter(phase == "static") %>%
+    filter(phase == "static", sim.stage == "active-epidemic") %>%
     group_by(sim.cnt) %>%
     summarise(rounds = n(),
-              range_assortativity = diff(range(net.assortativity.risk.perception)),
+              range_degree        = diff(range(net.degree.av)),
               range_clustering    = diff(range(net.clustering.av)),
+              range_assortativity = diff(range(net.assortativity.risk.perception)),
               .groups = "drop")
-  bad <- ranges %>% filter(range_assortativity > tol | range_clustering > tol)
+  bad <- ranges %>% filter(range_degree > tol | range_clustering > tol | range_assortativity > tol)
   if (nrow(bad) > 0) {
-    stop("check_p3: the network changed during the static arm in ", nrow(bad),
+    stop("check_p3: the network changed while an infection was active in the static arm in ", nrow(bad),
          " simulation(s), e.g. sim.cnt ", paste(head(bad$sim.cnt, 5), collapse = ", "), call. = FALSE)
   }
   list(n_sims = nrow(ranges),
-       static_rounds = summary(ranges$rounds),
-       max_range_assortativity = max(ranges$range_assortativity),
+       static_active_rounds = summary(ranges$rounds),
+       max_range_degree        = max(ranges$range_degree),
        max_range_clustering    = max(ranges$range_clustering),
+       max_range_assortativity = max(ranges$range_assortativity),
        tolerance = tol)
 }
 

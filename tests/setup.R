@@ -54,12 +54,16 @@ synth_rounds <- function(sims, seed) {
                rep("post-epidemic", lp))
     struct <- c(rep("static", 10), rep("static", ls), rep("dynamic", ld), rep("dynamic", lp))
     n <- length(stage)
-    frozen_a <- runif(1); frozen_c <- runif(1)
+    # the static arm is frozen while infected; in its stopped round the model
+    # already runs one round of tie decisions, so the values move there
+    frozen_a <- runif(1); frozen_c <- runif(1); frozen_d <- runif(1, 6, 9)
+    shift <- runif(1, 0.001, 0.01)
     data.frame(sim.round = seq_len(n), sim.stage = stage, nb.ep.structure = struct,
                nb.selective = sims$nb.selective[i],
-               net.assortativity.risk.perception = c(cumsum(runif(10)) / 10, rep(frozen_a, ls),
+               net.assortativity.risk.perception = c(cumsum(runif(10)) / 10, rep(frozen_a, ls - 1), frozen_a + shift,
                                                      frozen_a + cumsum(runif(ld + lp)) / 10),
-               net.clustering.av = c(runif(10), rep(frozen_c, ls), runif(ld + lp)))
+               net.clustering.av = c(runif(10), rep(frozen_c, ls - 1), frozen_c - shift, runif(ld + lp)),
+               net.degree.av = c(runif(10, 6, 9), rep(frozen_d, ls - 1), frozen_d + 10 * shift, runif(ld + lp, 6, 9)))
   }))
 }
 
