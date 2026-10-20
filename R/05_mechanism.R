@@ -1,0 +1,338 @@
+# Mechanism runs M1 / M2: tie-level tests of the two hypotheses in the
+# Discussion (reports/memo/mechanism_run_brief.md, v3, 20 Oct 2026).
+#
+#   H1 Seeding (M2, omega = 0): selective contact reduction makes early
+#      transmission run over ties formed during the outbreak, between agents
+#      with low risk perception; more so in runs that take off.
+#   H2 Path redundancy (M1, adapting runs): after a protective cut (a tie
+#      between an infected and a susceptible agent dissolved while an infection
+#      is active), the susceptible endpoint is most often infected anyway at
+#      moderate alpha, and then via a detour.
+#
+# The definitions are fixed by the brief and must not be tuned:
+#   - early phase       = the first EARLY_ROUNDS rounds of the active epidemic,
+#                         i.e. rounds zeta + 1 ... zeta + 5 (11-15) in these
+#                         dynamic-only designs
+#   - protective cut    = dissolve event with one endpoint I and the other S
+#                         (tie-events.csv only logs events while an infection
+#                         is active)
+#   - "within 5 rounds" = infection of the S endpoint in rounds r + 1 ... r + 5
+#                         after a cut in round r (within a round the model runs
+#                         disease dynamics before tie decisions, so an
+#                         infection in round r precedes the cut)
+#
+# Simulator output (nidm-simulation-sel, branch mechanism-output, TieEventLog):
+#   sim.round in both files is the round summary's cumulative counter;
+#   tie.formed.round = -1 for ties that existed before the outbreak; the
+#   infector is attributed at random among the infectee's infected neighbours
+#   (separate random stream). sim.uid is unique within a run directory only, so
+#   runs are keyed by run directory + sim.uid.
+
+
+# data location: MECHANISM_DATA_ROOT in R/00_data-wrangling.R is the single
+# switch (development data ./data/mechanism-dev/, real batches ./data/mechanism/);
+# DESIGNS$m1 / DESIGNS$m2 are built from it.
+
+MECH_ZETA         <- 10   # burn-in rounds; the active epidemic starts at zeta + 1
+EARLY_ROUNDS      <- 5    # brief: "first 5 rounds of the active epidemic"
+CUT_WINDOW        <- 5    # brief: "infected within 5 rounds after the cut"
+MECH_BOOT         <- 2000 # bootstrap replicates (over runs) for H1
+MECH_ALPHA_BREAKS <- seq(0, 1, 0.1)
+MECH_GAMMAS       <- P3_GAMMAS     # 0.100, 0.125, 0.150, 0.175 (as in Phase 3)
+MECH_GAMMA_W      <- P3_GAMMA_W    # 0.025
+
+
+# readers ----
+
+# Reads one mechanism design run directory by run directory, keeping only the
+# columns the targets need. Returns NULL while the design has no data.
+#   runs : one row per simulation (key `run`), with the connectivity exclusion
+#          flag and the quantities check 2 and check 3 need
+#   tx   : transmissions.csv
+#   ties : tie-events.csv (optional: H1 needs only transmissions)
+read_mechanism <- function(design, manifest, ties = TRUE) {
+  if (!design_has_data(manifest)) {
+    message("mechanism ", design, ": no data under ", DESIGNS[[design]]$split)
+    return(NULL)
+  }
+  dirs <- list.dirs(DESIGNS[[design]]$split, recursive = FALSE)
+  ss_cols  <- c("sim.uid", "nb.selective", "nb.alpha", "nb.gamma", "nb.omega",
+                "net.dynamic.pct.rec", "net.pathlength.pre.epidemic.av",
+                "net.dynamic.ties.broken.active.epidemic", "net.dynamic.ties.out.accepted.epidemic",
+                "nb.ep.structure")
+  tx_cols  <- c("sim.uid", "sim.round", "infectee.id", "infector.id", "infectee.r.sigma",
+                "infector.r.sigma", "tie.formed.round")
+  tie_cols <- c("sim.uid", "sim.round", "event", "initiator.id", "partner.id",
+                "initiator.disease.state", "partner.disease.state", "common.neighbours",
+                "distance.after", "tie.formed.round")
+  one <- function(d, file, cols) {
+    x <- as.data.frame(data.table::fread(file.path(d, "data", "nunnerbuskens", file), sep = ";",
+                                         select = cols, colClasses = list(character = "sim.uid")))
+    x$run <- paste(basename(d), x$sim.uid, sep = "|")
+    x
+  }
+  stack <- function(file, cols) do.call(rbind, lapply(dirs, one, file = file, cols = cols))
+  runs <- do.call(rbind, lapply(dirs, function(d) {
+    x <- one(d, "simulation-summary.csv", ss_cols)
+    cfg <- readLines(file.path(d, "config.properties"))
+    x$nb.N <- as.numeric(sub("^nb\\.N=", "", grep("^nb\\.N=", cfg, value = TRUE)[1]))
+    x
+  }))
+  assert_structure(runs, DESIGNS[[design]]$structure, design, type = "simulation")
+  runs$nb.selective <- factor(ifelse(runs$nb.selective %in% c("true", TRUE), "selective", "random"),
+                              levels = c("random", "selective"))
+  runs$connected <- runs$net.pathlength.pre.epidemic.av < 100
+  runs$takeoff   <- runs$net.dynamic.pct.rec > TAKEOFF_PCT
+  out <- list(design = design, runs = runs, tx = stack("transmissions.csv", tx_cols))
+  if (ties) {
+    te <- stack("tie-events.csv", tie_cols)
+    # per-run event counts (check 2); keep only the protective cuts' rows (H2)
+    out$tie_counts <- data.frame(
+      run = runs$run,
+      n_dissolve = as.vector(table(factor(te$run[te$event == "dissolve"], levels = runs$run))),
+      n_form     = as.vector(table(factor(te$run[te$event == "form"], levels = runs$run))))
+    s1 <- te$initiator.disease.state; s2 <- te$partner.disease.state
+    out$ties <- te[te$event == "dissolve" & ((s1 == "I" & s2 == "S") | (s1 == "S" & s2 == "I")), ]
+  }
+  out
+}
+
+
+# check 2 (brief): the logs are complete, run by run ----
+
+# dissolve events = net.dynamic.ties.broken.active.epidemic, form events =
+# net.dynamic.ties.out.accepted.epidemic, transmissions + index case = number
+# ever infected (pct.rec * N / 100). Returns the per-run table and a summary.
+mechanism_check2 <- function(m) {
+  if (is.null(m)) return(NULL)
+  r <- m$runs
+  r$n_tx <- as.vector(table(factor(m$tx$run, levels = r$run)))
+  if (!is.null(m$tie_counts)) r <- merge(r, m$tie_counts, by = "run", sort = FALSE)
+  r$ever_infected <- round(r$net.dynamic.pct.rec * r$nb.N / 100)
+  ok <- r$n_tx + 1 == r$ever_infected
+  if (!is.null(m$tie_counts)) {
+    ok <- ok & r$n_dissolve == r$net.dynamic.ties.broken.active.epidemic &
+      r$n_form == r$net.dynamic.ties.out.accepted.epidemic
+  }
+  r$ok <- ok
+  list(design = m$design, n_runs = nrow(r), n_ok = sum(ok), all_ok = all(ok),
+       tie_events_checked = !is.null(m$tie_counts), failing = head(r[!ok, ], 20))
+}
+
+
+# H1 seeding (M2) ----
+
+# Per run: early transmissions (rounds zeta + 1 ... zeta + EARLY_ROUNDS), how
+# many of them ran over a tie formed during the outbreak (tie.formed.round >= 0),
+# and the r.sigma of the early infector-infectee pairs.
+h1_per_run <- function(m) {
+  early <- m$tx[m$tx$sim.round > MECH_ZETA & m$tx$sim.round <= MECH_ZETA + EARLY_ROUNDS, ]
+  early$pair_r_sigma <- (early$infector.r.sigma + early$infectee.r.sigma) / 2
+  agg <- function(v, f) tapply(v, factor(early$run, levels = m$runs$run), f)
+  r <- m$runs[m$runs$connected, c("run", "nb.selective", "takeoff", "net.dynamic.pct.rec")]
+  idx <- match(r$run, m$runs$run)
+  fill0 <- function(v) { v <- as.vector(v)[idx]; v[is.na(v)] <- 0; v }
+  r$n_early         <- fill0(agg(early$run, length))
+  r$n_early_formed  <- fill0(agg(early$tie.formed.round >= 0, sum))
+  r$sum_pair_rs     <- fill0(agg(early$pair_r_sigma, sum))
+  r$sum_infector_rs <- fill0(agg(early$infector.r.sigma, sum))
+  r$sum_infectee_rs <- fill0(agg(early$infectee.r.sigma, sum))
+  r
+}
+
+H1_SUMS <- c(share_formed = "n_early_formed", pair_r_sigma = "sum_pair_rs",
+             infector_r_sigma = "sum_infector_rs", infectee_r_sigma = "sum_infectee_rs")
+
+# Pooled statistics for a set of runs (rows `i` of the per-run sums): early
+# transmissions are pooled within the group (ratio estimators), so runs weigh
+# by their number of early transmissions.
+h1_stats <- function(sums, n_early, i = seq_along(n_early)) {
+  colSums(sums[i, , drop = FALSE]) / sum(n_early[i])
+}
+
+# By condition, and within condition by take-off: the statistics, bootstrap CIs
+# over runs (resampling runs within each cell), and selective - random.
+mechanism_h1 <- function(m, B = MECH_BOOT, seed = 20261020) {
+  if (is.null(m)) return(NULL)
+  r <- h1_per_run(m)
+  cells <- list(all = rep(TRUE, nrow(r)), takeoff = r$takeoff, no_takeoff = !r$takeoff)
+  set.seed(seed)
+  res <- do.call(rbind, lapply(names(cells), function(cl) {
+    boots <- lapply(c("random", "selective"), function(cond) {
+      d <- r[cells[[cl]] & r$nb.selective == cond, ]
+      sums <- as.matrix(d[, H1_SUMS]); colnames(sums) <- names(H1_SUMS)
+      est <- h1_stats(sums, d$n_early)
+      bs <- t(replicate(B, h1_stats(sums, d$n_early, sample.int(nrow(d), replace = TRUE))))
+      list(cond = cond, d = d, est = est, bs = bs)
+    })
+    rows <- lapply(boots, function(b) {
+      ci <- apply(b$bs, 2, quantile, c(0.025, 0.975), na.rm = TRUE)
+      data.frame(subset = cl, nb.selective = b$cond, runs = nrow(b$d), early_tx = sum(b$d$n_early),
+                 statistic = names(b$est), estimate = unname(b$est),
+                 lo = ci[1, ], hi = ci[2, ], row.names = NULL)
+    })
+    dif <- boots[[2]]$bs - boots[[1]]$bs
+    ci <- apply(dif, 2, quantile, c(0.025, 0.975), na.rm = TRUE)
+    rows[[3]] <- data.frame(subset = cl, nb.selective = "selective - random",
+                            runs = NA, early_tx = NA, statistic = names(boots[[1]]$est),
+                            estimate = unname(boots[[2]]$est - boots[[1]]$est),
+                            lo = ci[1, ], hi = ci[2, ], row.names = NULL)
+    do.call(rbind, rows)
+  }))
+  list(design = m$design, N = unique(m$runs$nb.N), runs_connected = nrow(r),
+       early_rounds = (MECH_ZETA + 1):(MECH_ZETA + EARLY_ROUNDS), B = B, seed = seed,
+       per_run = r, results = res)
+}
+
+
+# H2 path redundancy (M1) ----
+
+# Protective cuts with their outcome: was the susceptible endpoint infected in
+# rounds r + 1 ... r + CUT_WINDOW, by whom, and is that a detour?
+#
+# The brief's detour (the infector is a common neighbour of the two endpoints)
+# cannot be identified from the output: tie-events.csv records the NUMBER of
+# common neighbours at the cut, not who they are, and the network itself is not
+# exported. `detour_chain` is a proxy: the infector of the susceptible endpoint
+# was itself infected by the cut's infected endpoint (a path I -> Z -> S).
+# `detour_chain_tie_before` additionally requires the Z-S tie to have existed at
+# the cut (formed before the outbreak or in a round <= the cut round).
+h2_cuts <- function(m) {
+  t <- m$ties[m$ties$event == "dissolve", ]
+  is_cut <- (t$initiator.disease.state == "I" & t$partner.disease.state == "S") |
+            (t$initiator.disease.state == "S" & t$partner.disease.state == "I")
+  t <- t[is_cut, ]
+  cuts <- data.frame(run = t$run, round = t$sim.round,
+                     infected_id = ifelse(t$initiator.disease.state == "I", t$initiator.id, t$partner.id),
+                     susceptible_id = ifelse(t$initiator.disease.state == "S", t$initiator.id, t$partner.id),
+                     common_neighbours = t$common.neighbours, distance_after = t$distance.after)
+  # the S endpoint's infection, if any (an agent is infected at most once per run)
+  tx <- m$tx
+  k_s <- match(paste(cuts$run, cuts$susceptible_id), paste(tx$run, tx$infectee.id))
+  cuts$infected_round <- tx$sim.round[k_s]
+  cuts$infector_id    <- tx$infector.id[k_s]
+  cuts$infector_tie_formed <- tx$tie.formed.round[k_s]
+  cuts$infected_within <- !is.na(cuts$infected_round) &
+    cuts$infected_round > cuts$round & cuts$infected_round <= cuts$round + CUT_WINDOW
+  # who infected the infector?
+  k_z <- match(paste(cuts$run, cuts$infector_id), paste(tx$run, tx$infectee.id))
+  cuts$infector_infected_by <- tx$infector.id[k_z]
+  cuts$detour_chain <- cuts$infected_within & !is.na(cuts$infector_infected_by) &
+    cuts$infector_infected_by == cuts$infected_id
+  cuts$detour_chain_tie_before <- cuts$detour_chain & !is.na(cuts$infector_tie_formed) &
+    cuts$infector_tie_formed <= cuts$round
+  # run parameters; connected runs only, like every other analysis
+  r <- m$runs[m$runs$connected, c("run", "nb.selective", "nb.alpha", "nb.gamma", "nb.N")]
+  cuts <- merge(cuts, r, by = "run")
+  cuts$alpha_bin <- cut(cuts$nb.alpha, MECH_ALPHA_BREAKS, include.lowest = TRUE)
+  cuts$gamma_band <- cut(cuts$nb.gamma, c(MECH_GAMMAS, max(MECH_GAMMAS) + MECH_GAMMA_W),
+                         labels = sprintf("%.3f-%.3f", MECH_GAMMAS, MECH_GAMMAS + MECH_GAMMA_W),
+                         include.lowest = TRUE, right = FALSE)
+  cuts
+}
+
+binom_ci <- function(x, n) {
+  if (n == 0) return(c(NA_real_, NA_real_))
+  binom.test(x, n)$conf.int[1:2]
+}
+
+# By alpha bin x gamma band (and pooled over gamma): P(infected within 5 rounds
+# | protective cut) with exact binomial CIs, the detour shares among those later
+# infections, and the descriptive distributions at the cut.
+mechanism_h2 <- function(m) {
+  if (is.null(m)) return(NULL)
+  cuts <- h2_cuts(m)
+  summarise_bins <- function(d, by) {
+    do.call(rbind, lapply(split(d, d[by], drop = TRUE), function(g) {
+      x <- sum(g$infected_within); n <- nrow(g)
+      ci <- binom_ci(x, n)
+      xd <- sum(g$detour_chain); xt <- sum(g$detour_chain_tie_before)
+      cid <- binom_ci(xd, x); cit <- binom_ci(xt, x)
+      cbind(g[1, by, drop = FALSE],
+            data.frame(runs = length(unique(g$run)), cuts = n, infected_within = x,
+                       p_infected = x / n, p_lo = ci[1], p_hi = ci[2],
+                       detour_chain_share = if (x > 0) xd / x else NA, detour_lo = cid[1], detour_hi = cid[2],
+                       detour_chain_tie_before_share = if (x > 0) xt / x else NA,
+                       detour_tb_lo = cit[1], detour_tb_hi = cit[2],
+                       common_neighbours_mean = mean(g$common_neighbours),
+                       common_neighbours_median = median(g$common_neighbours),
+                       share_disconnected_after = mean(g$distance_after == -1, na.rm = TRUE),
+                       distance_after_median = median(g$distance_after[g$distance_after >= 0], na.rm = TRUE),
+                       distance_after_mean = mean(g$distance_after[g$distance_after >= 0], na.rm = TRUE)))
+    }))
+  }
+  by_bin  <- summarise_bins(cuts, c("gamma_band", "alpha_bin"))
+  by_alpha <- summarise_bins(cuts, "alpha_bin")
+  rownames(by_bin) <- NULL; rownames(by_alpha) <- NULL
+  distance_table <- as.data.frame.matrix(table(cuts$alpha_bin, factor(cuts$distance_after)))
+  list(design = m$design, N = unique(m$runs$nb.N), window = CUT_WINDOW,
+       runs_connected = sum(m$runs$connected), cuts = nrow(cuts),
+       by_alpha_gamma = by_bin, by_alpha = by_alpha, distance_after_by_alpha = distance_table,
+       detour_note = paste("detour_chain is a proxy: the infector of the susceptible endpoint was",
+                           "infected by the cut's infected endpoint (I -> Z -> S); common neighbours",
+                           "are only counted in tie-events.csv, not identified."))
+}
+
+
+# check 3 (brief): M1 / M2 outcomes against Run A / Run B at the same N ----
+
+# Mean final size and take-off by condition, M vs the reference design, on
+# connected runs; M1 is compared with Run A restricted to M1's gamma range.
+mechanism_check3 <- function(m, reference, label, gamma_range = NULL) {
+  if (is.null(m)) return(NULL)
+  N <- unique(m$runs$nb.N)
+  mr <- m$runs[m$runs$connected, ]
+  ref <- reference[reference$nb.N %in% N, ]
+  if (!is.null(gamma_range)) ref <- ref[ref$nb.gamma >= gamma_range[1] & ref$nb.gamma < gamma_range[2], ]
+  ref_sel <- if ("nb.isselective" %in% names(ref)) ifelse(ref$nb.isselective == 1, "selective", "random") else
+    as.character(ref$nb.selective)
+  do.call(rbind, lapply(c("random", "selective"), function(cond) {
+    a <- mr$net.dynamic.pct.rec[mr$nb.selective == cond]
+    b <- ref$net.dynamic.pct.rec[ref_sel == cond]
+    tt <- t.test(a, b)
+    pt <- suppressWarnings(prop.test(c(sum(a > TAKEOFF_PCT), sum(b > TAKEOFF_PCT)), c(length(a), length(b))))
+    data.frame(design = m$design, reference = label, N = paste(N, collapse = ","), nb.selective = cond,
+               n_m = length(a), n_ref = length(b),
+               mean_m = mean(a), mean_ref = mean(b), mean_diff = mean(a) - mean(b),
+               mean_diff_lo = tt$conf.int[1], mean_diff_hi = tt$conf.int[2], p_mean = tt$p.value,
+               takeoff_m = mean(a > TAKEOFF_PCT), takeoff_ref = mean(b > TAKEOFF_PCT),
+               p_takeoff = pt$p.value)
+  }))
+}
+
+
+# figures ----
+
+plot_mechanism_h1 <- function(h1) {
+  if (is.null(h1)) return(NULL)
+  d <- h1$results[h1$results$nb.selective != "selective - random" &
+                    h1$results$statistic %in% c("share_formed", "pair_r_sigma"), ]
+  d$subset <- factor(d$subset, levels = c("all", "takeoff", "no_takeoff"),
+                     labels = c("all runs", "take-off", "no take-off"))
+  d$statistic <- factor(d$statistic, levels = c("share_formed", "pair_r_sigma"),
+                        labels = c("early transmissions over ties formed during the outbreak (share)",
+                                   "risk perception of early infector-infectee pairs (mean r.sigma)"))
+  ggplot(d, aes(subset, estimate, colour = nb.selective)) +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, position = position_dodge(0.4)) +
+    geom_point(size = 2.4, position = position_dodge(0.4)) +
+    facet_wrap(~ statistic, scales = "free_y", ncol = 2, labeller = label_wrap_gen(40)) +
+    scale_colour_manual(values = CONDITION_COLORS) +
+    labs(x = NULL, y = NULL, colour = "Contact selection") +
+    theme_minimal() + theme(legend.position = "bottom", text = element_text(size = 12))
+}
+
+plot_mechanism_h2 <- function(h2) {
+  if (is.null(h2)) return(NULL)
+  d <- h2$by_alpha_gamma
+  d$alpha_mid <- (as.numeric(sub("^[\\[(]([^,]+),.*", "\\1", d$alpha_bin)) +
+                  as.numeric(sub(".*,([^]]+)\\]$", "\\1", d$alpha_bin))) / 2
+  ggplot(d, aes(alpha_mid, p_infected, colour = gamma_band, fill = gamma_band)) +
+    geom_ribbon(aes(ymin = p_lo, ymax = p_hi), alpha = 0.12, colour = NA) +
+    geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
+    scale_colour_viridis_d(option = "plasma", end = 0.9, direction = -1) +
+    scale_fill_viridis_d(option = "plasma", end = 0.9, direction = -1) +
+    labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"),
+         y = paste0("P(susceptible endpoint infected\nwithin ", h2$window, " rounds | protective cut)"),
+         colour = expression("Infectivity (" * gamma * ")"), fill = expression("Infectivity (" * gamma * ")")) +
+    theme_minimal() + theme(text = element_text(size = 12), axis.title = element_text(face = "bold"))
+}

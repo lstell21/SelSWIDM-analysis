@@ -767,6 +767,30 @@ list(
   ),
 
 
+  # Mechanism runs M1 / M2 (tie-level tests of H1 seeding, H2 path redundancy) ----
+  # See R/05_mechanism.R and reports/memo/mechanism_run_brief.md. Data location:
+  # MECHANISM_DATA_ROOT in R/00_data-wrangling.R (development data until task 3c).
+  tar_target(manifest_m1, design_manifest("m1"), cue = tar_cue(mode = "always")),
+  tar_target(manifest_m2, design_manifest("m2"), cue = tar_cue(mode = "always")),
+  tar_target(mech_m1, read_mechanism("m1", manifest_m1)),
+  tar_target(mech_m2, read_mechanism("m2", manifest_m2)),
+  ## check 2 (logs complete, run by run) and check 3 (outcomes vs Run A / Run B at the same N)
+  tar_target(mech_check2_m1, mechanism_check2(mech_m1)),
+  tar_target(mech_check2_m2, mechanism_check2(mech_m2)),
+  tar_target(
+    mech_check3,
+    rbind(mechanism_check3(mech_m1, ss_data_filtered, "Run A (gamma 0.1-0.2)", gamma_range = c(0.1, 0.2)),
+          mechanism_check3(mech_m2, ss_data_w0_filtered, "Run B"))
+  ),
+  ## hypotheses
+  tar_target(mech_h1, mechanism_h1(mech_m2)),
+  tar_target(mech_h2, mechanism_h2(mech_m1)),
+  tar_target(plot_mech_h1, plot_mechanism_h1(mech_h1)),
+  tar_target(plot_mech_h2, plot_mechanism_h2(mech_h2)),
+  tar_target(export_plot_mech_h1, plot_mech_h1 %>% export_plots_if("mech_h1_seeding", 2000, 1000)),
+  tar_target(export_plot_mech_h2, plot_mech_h2 %>% export_plots_if("mech_h2_protective_cuts", 1800, 1000)),
+
+
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
   

@@ -16,10 +16,19 @@ RS_DATA_FILTERED_PATH <- "./data/round-summary-filtered.csv"
 # (one adaptive epidemic per simulation) or "both" (a static epidemic on the
 # frozen network, then a dynamic one from the same index case on the same
 # network). The readers check the data against it (assert_structure()).
+# Mechanism runs M1/M2 (R/05_mechanism.R): the single switch between the
+# development data (N = 80, task 3c-prep) and the real batches (task 3c:
+# "./data/mechanism/"). Each batch is run-batch.sh's --out: <root>m1/split/...
+MECHANISM_DATA_ROOT <- "./data/mechanism-dev/"
+
 DESIGNS <- list(
   main = list(split = "./data/split",        prefix = "./data/",        structure = "dynamic"),
   w0   = list(split = "./data/runB/merged",  prefix = "./data/runB/",   structure = "dynamic"),
-  p3   = list(split = "./data/phase3/split", prefix = "./data/phase3/", structure = "both")
+  p3   = list(split = "./data/phase3/split", prefix = "./data/phase3/", structure = "both"),
+  m1   = list(split = paste0(MECHANISM_DATA_ROOT, "m1/split"), prefix = paste0(MECHANISM_DATA_ROOT, "m1/"),
+              structure = "dynamic"),
+  m2   = list(split = paste0(MECHANISM_DATA_ROOT, "m2/split"), prefix = paste0(MECHANISM_DATA_ROOT, "m2/"),
+              structure = "dynamic")
 )
 
 # Merge-cache path for one design. Deliberately consistent with the constants
