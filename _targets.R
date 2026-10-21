@@ -779,8 +779,17 @@ list(
   tar_target(mech_check2_m2, mechanism_check2(mech_m2)),
   tar_target(
     mech_check3,
-    rbind(mechanism_check3(mech_m1, ss_data_filtered, "Run A (gamma 0.1-0.2)", gamma_range = c(0.1, 0.2)),
-          mechanism_check3(mech_m2, ss_data_w0_filtered, "Run B"))
+    mechanism_check3_holm(rbind(
+      mechanism_check3(mech_m1, ss_data_filtered, "Run A (gamma 0.1-0.2)", gamma_range = c(0.1, 0.2)),
+      mechanism_check3(mech_m2, ss_data_w0_filtered, "Run B")))
+  ),
+  # check 3 diagnostic (21 Oct): batch difference adjusted for the sampled parameters
+  tar_target(
+    mech_check3_adjusted,
+    dplyr::bind_rows(
+      mechanism_check3_adjusted(mech_m1, ss_data_filtered, "Run A (gamma 0.1-0.2)",
+                                covariates = c("nb.gamma", "nb.alpha", "nb.omega"), gamma_range = c(0.1, 0.2)),
+      mechanism_check3_adjusted(mech_m2, ss_data_w0_filtered, "Run B", covariates = "nb.gamma"))
   ),
   ## hypotheses
   tar_target(mech_h1, mechanism_h1(mech_m2)),

@@ -336,6 +336,49 @@ mechanism_check3 <- function(m, reference, label, gamma_range = NULL) {
 }
 
 
+# Holm correction over all comparisons of check 3 (2 batches x 2 conditions x
+# mean / take-off = 8 tests). Decision of 21 Oct 2026, taken on the check alone,
+# before the H1/H2 results were read.
+mechanism_check3_holm <- function(tab) {
+  if (is.null(tab) || nrow(tab) == 0) return(tab)
+  adj <- p.adjust(c(tab$p_mean, tab$p_takeoff), method = "holm")
+  tab$p_mean_holm    <- adj[seq_len(nrow(tab))]
+  tab$p_takeoff_holm <- adj[nrow(tab) + seq_len(nrow(tab))]
+  tab
+}
+
+# Diagnostic added to check 3 on 21 Oct 2026 (fixed before H1/H2 were read):
+# per condition, a linear model of final size (%, connected runs) on batch
+# (mechanism batch vs reference) + the varying parameters, so that a batch
+# difference is not just a difference in the sampled parameters. M1 vs Run A:
+# gamma 0.1-0.2, N = 240, covariates gamma + alpha + omega; M2 vs Run B:
+# covariate gamma (omega = 0). Stop rule: any adjusted p < .00625.
+mechanism_check3_adjusted <- function(m, reference, label, covariates, gamma_range = NULL) {
+  if (is.null(m)) return(NULL)
+  N <- unique(m$runs$nb.N)
+  mr <- m$runs[m$runs$connected, ]
+  ref <- reference[reference$nb.N %in% N, ]
+  if (!is.null(gamma_range)) ref <- ref[ref$nb.gamma >= gamma_range[1] & ref$nb.gamma < gamma_range[2], ]
+  ref_sel <- if ("nb.isselective" %in% names(ref)) ifelse(ref$nb.isselective == 1, "selective", "random") else
+    as.character(ref$nb.selective)
+  cols <- c("net.dynamic.pct.rec", covariates)
+  do.call(rbind, lapply(c("random", "selective"), function(cond) {
+    d <- rbind(cbind(mr[mr$nb.selective == cond, cols], batch = m$design),
+               cbind(ref[ref_sel == cond, cols], batch = "reference"))
+    d$batch <- factor(d$batch, levels = c("reference", m$design))
+    fit <- lm(reformulate(c("batch", covariates), "net.dynamic.pct.rec"), data = d)
+    co <- summary(fit)$coefficients[paste0("batch", m$design), ]
+    ci <- confint(fit)[paste0("batch", m$design), ]
+    means <- sapply(covariates, function(v) tapply(d[[v]], d$batch, mean))
+    data.frame(design = m$design, reference = label, nb.selective = cond,
+               covariates = paste(covariates, collapse = " + "),
+               n_m = sum(d$batch == m$design), n_ref = sum(d$batch == "reference"),
+               adj_diff = unname(co[1]), adj_lo = unname(ci[1]), adj_hi = unname(ci[2]), p = unname(co[4]),
+               t(setNames(as.vector(means), as.vector(outer(c("ref", "m"), covariates, function(b, v) paste0("mean_", v, "_", b))))),
+               check.names = FALSE)
+  }))
+}
+
 # figures ----
 
 plot_mechanism_h1 <- function(h1) {
