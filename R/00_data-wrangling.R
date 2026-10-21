@@ -17,9 +17,10 @@ RS_DATA_FILTERED_PATH <- "./data/round-summary-filtered.csv"
 # frozen network, then a dynamic one from the same index case on the same
 # network). The readers check the data against it (assert_structure()).
 # Mechanism runs M1/M2 (R/05_mechanism.R): the single switch between the
-# development data (N = 80, task 3c-prep) and the real batches (task 3c:
-# "./data/mechanism/"). Each batch is run-batch.sh's --out: <root>m1/split/...
-MECHANISM_DATA_ROOT <- "./data/mechanism-dev/"
+# development data (N = 80, "./data/mechanism-dev/", task 3c-prep) and the
+# real batches (N = 240, task 3c). Each batch is run-batch.sh's --out,
+# unpacked from m1.tgz / m2.tgz: <root>m1/split/..., <root>m1/batch-info.txt.
+MECHANISM_DATA_ROOT <- "./data/mechanism/"
 
 DESIGNS <- list(
   main = list(split = "./data/split",        prefix = "./data/",        structure = "dynamic"),

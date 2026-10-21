@@ -64,6 +64,13 @@ h2 <- mechanism_h2(list(design = "toy", runs = runs, tx = tx_d, ties = ties))
 check("mechanism_h2: P(infected within 5 | cut) = 2/3 in the one populated bin",
       isTRUE(all.equal(h2$by_alpha$p_infected, 2 / 3)) && h2$by_alpha$cuts == 3)
 check("... detour-chain share among those infections = 1/2", isTRUE(all.equal(h2$by_alpha$detour_chain_share, 1 / 2)))
+check("... primary detour measure is detour_chain_tie_before, sensitivity detour_chain",
+      h2$detour_primary == "detour_chain_tie_before" && h2$detour_sensitivity == "detour_chain")
+check("... run-level bootstrap columns present (one run: degenerate CI at the estimate)",
+      all(c("p_boot_lo", "p_boot_hi", "detour_tb_boot_lo", "detour_chain_boot_hi") %in% names(h2$by_alpha)) &&
+        isTRUE(all.equal(h2$by_alpha$p_boot_lo, 2 / 3)))
+check("mechanism_h1: takeoff - no_takeoff difference of (selective - random) per statistic",
+      identical(h1$takeoff_minus_no_takeoff$statistic, names(H1_SUMS)))
 
 
 cat("\n## data under", MECHANISM_DATA_ROOT, "\n")

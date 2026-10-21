@@ -156,6 +156,7 @@ mechanism_h1 <- function(m, B = MECH_BOOT, seed = 20261020) {
   if (is.null(m)) return(NULL)
   r <- h1_per_run(m)
   cells <- list(all = rep(TRUE, nrow(r)), takeoff = r$takeoff, no_takeoff = !r$takeoff)
+  diff_draws <- list()
   set.seed(seed)
   res <- do.call(rbind, lapply(names(cells), function(cl) {
     boots <- lapply(c("random", "selective"), function(cond) {
@@ -172,6 +173,7 @@ mechanism_h1 <- function(m, B = MECH_BOOT, seed = 20261020) {
                  lo = ci[1, ], hi = ci[2, ], row.names = NULL)
     })
     dif <- boots[[2]]$bs - boots[[1]]$bs
+    diff_draws[[cl]] <<- list(est = boots[[2]]$est - boots[[1]]$est, draws = dif)
     ci <- apply(dif, 2, quantile, c(0.025, 0.975), na.rm = TRUE)
     rows[[3]] <- data.frame(subset = cl, nb.selective = "selective - random",
                             runs = NA, early_tx = NA, statistic = names(boots[[1]]$est),
@@ -179,9 +181,17 @@ mechanism_h1 <- function(m, B = MECH_BOOT, seed = 20261020) {
                             lo = ci[1, ], hi = ci[2, ], row.names = NULL)
     do.call(rbind, rows)
   }))
+  # prediction 3: is selective - random larger in runs that take off? Difference
+  # of the two differences, with the independent bootstrap draws of each cell.
+  did <- diff_draws$takeoff$draws - diff_draws$no_takeoff$draws
+  ci <- apply(did, 2, quantile, c(0.025, 0.975), na.rm = TRUE)
+  did <- data.frame(statistic = names(diff_draws$takeoff$est),
+                    estimate = unname(diff_draws$takeoff$est - diff_draws$no_takeoff$est),
+                    lo = ci[1, ], hi = ci[2, ], row.names = NULL)
   list(design = m$design, N = unique(m$runs$nb.N), runs_connected = nrow(r),
        early_rounds = (MECH_ZETA + 1):(MECH_ZETA + EARLY_ROUNDS), B = B, seed = seed,
-       per_run = r, results = res)
+       per_run = r, results = res,
+       takeoff_minus_no_takeoff = did)
 }
 
 
@@ -239,7 +249,7 @@ binom_ci <- function(x, n) {
 # By alpha bin x gamma band (and pooled over gamma): P(infected within 5 rounds
 # | protective cut) with exact binomial CIs, the detour shares among those later
 # infections, and the descriptive distributions at the cut.
-mechanism_h2 <- function(m) {
+mechanism_h2 <- function(m, B = MECH_BOOT, seed = 20261021) {
   if (is.null(m)) return(NULL)
   cuts <- h2_cuts(m)
   summarise_bins <- function(d, by) {
@@ -264,13 +274,38 @@ mechanism_h2 <- function(m) {
   by_bin  <- summarise_bins(cuts, c("gamma_band", "alpha_bin"))
   by_alpha <- summarise_bins(cuts, "alpha_bin")
   rownames(by_bin) <- NULL; rownames(by_alpha) <- NULL
+  by_alpha <- cbind(by_alpha, h2_run_bootstrap(cuts, by_alpha$alpha_bin, B, seed))
   distance_table <- as.data.frame.matrix(table(cuts$alpha_bin, factor(cuts$distance_after)))
   list(design = m$design, N = unique(m$runs$nb.N), window = CUT_WINDOW,
        runs_connected = sum(m$runs$connected), cuts = nrow(cuts),
        by_alpha_gamma = by_bin, by_alpha = by_alpha, distance_after_by_alpha = distance_table,
-       detour_note = paste("detour_chain is a proxy: the infector of the susceptible endpoint was",
-                           "infected by the cut's infected endpoint (I -> Z -> S); common neighbours",
-                           "are only counted in tie-events.csv, not identified."))
+       detour_primary = "detour_chain_tie_before", detour_sensitivity = "detour_chain",
+       detour_note = paste("Both detour measures are proxies (tie-events.csv counts common neighbours but",
+                           "does not identify them). Primary (decision of 21 Oct 2026):",
+                           "detour_chain_tie_before = the susceptible endpoint's infector Z was infected by",
+                           "the cut's infected endpoint I, and the Z-S tie existed at the cut.",
+                           "Sensitivity: detour_chain = the I -> Z -> S chain without the tie condition."))
+}
+
+# Cuts cluster within runs (alpha is a run parameter), so the binomial CIs in
+# mechanism_h2() treat dependent cuts as independent. Run-level bootstrap per
+# alpha bin, pooled over gamma: resample runs within the bin, recompute the
+# pooled proportions. Columns line up with `bins`.
+h2_run_bootstrap <- function(cuts, bins, B = MECH_BOOT, seed = 20261021) {
+  set.seed(seed)
+  per_run <- aggregate(cbind(n = 1, inf = infected_within, tb = detour_chain_tie_before, ch = detour_chain) ~
+                         run + alpha_bin, data = cuts, FUN = sum)
+  q <- function(x) quantile(x, c(0.025, 0.975), na.rm = TRUE, names = FALSE)
+  do.call(rbind, lapply(as.character(bins), function(b) {
+    d <- per_run[per_run$alpha_bin == b, ]
+    draws <- replicate(B, {
+      i <- sample.int(nrow(d), replace = TRUE)
+      c(p = sum(d$inf[i]) / sum(d$n[i]), tb = sum(d$tb[i]) / sum(d$inf[i]), ch = sum(d$ch[i]) / sum(d$inf[i]))
+    })
+    data.frame(p_boot_lo = q(draws["p", ])[1], p_boot_hi = q(draws["p", ])[2],
+               detour_tb_boot_lo = q(draws["tb", ])[1], detour_tb_boot_hi = q(draws["tb", ])[2],
+               detour_chain_boot_lo = q(draws["ch", ])[1], detour_chain_boot_hi = q(draws["ch", ])[2])
+  }))
 }
 
 
