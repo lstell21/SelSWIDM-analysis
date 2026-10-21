@@ -213,6 +213,10 @@ Distances after a cut are not capped (maximum 51); the full distribution by α b
 
 ## 7. Figures and targets
 
-- `plots/print/mech_h1_seeding.png` (target `plot_mech_h1`): both H1 statistics by condition and take-off, with bootstrap CIs.
-- `plots/print/mech_h2_protective_cuts.png` (target `plot_mech_h2`): P(infected ≤ 5 rounds | protective cut) by α bin and γ band, with binomial CIs. The α 0.9–1 points rest on 1–2 runs per band.
+Both figures were polished on 21 Oct (task 3c-fig); the results and verdicts are unchanged. Both are 1800 × 1000 px, the size of Figure 9 (`p3_b51_alpha_bins_by_gamma.png`).
+- `plots/print/mech_h1_seeding.png` (target `plot_mech_h1`): the share of early transmissions over ties formed during the outbreak, and the mean risk perception r.sigma of early infector–infectee pairs. Shown by condition (fixed condition colours) for all runs, runs that take off and runs that don't, with 95 % bootstrap CIs over runs.
+- `plots/print/mech_h2_protective_cuts.png` (target `plot_mech_h2`): P(susceptible endpoint infected within 5 rounds | protective cut) by α bin and γ band.
+  - **Same layout as Figure 9:** drawn with the same function (`plot_alpha_bins_by_gamma()`), so the γ colours, the α axis (points at each cell's mean α) and the shaded exclusion region match.
+  - **CIs:** run-level 95 % bootstrap CIs per α bin × γ band (`mech_h2$by_alpha_gamma_boot`, B = 2000).
+  - **Omitted:** α bins with fewer than 30 connected runs, i.e. α 0.9–1 with 3 runs; the figure's note says so.
 - Targets: `mech_m1`, `mech_m2`, `mech_check2_m1`, `mech_check2_m2`, `mech_check3`, `mech_check3_adjusted`, `mech_h1`, `mech_h2`.

@@ -796,7 +796,8 @@ list(
   tar_target(mech_h2, mechanism_h2(mech_m1)),
   tar_target(plot_mech_h1, plot_mechanism_h1(mech_h1)),
   tar_target(plot_mech_h2, plot_mechanism_h2(mech_h2)),
-  tar_target(export_plot_mech_h1, plot_mech_h1 %>% export_plots_if("mech_h1_seeding", 2000, 1000)),
+  # same size as Figure 9 (p3_b51_alpha_bins_by_gamma), set at 0.8\textwidth in the manuscript
+  tar_target(export_plot_mech_h1, plot_mech_h1 %>% export_plots_if("mech_h1_seeding", 1800, 1000)),
   tar_target(export_plot_mech_h2, plot_mech_h2 %>% export_plots_if("mech_h2_protective_cuts", 1800, 1000)),
 
 

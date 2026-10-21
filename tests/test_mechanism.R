@@ -110,6 +110,14 @@ for (des in c("m1", "m2")) {
     check("m1: gamma bands are the 0.025-wide Phase 3 bands",
           all(levels(droplevels(factor(h2$by_alpha_gamma$gamma_band))) %in%
                 sprintf("%.3f-%.3f", MECH_GAMMAS, MECH_GAMMAS + MECH_GAMMA_W)))
+    check("m1: run-bootstrap CIs per alpha bin x gamma band contain the estimate",
+          all(h2$by_alpha_gamma_boot$lo <= h2$by_alpha_gamma_boot$p_infected + 1e-12 &
+                h2$by_alpha_gamma_boot$hi >= h2$by_alpha_gamma_boot$p_infected - 1e-12))
+    p2 <- plot_mechanism_h2(h2)
+    small <- as.character(h2$by_alpha$alpha_bin[h2$by_alpha$runs < 30])
+    check("m1: the H2 figure builds and leaves out alpha bins with < 30 connected runs (noted in the caption)",
+          !is.null(ggplot_build(p2)) && nrow(p2$data) == sum(!as.character(h2$by_alpha_gamma_boot$alpha_bin) %in% small) &&
+            (length(small) == 0 || grepl("Not shown", p2$labels$caption)))
   }
 }
 

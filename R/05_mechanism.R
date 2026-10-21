@@ -275,16 +275,38 @@ mechanism_h2 <- function(m, B = MECH_BOOT, seed = 20261021) {
   by_alpha <- summarise_bins(cuts, "alpha_bin")
   rownames(by_bin) <- NULL; rownames(by_alpha) <- NULL
   by_alpha <- cbind(by_alpha, h2_run_bootstrap(cuts, by_alpha$alpha_bin, B, seed))
+  by_alpha_gamma_boot <- h2_run_bootstrap_bins(cuts, B, seed)
   distance_table <- as.data.frame.matrix(table(cuts$alpha_bin, factor(cuts$distance_after)))
   list(design = m$design, N = unique(m$runs$nb.N), window = CUT_WINDOW,
        runs_connected = sum(m$runs$connected), cuts = nrow(cuts),
        by_alpha_gamma = by_bin, by_alpha = by_alpha, distance_after_by_alpha = distance_table,
+       by_alpha_gamma_boot = by_alpha_gamma_boot,
        detour_primary = "detour_chain_tie_before", detour_sensitivity = "detour_chain",
        detour_note = paste("Both detour measures are proxies (tie-events.csv counts common neighbours but",
                            "does not identify them). Primary (decision of 21 Oct 2026):",
                            "detour_chain_tie_before = the susceptible endpoint's infector Z was infected by",
                            "the cut's infected endpoint I, and the Z-S tie existed at the cut.",
                            "Sensitivity: detour_chain = the I -> Z -> S chain without the tie condition."))
+}
+
+# For the figure (task 3c-fig): P(infected within the window | cut) per alpha
+# bin x gamma band with run-level bootstrap CIs (resampling runs within each
+# bin x band), and the mean alpha of the runs in each cell, which is where the
+# point is drawn (as in Figure 9, plot_alpha_bins_by_gamma()).
+h2_run_bootstrap_bins <- function(cuts, B = MECH_BOOT, seed = 20261021) {
+  set.seed(seed)
+  per_run <- aggregate(cbind(n = 1, inf = infected_within) ~ run + gamma_band + alpha_bin + nb.alpha,
+                       data = cuts, FUN = sum)
+  cells <- split(per_run, per_run[c("gamma_band", "alpha_bin")], drop = TRUE)
+  out <- do.call(rbind, lapply(cells, function(d) {
+    draws <- replicate(B, { i <- sample.int(nrow(d), replace = TRUE); sum(d$inf[i]) / sum(d$n[i]) })
+    ci <- quantile(draws, c(0.025, 0.975), names = FALSE)
+    data.frame(gamma_band = d$gamma_band[1], alpha_bin = d$alpha_bin[1], runs = nrow(d),
+               alpha = mean(d$nb.alpha), cuts = sum(d$n), p_infected = sum(d$inf) / sum(d$n),
+               lo = ci[1], hi = ci[2])
+  }))
+  rownames(out) <- NULL
+  out
 }
 
 # Cuts cluster within runs (alpha is a run parameter), so the binomial CIs in
@@ -381,6 +403,7 @@ mechanism_check3_adjusted <- function(m, reference, label, covariates, gamma_ran
 
 # figures ----
 
+# H1: the two statistics by condition and take-off, with run-bootstrap CIs.
 plot_mechanism_h1 <- function(h1) {
   if (is.null(h1)) return(NULL)
   d <- h1$results[h1$results$nb.selective != "selective - random" &
@@ -388,29 +411,43 @@ plot_mechanism_h1 <- function(h1) {
   d$subset <- factor(d$subset, levels = c("all", "takeoff", "no_takeoff"),
                      labels = c("all runs", "take-off", "no take-off"))
   d$statistic <- factor(d$statistic, levels = c("share_formed", "pair_r_sigma"),
-                        labels = c("early transmissions over ties formed during the outbreak (share)",
-                                   "risk perception of early infector-infectee pairs (mean r.sigma)"))
+                        labels = c("share of early transmissions over ties formed during the outbreak",
+                                   "mean risk perception r.sigma of early infector-infectee pairs"))
+  d$nb.selective <- factor(d$nb.selective, levels = names(CONDITION_COLORS))
   ggplot(d, aes(subset, estimate, colour = nb.selective)) +
-    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, position = position_dodge(0.4)) +
-    geom_point(size = 2.4, position = position_dodge(0.4)) +
-    facet_wrap(~ statistic, scales = "free_y", ncol = 2, labeller = label_wrap_gen(40)) +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.2, linewidth = 0.6, position = position_dodge(0.45)) +
+    geom_point(size = 2.6, position = position_dodge(0.45)) +
+    facet_wrap(~ statistic, scales = "free_y", ncol = 2, labeller = label_wrap_gen(36)) +
     scale_colour_manual(values = CONDITION_COLORS) +
-    labs(x = NULL, y = NULL, colour = "Contact selection") +
-    theme_minimal() + theme(legend.position = "bottom", text = element_text(size = 12))
+    labs(x = NULL, y = NULL, colour = "Contact selection",
+         caption = paste0("Early phase: rounds ", min(h1$early_rounds), "-", max(h1$early_rounds),
+                          " of the outbreak; take-off: final size > ", TAKEOFF_PCT, " %.",
+                          "\nBars: 95 % bootstrap CIs over runs.")) +
+    theme_minimal() +
+    theme(legend.position = "bottom", text = element_text(size = 12),
+          strip.text = element_text(size = 11, face = "bold"),
+          plot.caption = element_text(size = 9, colour = "grey30"))
 }
 
-plot_mechanism_h2 <- function(h2) {
+# H2: P(infected within the window | protective cut) by alpha bin and gamma
+# band. Drawn with plot_alpha_bins_by_gamma() -- the function behind Figure 9 --
+# so that colours, alpha axis and the shaded exclusion region are the same and
+# the two figures can be read together. Run-level bootstrap CIs; alpha bins
+# with fewer than `min_runs` connected runs (pooled over gamma) are left out.
+plot_mechanism_h2 <- function(h2, min_runs = 30) {
   if (is.null(h2)) return(NULL)
-  d <- h2$by_alpha_gamma
-  d$alpha_mid <- (as.numeric(sub("^[\\[(]([^,]+),.*", "\\1", d$alpha_bin)) +
-                  as.numeric(sub(".*,([^]]+)\\]$", "\\1", d$alpha_bin))) / 2
-  ggplot(d, aes(alpha_mid, p_infected, colour = gamma_band, fill = gamma_band)) +
-    geom_ribbon(aes(ymin = p_lo, ymax = p_hi), alpha = 0.12, colour = NA) +
-    geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
-    scale_colour_viridis_d(option = "plasma", end = 0.9, direction = -1) +
-    scale_fill_viridis_d(option = "plasma", end = 0.9, direction = -1) +
-    labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"),
-         y = paste0("P(susceptible endpoint infected\nwithin ", h2$window, " rounds | protective cut)"),
-         colour = expression("Infectivity (" * gamma * ")"), fill = expression("Infectivity (" * gamma * ")")) +
-    theme_minimal() + theme(text = element_text(size = 12), axis.title = element_text(face = "bold"))
+  keep <- as.character(h2$by_alpha$alpha_bin[h2$by_alpha$runs >= min_runs])
+  dropped <- h2$by_alpha[h2$by_alpha$runs < min_runs, ]
+  d <- h2$by_alpha_gamma_boot[as.character(h2$by_alpha_gamma_boot$alpha_bin) %in% keep, ]
+  bins <- data.frame(alpha = d$alpha, fit = d$p_infected, lo = d$lo, hi = d$hi,
+                     gamma_band = factor(d$gamma_band))
+  note <- paste0("Ribbons: 95 % bootstrap CIs over runs.",
+                 if (nrow(dropped) > 0) paste0(" Not shown: α ",
+                   paste(sub("^[\\[(]([^,]+),([^]]+)\\]$", "\\1-\\2", dropped$alpha_bin), collapse = ", "),
+                   " (", paste(dropped$runs, collapse = ", "), " connected run",
+                   if (sum(dropped$runs) == 1) "" else "s", ")."))
+  plot_alpha_bins_by_gamma(bins) +
+    labs(y = paste0("P(susceptible endpoint infected\nwithin ", h2$window, " rounds | protective cut)"),
+         caption = note) +
+    theme(plot.caption = element_text(size = 9, colour = "grey30"))
 }
