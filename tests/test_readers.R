@@ -98,6 +98,9 @@ check("delta.pct.rec = dynamic - static (percentage points)",
 check("take-off flags use TAKEOFF_PCT in each arm",
       identical(wo$takeoff.static, as.integer(ss_c$net.static.pct.rec > TAKEOFF_PCT)) &&
         identical(wo$takeoff.dynamic, as.integer(ss_c$net.dynamic.pct.rec > TAKEOFF_PCT)))
+tie <- with_static_outcome(data.frame(net.dynamic.pct.rec = c(0.1 + 0.2, 0.3), net.static.pct.rec = c(0, 0)))
+check("delta.pct.rec is rounded to 1e-8, so floating-point noise does not break true ties",
+      (0.1 + 0.2) - 0 != 0.3 && tie$delta.pct.rec[1] == tie$delta.pct.rec[2])
 check_error("all-NA static outcome stops",
             with_static_outcome(transform(ss_c, net.static.pct.rec = NA_real_)), "all NA")
 check_error("missing static outcome stops",

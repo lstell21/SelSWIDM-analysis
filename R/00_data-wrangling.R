@@ -349,7 +349,11 @@ select_phase <- function(rs_data, phase = NULL, what = "round summary") {
 
 # Simulation summaries of a BOTH design (outcomes in percent, as read):
 #   delta.pct.rec    dynamic minus static final size, in percentage points;
-#                    negative = adapting contacts reduced the outbreak
+#                    negative = adapting contacts reduced the outbreak.
+#                    Rounded to 1e-8: delta is a multiple of 100/N, but the
+#                    floating-point difference (and the 15-digit merge cache)
+#                    leaves noise of ~1e-14 that breaks true ties, so rank tests
+#                    on delta would depend on the read path (decision 21 Oct 2026).
 #   takeoff.static,  final size above TAKEOFF_PCT in each arm (0/1)
 #   takeoff.dynamic
 with_static_outcome <- function(ss_data) {
@@ -357,7 +361,7 @@ with_static_outcome <- function(ss_data) {
     stop("net.static.pct.rec is missing or all NA: not a BOTH design?", call. = FALSE)
   }
   ss_data %>%
-    mutate(delta.pct.rec   = net.dynamic.pct.rec - net.static.pct.rec,
+    mutate(delta.pct.rec   = round(net.dynamic.pct.rec - net.static.pct.rec, 8),
            takeoff.static  = as.integer(net.static.pct.rec  > TAKEOFF_PCT),
            takeoff.dynamic = as.integer(net.dynamic.pct.rec > TAKEOFF_PCT))
 }

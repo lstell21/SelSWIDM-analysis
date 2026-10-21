@@ -3,8 +3,9 @@ STATUS: done — Phase 3 batch analysed (60,000 runs, 47,365 after the connectiv
 Phase 3 analysis pipeline, Claude Code.
 - **9 Oct 2026:** readers, helpers and stubbed targets (sections 1–3).
 - **14 Oct 2026:** full-batch results (section 4) and the comparison with `reports/phase3-independent-check/` (section 5).
+- **21 Oct 2026:** Δ rounded to 10⁻⁸ so that ties in the rank tests are exact (note below).
 
-Commits on `main`. The 14 Oct ones are not pushed.
+Commits on `main`, all pushed.
 
 | Commit | Step |
 |---|---|
@@ -15,9 +16,45 @@ Commits on `main`. The 14 Oct ones are not pushed.
 | `3f099a3` | this brief and report |
 | `615a3ca` | 14 Oct: `check_p3` asserts the frozen network over the static arm's active-epidemic rounds (section 4.2) |
 | `a007f9a` | 14 Oct: `check_p3` reports the dynamic arm's start-network shift (section 4.2) |
-| this commit | 14 Oct: this report with the results and the comparison; `reports/phase3-independent-check/` (Claude Science's note, three CSVs, figure) as provenance |
+| `7f8fe5a` | 14 Oct: this report with the results and the comparison; `reports/phase3-independent-check/` (Claude Science's note, three CSVs, figure) as provenance |
+| `03003c6` | 14 Oct: joint placebo test and reacting-arm α bins by condition (section 4.3a) |
+| this commit | 21 Oct: `delta.pct.rec` rounded to 10⁻⁸ (note below) |
 
 The manuscript repository was not touched.
+
+## Note, 21 Oct 2026: exact ties in the rank tests on Δ
+
+**Change.** `with_static_outcome()` now rounds `delta.pct.rec` (dynamic − static final size, in percentage points) to 10⁻⁸. Decision: Leonard, 21 Oct 2026 (option (a) of the 3c-prep question in `HANDOVER_REPORT.md`).
+
+**Why it was needed.**
+- Δ is a multiple of 100/N, so equal differences should be exact ties.
+- But Δ was computed in floating point, so equal differences could differ by about 10⁻¹⁴.
+- The merge cache, written by `write.csv()` with 15 significant digits, adds similar noise.
+
+As a result, the rank tests on Δ broke true ties, and they broke them differently depending on how the data were read:
+- **straight from the simulator CSVs:** the first build on 14 Oct;
+- **from the merge cache:** every rebuild after that, e.g. 20 Oct.
+
+On the cached read, Δ differed from the raw value by up to 7 × 10⁻¹⁴ in 9,250 runs, with 2,038 distinct values against 1,903 raw. After rounding there are 1,290 distinct values, the true ones, and the result no longer depends on the read path.
+
+**Effect on `paired_p3`** (Wilcoxon / Mann–Whitney with normal approximation; the half-values come from tied ranks):
+
+| | 14 Oct (raw read) | 20 Oct (cache read) | 21 Oct (Δ rounded) |
+|---|---|---|---|
+| signed-rank V, random | 2,538,258 | 2,540,270 | 2,538,350.5 |
+| signed-rank V, selective | 2,435,435 | 2,434,162 | 2,434,286.5 |
+| signed-rank p, both conditions | < 10⁻³⁰⁰ | < 10⁻³⁰⁰ | < 10⁻³⁰⁰ |
+| Mann–Whitney W, Δ selective vs random | 276,184,946 | 276,179,317 | 276,187,050.5 |
+| Mann–Whitney p | 0.0043621 | 0.0043109 | **0.0043812** |
+
+**What did not change:**
+- every other `paired_p3` value: the means and medians of Δ, the shares reduced / unchanged / increased, and the take-off rates;
+- the Gaussian models on Δ in `omega_gradient_p3$delta_pp`, which move only in the tenth decimal place;
+- every other Phase 3 target. A full re-print of section 4.4 is identical apart from the five numbers above.
+
+**Manuscript:** unchanged. The paired-batch numbers quoted in `60_results.tex` §6.5 were checked on 21 Oct: 58.0 / 59.1 pp, medians 70.3 / 71.3, both signed-rank p < .001, 89.8 % / 91.4 %, the 1.1 pp difference with Mann–Whitney **p = .004** (0.00438), and −2.5 / −3.2 pp in the two middle ω bands. Section 4 below still shows the 14 Oct values; this note supersedes the five numbers above.
+
+**Comparison (section 5, item E):** this also explains the independent check's p = 0.0043. On noisy, cache-read data R gives 0.0043109, which rounds to 0.0043. With exact ties the R value is 0.0043812 (0.0044).
 
 ## 1. Existing targets: before / after
 
@@ -652,7 +689,7 @@ plots/print/p3_c1_1_change_homophily.png   31812 2026-10-14 13:45:07
   | Run A, γ 0.1–0.2, b(s) (SE) | −0.116 (0.023) | −0.1116 (0.0234) | −0.1162 (0.0233) | −0.1161 (0.0233) |
 
   With ω, R reproduces the note.
-- **(E) Mann–Whitney p for Δ, selective vs random.** The note's text says p = 0.0043. R gives 0.0043621, with or without continuity correction, which rounds to 0.0044. The value isn't in the note's CSVs, so the cause can't be pinned down; it is most likely truncated rather than rounded. Not material either way.
+- **(E) Mann–Whitney p for Δ, selective vs random.** The note's text says p = 0.0043. R gives 0.0043621, with or without continuity correction, which rounds to 0.0044. The value isn't in the note's CSVs, so the cause can't be pinned down; it is most likely truncated rather than rounded. Not material either way. *Update, 21 Oct:* most likely explained by floating-point noise in Δ breaking ties; on cache-read data R gives 0.0043109. With Δ rounded to 10⁻⁸, R gives 0.0043812 (see the note at the top of this report).
 
 The **start-network shift** in the note's section 3 is measured on a subset (one shard per N and chunk, 31,113 runs), so it isn't compared row by row. It agrees with the full-data diagnostic in section 4.2. The note's **section 7 (C1 in the reacting arm)** has no Phase 3 target and isn't compared.
 
