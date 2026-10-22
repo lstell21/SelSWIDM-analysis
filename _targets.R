@@ -801,6 +801,54 @@ list(
   tar_target(export_plot_mech_h2, plot_mech_h2 %>% export_plots_if("mech_h2_protective_cuts", 1800, 1000)),
 
 
+  # Effects of s in percentage points (A3, 22 Oct 2026) ----
+  # Every coefficient of s the manuscript quotes, as an average marginal effect
+  # (or the effect at the values the text names) in pp; see R/06_ame.R.
+  tar_target(
+    ame_pp_main,
+    ame_main(ss_data_filtered %>% as_proportion(), test_c3, gradient_main, twopart_main,
+             s_by_alpha, test_c3_main_reduced)
+  ),
+  tar_target(
+    ame_pp_omega0,
+    ame_omega0(ss_data_w0_filtered %>% as_proportion(), test_c3_w0, gradient_endpoint_w0, twopart_w0)
+  ),
+  tar_target(
+    ame_pp_phase3,
+    ame_phase3(ss_data_p3_filtered, omega_gradient_p3, placebo_p3)
+  ),
+  tar_target(
+    ame_pp_preprint,
+    ame_preprint(read_preprint_filtered(preprint_file) %>% as_proportion(), gradient_preprint)
+  ),
+  tar_target(
+    ame_pp_table,
+    ame_table(AME_INVENTORY, ame_pp_main, ame_pp_omega0, ame_pp_phase3, ame_pp_preprint)
+  ),
+  tar_target(
+    ame_pp_csv,
+    write_ame_csv(ame_pp_table, "reports/ame_pp.csv"),
+    format = "file"
+  ),
+  # pp versions of Figures c2_2 and c2_3 (the log-odds versions stay)
+  tar_target(
+    plot_c2_omega_gradient_pp,
+    plot_omega_gradient_pp(ame_pp_main, ame_pp_omega0)
+  ),
+  tar_target(
+    export_plot_c2_omega_gradient_pp,
+    plot_c2_omega_gradient_pp %>% export_plots("c2_2_omega_gradient_pp", 1800, 1000)
+  ),
+  tar_target(
+    plot_c2_twopart_pp,
+    plot_twopart_pp(ame_pp_main, ame_pp_omega0)
+  ),
+  tar_target(
+    export_plot_c2_twopart_pp,
+    plot_c2_twopart_pp %>% export_plots("c2_3_twopart_pp", 2400, 1000)
+  ),
+
+
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
   
