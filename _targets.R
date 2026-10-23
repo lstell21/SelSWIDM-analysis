@@ -830,6 +830,12 @@ list(
     write_ame_csv(ame_pp_table, "reports/ame_pp.csv"),
     format = "file"
   ),
+  # the manuscript's \ppe / \ppv / \ppci macros, one key per statement (A4)
+  tar_target(
+    ame_pp_macros,
+    write_ame_macros(ame_pp_table, "reports/ame_pp_macros.tex"),
+    format = "file"
+  ),
   # pp versions of Figures c2_2 and c2_3 (the log-odds versions stay)
   tar_target(
     plot_c2_omega_gradient_pp,
@@ -846,6 +852,16 @@ list(
   tar_target(
     export_plot_c2_twopart_pp,
     plot_c2_twopart_pp %>% export_plots("c2_3_twopart_pp", 2400, 1000)
+  ),
+  # pp version of the Appendix B replication figure, to match the main-text gradient in pp
+  tar_target(
+    plot_app_omega_gradient_replication_pp,
+    plot_omega_gradient_replication_pp(ame_pp_main, ame_pp_preprint)
+  ),
+  tar_target(
+    export_plot_app_omega_gradient_replication_pp,
+    plot_app_omega_gradient_replication_pp %>%
+      export_plots("b41_omega_gradient_replication_pp", 1800, 1000, is_appendix = TRUE)
   ),
 
 

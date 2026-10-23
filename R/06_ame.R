@@ -3,12 +3,13 @@
 # Co-authors and readers find log-odds hard to read, so every coefficient of s
 # that the manuscript quotes (main at dcbeaaf) gets the matching effect in
 # percentage points (pp) of the outcome, from the same fitted model:
-# - unconditional statements (band fits, pooled fits): the average marginal
-#   effect AME = 100 * mean_i[yhat_i(s = 1) - yhat_i(s = 0)] over the model's
-#   estimation sample;
-# - statements at given values (omega = 0, N = 80, gamma = 0.10, ...): the same
-#   difference with those variables set, the other predictors at their means
-#   where the text says so, otherwise averaged over the sample;
+# - the average marginal effect AME = 100 * mean_i[yhat_i(s = 1) - yhat_i(s = 0)]
+#   over the model's estimation sample;
+# - statements at given values (omega = 0, N = 80, gamma = 0.10, average
+#   infectivity): the same, with that value set for every run. Nothing is
+#   evaluated at the means (one convention since A4, 23 Oct 2026, so that one
+#   b maps to one pp value); the at-means values A3 reported for the Model 2
+#   rows are kept in ame_pp_at_means;
 # - take-off models: pp of the take-off probability; size-given-take-off
 #   models: pp of final size among the runs that took off.
 # 95 % CI: percentile interval over AME_B draws of the coefficient vector from
@@ -146,13 +147,14 @@ ame_main <- function(data, test_c3, gradient, twopart, s_by_alpha, main_reduced)
 
   m1 <- test_c3$models$model1
   m2 <- test_c3$models$model7
+  omegas <- c(0, 0.5, 1)
   model_rows <- ame_rows(
     ame_row("main", "Model 1", "final", "averaged over all runs", ame_s(m1)),
-    ame_row("main", "Model 2", "final", "all other predictors at their means", ame_s(m2, at_means = TRUE)),
-    do.call(rbind, lapply(c(0, 0.5, 1), function(w)
+    ame_row("main", "Model 2", "final", "averaged over all runs", ame_s(m2)),
+    do.call(rbind, lapply(omegas, function(w)
       ame_row("main", sprintf("Model 2, omega = %g", w), "final",
-              sprintf("omega = %g; all other predictors at their means", w),
-              ame_s(m2, set = list(nb.omega = w), at_means = TRUE)))),
+              sprintf("omega = %g; averaged over all runs", w),
+              ame_s(m2, set = list(nb.omega = w))))),
     do.call(rbind, lapply(c(80, 480), function(n)
       ame_row("main", sprintf("Model 2, N = %d", n), "final",
               sprintf("N = %d; averaged over all runs", n), ame_s(m2, set = list(nb.N = n))))))
@@ -176,7 +178,13 @@ ame_main <- function(data, test_c3, gradient, twopart, s_by_alpha, main_reduced)
   check_same_b(reduced_row$b_model, main_reduced$coefficients["nb.isselective", "estimate"],
                "test_c3_main_reduced", tol = 1e-6)
 
-  ame_rows(bands, model_rows, alpha_rows, reduced_row)
+  # A3's values for the Model 2 rows (every other predictor at its mean)
+  at_means <- c("Model 2" = ame_s(m2, at_means = TRUE)$ame_pp,
+                setNames(vapply(omegas, function(w) ame_s(m2, set = list(nb.omega = w), at_means = TRUE)$ame_pp,
+                                numeric(1)), sprintf("Model 2, omega = %g", omegas)))
+  out <- ame_rows(bands, model_rows, alpha_rows, reduced_row)
+  out$ame_pp_at_means <- unname(at_means[out$scope])
+  out
 }
 
 # Design without baseline homophily: the endpoint fitted with the within-band
@@ -191,7 +199,7 @@ ame_omega0 <- function(data, test_c3_w0, endpoint, twopart) {
   m2 <- test_c3_w0$models$model2
   rows <- ame_rows(
     ame_row("omega0", "Model 1", "final", "averaged over all runs", ame_s(m1)),
-    ame_row("omega0", "Model 2", "final", "all other predictors at their means", ame_s(m2, at_means = TRUE)),
+    ame_row("omega0", "Model 2", "final", "averaged over all runs", ame_s(m2)),
     ame_row("omega0", "Model 2, average gamma", "final", "gamma at its mean; averaged over all runs",
             ame_s(m2, set = list(nb.gamma = mean(data$nb.gamma)))),
     do.call(rbind, lapply(c(0.10, 0.40), function(g)
@@ -201,7 +209,10 @@ ame_omega0 <- function(data, test_c3_w0, endpoint, twopart) {
                "test_c3_w0 (Model 1)")
   check_same_b(rows$b_model[2:3], rep(test_c3_w0$table_model2$coefficients["nb.isselective", "estimate"], 2),
                "test_c3_w0 (Model 2)", tol = 1e-6)
-  ame_rows(ep, rows)
+  out <- ame_rows(ep, rows)
+  # A3's value for Model 2 (every other predictor at its mean)
+  out$ame_pp_at_means <- ifelse(out$scope == "Model 2", ame_s(m2, at_means = TRUE)$ame_pp, NA_real_)
+  out
 }
 
 # Paired batch: the omega gradient in the adapting runs (as omega_gradient_p3$
@@ -230,82 +241,129 @@ ame_preprint <- function(data, gradient) {
 # the manuscript's statements ----
 
 # Every coefficient of s that the manuscript quotes (main at dcbeaaf), with the
-# key of the computed effect it maps to and the target holding the coefficient.
-# Figure captions (60_results.tex:69, 87) map to the pp figures instead.
+# id of the computed effect it maps to, its macro key in ame_pp_macros.tex
+# (from Claude Science's mapping of 22 Oct; rows that repeat a statement share
+# a key) and the target holding the coefficient. Figure captions
+# (60_results.tex:69, 87) map to the pp figures instead.
 AME_INVENTORY <- tibble::tribble(
-  ~location, ~statement, ~b_printed, ~key, ~model_target,
-  "60_results.tex:52", "omega < 0.05, final size (within-band fit)", "0.285", "main | < 0.05 | final", "gradient_main",
-  "60_results.tex:52", "0.05 <= omega < 0.15, final size (within-band fit)", "0.232", "main | 0.05-0.15 | final", "gradient_main",
-  "60_results.tex:53", "0.15 <= omega < 0.35, final size (within-band fit)", "-0.027", "main | 0.15-0.35 | final", "gradient_main",
-  "60_results.tex:53", "0.35 <= omega < 0.65, final size (within-band fit)", "-0.193", "main | 0.35-0.65 | final", "gradient_main",
-  "60_results.tex:53", "0.65 <= omega < 0.85, final size (within-band fit)", "-0.232", "main | 0.65-0.85 | final", "gradient_main",
-  "60_results.tex:53", "omega >= 0.85, final size (within-band fit)", "-0.127", "main | > 0.85 | final", "gradient_main",
-  "60_results.tex:54", "pooled estimate (within-band specification, all runs)", "-0.081", "main | pooled | final", "gradient_main",
-  "60_results.tex:54", "average of the band estimates weighted by their share of runs", "-0.081", "main | weighted average of bands | final", "gradient_main",
-  "60_results.tex:56", "omega = 0 design, within-band specification", "0.160", "omega0 | omega = 0 | final", "gradient_endpoint_w0",
-  "60_results.tex:56", "omega = 0 design, Model 2 at average infectivity", "0.165", "omega0 | Model 2, average gamma | final", "test_c3_w0",
-  "60_results.tex:77", "omega < 0.05, take-off", "0.53", "main | < 0.05 | takeoff", "twopart_main",
-  "60_results.tex:77", "0.05 <= omega < 0.15, take-off", "0.38", "main | 0.05-0.15 | takeoff", "twopart_main",
-  "60_results.tex:77", "omega < 0.05, size given take-off", "0.04", "main | < 0.05 | conditional", "twopart_main",
-  "60_results.tex:77", "0.05 <= omega < 0.15, size given take-off", "0.08", "main | 0.05-0.15 | conditional", "twopart_main",
-  "60_results.tex:78", "0.35 <= omega < 0.65, size given take-off", "-0.22", "main | 0.35-0.65 | conditional", "twopart_main",
-  "60_results.tex:78", "0.65 <= omega < 0.85, size given take-off", "-0.24", "main | 0.65-0.85 | conditional", "twopart_main",
-  "60_results.tex:78", "0.35 <= omega < 0.65, take-off", "-0.12", "main | 0.35-0.65 | takeoff", "twopart_main",
-  "60_results.tex:78", "0.65 <= omega < 0.85, take-off", "-0.21", "main | 0.65-0.85 | takeoff", "twopart_main",
-  "60_results.tex:108", "Table regression-main, Model 1: s", "-0.044", "main | Model 1 | final", "test_c3",
-  "60_results.tex:108", "Table regression-main, Model 2: s (centred main effect)", "-0.081", "main | Model 2 | final", "test_c3",
-  "60_results.tex:165", "Model 2 at omega = 0, other parameters at their means", "0.149", "main | Model 2, omega = 0 | final", "test_c3",
-  "60_results.tex:165", "Model 2 at omega = 0.5, other parameters at their means", "-0.092", "main | Model 2, omega = 0.5 | final", "test_c3",
-  "60_results.tex:165", "Model 2 at omega = 1, other parameters at their means", "-0.332", "main | Model 2, omega = 1 | final", "test_c3",
-  "60_results.tex:177", "Table s-by-alpha: 0.0 <= alpha < 0.2", "0.086", "main | alpha 0.0-0.2 | final", "s_by_alpha",
-  "60_results.tex:178", "Table s-by-alpha: 0.2 <= alpha < 0.4", "-0.138", "main | alpha 0.2-0.4 | final", "s_by_alpha",
-  "60_results.tex:179", "Table s-by-alpha: 0.4 <= alpha < 0.6", "-0.276", "main | alpha 0.4-0.6 | final", "s_by_alpha",
-  "60_results.tex:180", "Table s-by-alpha: 0.6 <= alpha < 0.8", "-0.036", "main | alpha 0.6-0.8 | final", "s_by_alpha",
-  "60_results.tex:181", "Table s-by-alpha: 0.8 <= alpha <= 1.0", "-0.006", "main | alpha 0.8-1.0 | final", "s_by_alpha",
-  "60_results.tex:202", "least clustered networks (alpha < 0.2)", "0.086", "main | alpha 0.0-0.2 | final", "s_by_alpha",
-  "60_results.tex:202", "0.4 <= alpha < 0.6", "-0.276", "main | alpha 0.4-0.6 | final", "s_by_alpha",
-  "60_results.tex:203", "0.6 <= alpha < 0.8", "-0.036", "main | alpha 0.6-0.8 | final", "s_by_alpha",
-  "60_results.tex:203", "alpha >= 0.8", "-0.006", "main | alpha 0.8-1.0 | final", "s_by_alpha",
-  "60_results.tex:211", "Model 2 at N = 80", "0.021", "main | Model 2, N = 80 | final", "test_c3",
-  "60_results.tex:211", "Model 2 at N = 480", "-0.188", "main | Model 2, N = 480 | final", "test_c3",
-  "60_results.tex:282", "Table regression-omega0, Model 1: s", "0.081", "omega0 | Model 1 | final", "test_c3_w0",
-  "60_results.tex:282", "Table regression-omega0, Model 2: s (centred main effect)", "0.165", "omega0 | Model 2 | final", "test_c3_w0",
-  "60_results.tex:360", "omega = 0 design, Model 2 at average infectivity", "0.165", "omega0 | Model 2, average gamma | final", "test_c3_w0",
-  "60_results.tex:360", "omega = 0 design, take-off (within-band specification)", "0.29", "omega0 | omega = 0 | takeoff", "twopart_w0",
-  "60_results.tex:360", "omega = 0 design, size given take-off (within-band specification)", "0.05", "omega0 | omega = 0 | conditional", "twopart_w0",
-  "60_results.tex:361", "main design, Model 2 (Table regression-main)", "-0.081", "main | Model 2 | final", "test_c3",
-  "60_results.tex:362", "main design under the omega = 0 specification, at average infectivity", "-0.081", "main | omega = 0 specification | final", "test_c3_main_reduced",
-  "60_results.tex:366", "omega = 0 design, Model 2 at gamma = 0.10", "0.050", "omega0 | Model 2, gamma = 0.10 | final", "test_c3_w0",
-  "60_results.tex:366", "omega = 0 design, Model 2 at gamma = 0.40", "0.280", "omega0 | Model 2, gamma = 0.40 | final", "test_c3_w0",
-  "60_results.tex:370", "main design, omega < 0.05 (as line 52)", "0.285", "main | < 0.05 | final", "gradient_main",
-  "60_results.tex:370", "main design, 0.05 <= omega < 0.15 (as line 52)", "0.232", "main | 0.05-0.15 | final", "gradient_main",
-  "60_results.tex:370", "omega = 0 design, within-band specification (as line 56)", "0.160", "omega0 | omega = 0 | final", "gradient_endpoint_w0",
-  "60_results.tex:424", "paired batch, frozen runs (placebo), s alone", "-0.001", "phase3 frozen | s alone | final", "placebo_p3",
-  "60_results.tex:439", "paired batch, adapting runs, 0.35 <= omega < 0.65", "-0.145", "phase3 adapting | 0.35-0.65 | final", "omega_gradient_p3",
-  "60_results.tex:439", "paired batch, adapting runs, 0.65 <= omega < 0.85", "-0.190", "phase3 adapting | 0.65-0.85 | final", "omega_gradient_p3",
-  "60_results.tex:439", "paired batch, adapting runs, omega >= 0.85", "-0.129", "phase3 adapting | > 0.85 | final", "omega_gradient_p3",
-  "60_results.tex:440", "paired batch, adapting runs, omega < 0.05", "-0.085", "phase3 adapting | < 0.05 | final", "omega_gradient_p3",
-  "60_results.tex:440", "paired batch, adapting runs, 0.05 <= omega < 0.15", "0.089", "phase3 adapting | 0.05-0.15 | final", "omega_gradient_p3",
-  "APP_B_additional-results.tex:162", "pooled estimate, batch reported in the main text", "-0.081", "main | pooled | final", "gradient_main",
-  "APP_B_additional-results.tex:162", "pooled estimate, earlier batch", "-0.079", "preprint | pooled | final", "gradient_preprint",
-  "APP_B_additional-results.tex:163", "earlier batch, 0.05 <= omega < 0.15", "0.026", "preprint | 0.05-0.15 | final", "gradient_preprint"
+  ~location, ~statement, ~b_printed, ~id, ~key, ~model_target,
+  "60_results.tex:52", "omega < 0.05, final size (within-band fit)", "0.285", "main | < 0.05 | final", "fs-w1", "gradient_main",
+  "60_results.tex:52", "0.05 <= omega < 0.15, final size (within-band fit)", "0.232", "main | 0.05-0.15 | final", "fs-w2", "gradient_main",
+  "60_results.tex:53", "0.15 <= omega < 0.35, final size (within-band fit)", "-0.027", "main | 0.15-0.35 | final", "fs-w3", "gradient_main",
+  "60_results.tex:53", "0.35 <= omega < 0.65, final size (within-band fit)", "-0.193", "main | 0.35-0.65 | final", "fs-w4", "gradient_main",
+  "60_results.tex:53", "0.65 <= omega < 0.85, final size (within-band fit)", "-0.232", "main | 0.65-0.85 | final", "fs-w5", "gradient_main",
+  "60_results.tex:53", "omega >= 0.85, final size (within-band fit)", "-0.127", "main | > 0.85 | final", "fs-w6", "gradient_main",
+  "60_results.tex:54", "pooled estimate (within-band specification, all runs)", "-0.081", "main | pooled | final", "fs-pooled", "gradient_main",
+  "60_results.tex:54", "average of the band estimates weighted by their share of runs", "-0.081", "main | weighted average of bands | final", "fs-bandavg", "gradient_main",
+  "60_results.tex:56", "omega = 0 design, within-band specification", "0.160", "omega0 | omega = 0 | final", "fs-w0", "gradient_endpoint_w0",
+  "60_results.tex:56", "omega = 0 design, Model 2 at average infectivity", "0.165", "omega0 | Model 2, average gamma | final", "m2-w0-gmean", "test_c3_w0",
+  "60_results.tex:77", "omega < 0.05, take-off", "0.53", "main | < 0.05 | takeoff", "to-w1", "twopart_main",
+  "60_results.tex:77", "0.05 <= omega < 0.15, take-off", "0.38", "main | 0.05-0.15 | takeoff", "to-w2", "twopart_main",
+  "60_results.tex:77", "omega < 0.05, size given take-off", "0.04", "main | < 0.05 | conditional", "sg-w1", "twopart_main",
+  "60_results.tex:77", "0.05 <= omega < 0.15, size given take-off", "0.08", "main | 0.05-0.15 | conditional", "sg-w2", "twopart_main",
+  "60_results.tex:78", "0.35 <= omega < 0.65, size given take-off", "-0.22", "main | 0.35-0.65 | conditional", "sg-w4", "twopart_main",
+  "60_results.tex:78", "0.65 <= omega < 0.85, size given take-off", "-0.24", "main | 0.65-0.85 | conditional", "sg-w5", "twopart_main",
+  "60_results.tex:78", "0.35 <= omega < 0.65, take-off", "-0.12", "main | 0.35-0.65 | takeoff", "to-w4", "twopart_main",
+  "60_results.tex:78", "0.65 <= omega < 0.85, take-off", "-0.21", "main | 0.65-0.85 | takeoff", "to-w5", "twopart_main",
+  "60_results.tex:108", "Table regression-main, Model 1: s", "-0.044", "main | Model 1 | final", "m1-main", "test_c3",
+  "60_results.tex:108", "Table regression-main, Model 2: s (centred main effect)", "-0.081", "main | Model 2 | final", "m2-main", "test_c3",
+  "60_results.tex:165", "Model 2 at omega = 0, other parameters at their means", "0.149", "main | Model 2, omega = 0 | final", "m2-main-om0", "test_c3",
+  "60_results.tex:165", "Model 2 at omega = 0.5, other parameters at their means", "-0.092", "main | Model 2, omega = 0.5 | final", "m2-main-om05", "test_c3",
+  "60_results.tex:165", "Model 2 at omega = 1, other parameters at their means", "-0.332", "main | Model 2, omega = 1 | final", "m2-main-om1", "test_c3",
+  "60_results.tex:177", "Table s-by-alpha: 0.0 <= alpha < 0.2", "0.086", "main | alpha 0.0-0.2 | final", "fs-a1", "s_by_alpha",
+  "60_results.tex:178", "Table s-by-alpha: 0.2 <= alpha < 0.4", "-0.138", "main | alpha 0.2-0.4 | final", "fs-a2", "s_by_alpha",
+  "60_results.tex:179", "Table s-by-alpha: 0.4 <= alpha < 0.6", "-0.276", "main | alpha 0.4-0.6 | final", "fs-a3", "s_by_alpha",
+  "60_results.tex:180", "Table s-by-alpha: 0.6 <= alpha < 0.8", "-0.036", "main | alpha 0.6-0.8 | final", "fs-a4", "s_by_alpha",
+  "60_results.tex:181", "Table s-by-alpha: 0.8 <= alpha <= 1.0", "-0.006", "main | alpha 0.8-1.0 | final", "fs-a5", "s_by_alpha",
+  "60_results.tex:202", "least clustered networks (alpha < 0.2)", "0.086", "main | alpha 0.0-0.2 | final", "fs-a1", "s_by_alpha",
+  "60_results.tex:202", "0.4 <= alpha < 0.6", "-0.276", "main | alpha 0.4-0.6 | final", "fs-a3", "s_by_alpha",
+  "60_results.tex:203", "0.6 <= alpha < 0.8", "-0.036", "main | alpha 0.6-0.8 | final", "fs-a4", "s_by_alpha",
+  "60_results.tex:203", "alpha >= 0.8", "-0.006", "main | alpha 0.8-1.0 | final", "fs-a5", "s_by_alpha",
+  "60_results.tex:211", "Model 2 at N = 80", "0.021", "main | Model 2, N = 80 | final", "m2-main-n80", "test_c3",
+  "60_results.tex:211", "Model 2 at N = 480", "-0.188", "main | Model 2, N = 480 | final", "m2-main-n480", "test_c3",
+  "60_results.tex:282", "Table regression-omega0, Model 1: s", "0.081", "omega0 | Model 1 | final", "m1-w0", "test_c3_w0",
+  "60_results.tex:282", "Table regression-omega0, Model 2: s (centred main effect)", "0.165", "omega0 | Model 2 | final", "m2-w0", "test_c3_w0",
+  "60_results.tex:360", "omega = 0 design, Model 2 at average infectivity", "0.165", "omega0 | Model 2, average gamma | final", "m2-w0-gmean", "test_c3_w0",
+  "60_results.tex:360", "omega = 0 design, take-off (within-band specification)", "0.29", "omega0 | omega = 0 | takeoff", "to-w0", "twopart_w0",
+  "60_results.tex:360", "omega = 0 design, size given take-off (within-band specification)", "0.05", "omega0 | omega = 0 | conditional", "sg-w0", "twopart_w0",
+  "60_results.tex:361", "main design, Model 2 (Table regression-main)", "-0.081", "main | Model 2 | final", "m2-main", "test_c3",
+  "60_results.tex:362", "main design under the omega = 0 specification, at average infectivity", "-0.081", "main | omega = 0 specification | final", "w0spec-main-gmean", "test_c3_main_reduced",
+  "60_results.tex:366", "omega = 0 design, Model 2 at gamma = 0.10", "0.050", "omega0 | Model 2, gamma = 0.10 | final", "m2-w0-g010", "test_c3_w0",
+  "60_results.tex:366", "omega = 0 design, Model 2 at gamma = 0.40", "0.280", "omega0 | Model 2, gamma = 0.40 | final", "m2-w0-g040", "test_c3_w0",
+  "60_results.tex:370", "main design, omega < 0.05 (as line 52)", "0.285", "main | < 0.05 | final", "fs-w1", "gradient_main",
+  "60_results.tex:370", "main design, 0.05 <= omega < 0.15 (as line 52)", "0.232", "main | 0.05-0.15 | final", "fs-w2", "gradient_main",
+  "60_results.tex:370", "omega = 0 design, within-band specification (as line 56)", "0.160", "omega0 | omega = 0 | final", "fs-w0", "gradient_endpoint_w0",
+  "60_results.tex:424", "paired batch, frozen runs (placebo), s alone", "-0.001", "phase3 frozen | s alone | final", "p3-frozen", "placebo_p3",
+  "60_results.tex:439", "paired batch, adapting runs, 0.35 <= omega < 0.65", "-0.145", "phase3 adapting | 0.35-0.65 | final", "p3-w4", "omega_gradient_p3",
+  "60_results.tex:439", "paired batch, adapting runs, 0.65 <= omega < 0.85", "-0.190", "phase3 adapting | 0.65-0.85 | final", "p3-w5", "omega_gradient_p3",
+  "60_results.tex:439", "paired batch, adapting runs, omega >= 0.85", "-0.129", "phase3 adapting | > 0.85 | final", "p3-w6", "omega_gradient_p3",
+  "60_results.tex:440", "paired batch, adapting runs, omega < 0.05", "-0.085", "phase3 adapting | < 0.05 | final", "p3-w1", "omega_gradient_p3",
+  "60_results.tex:440", "paired batch, adapting runs, 0.05 <= omega < 0.15", "0.089", "phase3 adapting | 0.05-0.15 | final", "p3-w2", "omega_gradient_p3",
+  "APP_B_additional-results.tex:162", "pooled estimate, batch reported in the main text", "-0.081", "main | pooled | final", "fs-pooled", "gradient_main",
+  "APP_B_additional-results.tex:162", "pooled estimate, earlier batch", "-0.079", "preprint | pooled | final", "pre-pooled", "gradient_preprint",
+  "APP_B_additional-results.tex:163", "earlier batch, 0.05 <= omega < 0.15", "0.026", "preprint | 0.05-0.15 | final", "pre-w2", "gradient_preprint"
 )
 
 # The inventory with its effects in pp; stops if a statement has no effect.
+# (The result rows call their id "key"; ame_pp_at_means exists for the Model 2
+# rows of the main and omega = 0 designs only.)
 ame_table <- function(inventory, ...) {
-  res <- do.call(rbind, Filter(Negate(is.null), list(...)))
-  stopifnot(!anyDuplicated(res$key))
-  out <- inventory %>% left_join(res, by = "key")
-  if (anyNA(out$ame_pp)) stop("ame_table: no effect for ", paste(unique(out$key[is.na(out$ame_pp)]), collapse = "; "))
+  res <- bind_rows(Filter(Negate(is.null), list(...))) %>% rename(id = key)
+  stopifnot(!anyDuplicated(res$id))
+  out <- inventory %>% left_join(res, by = "id")
+  if (anyNA(out$ame_pp)) stop("ame_table: no effect for ", paste(unique(out$id[is.na(out$ame_pp)]), collapse = "; "))
   out %>%
-    transmute(location, statement, b_printed, ame_pp, lo, hi, n, model_target,
-              outcome = unname(AME_PARTS[part]), conditioning, b_model) %>%
+    transmute(location, key, statement, b_printed, ame_pp, lo, hi, n, model_target,
+              outcome = unname(AME_PARTS[part]), conditioning, b_model, ame_pp_at_means) %>%
     as.data.frame()
 }
 
 write_ame_csv <- function(tab, path = "reports/ame_pp.csv") {
-  out <- tab %>% mutate(across(c(ame_pp, lo, hi), ~ round(.x, 3)), b_model = round(b_model, 4))
+  out <- tab %>% mutate(across(c(ame_pp, lo, hi, ame_pp_at_means), ~ round(.x, 3)), b_model = round(b_model, 4))
   write.csv(out, path, row.names = FALSE, fileEncoding = "UTF-8")
+  path
+}
+
+
+# macros for the manuscript ----
+
+# pp with one decimal (the intervals come from 2,000 draws; a second decimal is
+# noise); "-0.0" becomes "0.0". sign = TRUE writes an explicit "+" on positive
+# values ("0.0" stays unsigned).
+fmt_pp <- function(x, sign = FALSE) {
+  s <- sprintf("%.1f", x)
+  s[s == "-0.0"] <- "0.0"
+  if (sign) s <- ifelse(s == "0.0" | startsWith(s, "-"), s, paste0("+", s))
+  s
+}
+
+# reports/ame_pp_macros.tex, read by the manuscript: per key \ppe (estimate and
+# interval), \ppv (estimate) and \ppci (interval); an unknown key prints
+# ??key?? in bold and warns, so a typo shows in the PDF. Numbers are set in math
+# mode, so the minus is a true minus.
+write_ame_macros <- function(tab, path = "reports/ame_pp_macros.tex") {
+  by_key <- tab %>% group_by(key) %>%
+    summarise(n_est = n_distinct(ame_pp), ame_pp = first(ame_pp), lo = first(lo), hi = first(hi),
+              .groups = "drop")
+  by_key <- by_key[order(match(by_key$key, tab$key)), ]   # in the order of the manuscript
+  if (any(by_key$n_est > 1)) stop("write_ame_macros: keys with different estimates: ",
+                                  paste(by_key$key[by_key$n_est > 1], collapse = ", "))
+  m <- function(x) paste0("$", x, "$")
+  v  <- m(fmt_pp(by_key$ame_pp, sign = TRUE))
+  ci <- sprintf("[%s, %s]", m(fmt_pp(by_key$lo)), m(fmt_pp(by_key$hi)))
+  def <- function(form, body) sprintf("\\expandafter\\def\\csname %s@%s\\endcsname{%s}", form, by_key$key, body)
+  lookup <- function(form) sprintf(paste0(
+    "\\providecommand{\\%s}[1]{\\ifcsname %s@#1\\endcsname\\csname %s@#1\\endcsname",
+    "\\else\\textbf{??#1??}\\PackageWarning{ame_pp_macros}{Unknown pp key `#1'}\\fi}"), form, form, form)
+  lines <- c(
+    "% Generated by target ame_pp_macros of SelSWIDM-analysis (R/06_ame.R). Do not edit: rerun the pipeline.",
+    paste0("% Written ", format(Sys.Date()), ". Effects of s in percentage points (average marginal effects,"),
+    "% 95 % simulation intervals); one key per statement, see the key column of reports/ame_pp.csv.",
+    "% \\ppe{key}: estimate and interval; \\ppv{key}: estimate; \\ppci{key}: interval.",
+    lookup("ppe"), lookup("ppv"), lookup("ppci"),
+    "",
+    as.vector(rbind(def("ppe", paste0(v, "~pp ", ci)), def("ppv", v), def("ppci", ci))))
+  writeLines(lines, path, useBytes = TRUE)
   path
 }
 
@@ -361,4 +419,30 @@ plot_twopart_pp <- function(ame_main, ame_w0) {
     theme(legend.position = "bottom", text = element_text(size = 12),
           axis.title = element_text(face = "bold"),
           axis.text.x = element_text(size = 8, lineheight = 0.85))
+}
+
+# Appendix B replication figure in pp: as plot_omega_gradient_replication(),
+# with the axis and intervals of plot_omega_gradient_pp().
+plot_omega_gradient_replication_pp <- function(ame_main, ame_preprint) {
+  pick <- function(d, label) {
+    d <- d[d$scope %in% OMEGA_BAND_LABELS & d$part == "final", c("scope", "ame_pp", "lo", "hi")]
+    if (!setequal(d$scope, OMEGA_BAND_LABELS) || nrow(d) != length(OMEGA_BAND_LABELS)) {
+      stop("plot_omega_gradient_replication_pp: ", label, " does not hold all six omega bands", call. = FALSE)
+    }
+    cbind(d, data = label)
+  }
+  d <- rbind(pick(ame_main, "re-run reported here (47,624)"), pick(ame_preprint, "earlier batch (94,881)"))
+  d$band <- factor(d$scope, levels = OMEGA_BAND_LABELS)
+  ggplot(d, aes(band, ame_pp, colour = data, group = data)) +
+    geom_hline(yintercept = 0, colour = "grey55") +
+    geom_line(position = position_dodge(0.3), alpha = 0.6) +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.13, position = position_dodge(0.3), linewidth = 0.6) +
+    geom_point(position = position_dodge(0.3), size = 2.6) +
+    scale_colour_manual(values = c("re-run reported here (47,624)" = "#1B5E9B",
+                                   "earlier batch (94,881)" = "#C1272D")) +
+    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
+         y = "Effect of selective contact\nreduction (percentage points)", colour = NULL) +
+    theme_minimal() +
+    theme(legend.position = "bottom", text = element_text(size = 12),
+          axis.title = element_text(face = "bold"))
 }

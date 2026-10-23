@@ -1,56 +1,56 @@
-"location","statement","b_printed","ame_pp","lo","hi","n","model_target","outcome","conditioning","b_model"
-"60_results.tex:52","omega < 0.05, final size (within-band fit)","0.285",3.729,1.859,5.617,2667,"gradient_main","final size","averaged over the band's runs",0.2847
-"60_results.tex:52","0.05 <= omega < 0.15, final size (within-band fit)","0.232",3.106,1.793,4.467,5194,"gradient_main","final size","averaged over the band's runs",0.2322
-"60_results.tex:53","0.15 <= omega < 0.35, final size (within-band fit)","-0.027",-0.363,-1.231,0.574,10559,"gradient_main","final size","averaged over the band's runs",-0.0268
-"60_results.tex:53","0.35 <= omega < 0.65, final size (within-band fit)","-0.193",-2.859,-3.622,-2.007,13877,"gradient_main","final size","averaged over the band's runs",-0.1927
-"60_results.tex:53","0.65 <= omega < 0.85, final size (within-band fit)","-0.232",-3.582,-4.557,-2.634,8804,"gradient_main","final size","averaged over the band's runs",-0.2324
-"60_results.tex:53","omega >= 0.85, final size (within-band fit)","-0.127",-1.999,-3.099,-0.999,6523,"gradient_main","final size","averaged over the band's runs",-0.1271
-"60_results.tex:54","pooled estimate (within-band specification, all runs)","-0.081",-1.237,-1.68,-0.802,47624,"gradient_main","final size","averaged over all runs",-0.0808
-"60_results.tex:54","average of the band estimates weighted by their share of runs","-0.081",-1.302,-1.718,-0.868,47624,"gradient_main","final size","band AMEs weighted by their share of runs",-0.0812
-"60_results.tex:56","omega = 0 design, within-band specification","0.160",2.094,1.636,2.545,52038,"gradient_endpoint_w0","final size","averaged over all runs",0.1599
-"60_results.tex:56","omega = 0 design, Model 2 at average infectivity","0.165",2.44,1.938,2.904,52038,"test_c3_w0","final size","gamma at its mean; averaged over all runs",0.1648
-"60_results.tex:77","omega < 0.05, take-off","0.53",6.072,3.459,8.694,2667,"twopart_main","take-off probability","averaged over the band's runs",0.5275
-"60_results.tex:77","0.05 <= omega < 0.15, take-off","0.38",4.616,2.686,6.562,5194,"twopart_main","take-off probability","averaged over the band's runs",0.3813
-"60_results.tex:77","omega < 0.05, size given take-off","0.04",0.484,-1.016,1.918,1933,"twopart_main","final size given take-off","averaged over the band's runs",0.0418
-"60_results.tex:77","0.05 <= omega < 0.15, size given take-off","0.08",0.884,-0.126,1.838,3804,"twopart_main","final size given take-off","averaged over the band's runs",0.0768
-"60_results.tex:78","0.35 <= omega < 0.65, size given take-off","-0.22",-3.136,-3.819,-2.494,10252,"twopart_main","final size given take-off","averaged over the band's runs",-0.2204
-"60_results.tex:78","0.65 <= omega < 0.85, size given take-off","-0.24",-3.772,-4.66,-2.872,6306,"twopart_main","final size given take-off","averaged over the band's runs",-0.2362
-"60_results.tex:78","0.35 <= omega < 0.65, take-off","-0.12",-1.538,-2.765,-0.392,13877,"twopart_main","take-off probability","averaged over the band's runs",-0.1188
-"60_results.tex:78","0.65 <= omega < 0.85, take-off","-0.21",-2.856,-4.386,-1.348,8804,"twopart_main","take-off probability","averaged over the band's runs",-0.2051
-"60_results.tex:108","Table regression-main, Model 1: s","-0.044",-1.085,-1.804,-0.349,47624,"test_c3","final size","averaged over all runs",-0.0435
-"60_results.tex:108","Table regression-main, Model 2: s (centred main effect)","-0.081",-1.846,-2.485,-1.168,47624,"test_c3","final size","all other predictors at their means",-0.0811
-"60_results.tex:165","Model 2 at omega = 0, other parameters at their means","0.149",2.368,1.414,3.279,47624,"test_c3","final size","omega = 0; all other predictors at their means",0.1491
-"60_results.tex:165","Model 2 at omega = 0.5, other parameters at their means","-0.092",-2.108,-2.752,-1.42,47624,"test_c3","final size","omega = 0.5; all other predictors at their means",-0.0917
-"60_results.tex:165","Model 2 at omega = 1, other parameters at their means","-0.332",-8.179,-9.603,-6.719,47624,"test_c3","final size","omega = 1; all other predictors at their means",-0.3325
-"60_results.tex:177","Table s-by-alpha: 0.0 <= alpha < 0.2","0.086",1.182,0.214,2.129,12031,"s_by_alpha","final size","averaged over the band's runs",0.0862
-"60_results.tex:178","Table s-by-alpha: 0.2 <= alpha < 0.4","-0.138",-1.929,-2.739,-1.08,11967,"s_by_alpha","final size","averaged over the band's runs",-0.1381
-"60_results.tex:179","Table s-by-alpha: 0.4 <= alpha < 0.6","-0.276",-4.049,-4.792,-3.26,11858,"s_by_alpha","final size","averaged over the band's runs",-0.2757
-"60_results.tex:180","Table s-by-alpha: 0.6 <= alpha < 0.8","-0.036",-0.606,-1.568,0.335,7440,"s_by_alpha","final size","averaged over the band's runs",-0.0364
-"60_results.tex:181","Table s-by-alpha: 0.8 <= alpha <= 1.0","-0.006",-0.079,-0.952,0.836,4328,"s_by_alpha","final size","averaged over the band's runs",-0.006
-"60_results.tex:202","least clustered networks (alpha < 0.2)","0.086",1.182,0.214,2.129,12031,"s_by_alpha","final size","averaged over the band's runs",0.0862
-"60_results.tex:202","0.4 <= alpha < 0.6","-0.276",-4.049,-4.792,-3.26,11858,"s_by_alpha","final size","averaged over the band's runs",-0.2757
-"60_results.tex:203","0.6 <= alpha < 0.8","-0.036",-0.606,-1.568,0.335,7440,"s_by_alpha","final size","averaged over the band's runs",-0.0364
-"60_results.tex:203","alpha >= 0.8","-0.006",-0.079,-0.952,0.836,4328,"s_by_alpha","final size","averaged over the band's runs",-0.006
-"60_results.tex:211","Model 2 at N = 80","0.021",0.151,-0.598,0.896,47624,"test_c3","final size","N = 80; averaged over all runs",0.0213
-"60_results.tex:211","Model 2 at N = 480","-0.188",-2.733,-3.52,-1.992,47624,"test_c3","final size","N = 480; averaged over all runs",-0.1881
-"60_results.tex:282","Table regression-omega0, Model 1: s","0.081",1.979,1.262,2.709,52038,"test_c3_w0","final size","averaged over all runs",0.0812
-"60_results.tex:282","Table regression-omega0, Model 2: s (centred main effect)","0.165",2.77,2.2,3.305,52038,"test_c3_w0","final size","all other predictors at their means",0.1648
-"60_results.tex:360","omega = 0 design, Model 2 at average infectivity","0.165",2.44,1.938,2.904,52038,"test_c3_w0","final size","gamma at its mean; averaged over all runs",0.1648
-"60_results.tex:360","omega = 0 design, take-off (within-band specification)","0.29",3.43,2.828,4.043,52038,"twopart_w0","take-off probability","averaged over all runs",0.2895
-"60_results.tex:360","omega = 0 design, size given take-off (within-band specification)","0.05",0.548,0.197,0.892,37813,"twopart_w0","final size given take-off","averaged over all runs",0.0487
-"60_results.tex:361","main design, Model 2 (Table regression-main)","-0.081",-1.846,-2.485,-1.168,47624,"test_c3","final size","all other predictors at their means",-0.0811
-"60_results.tex:362","main design under the omega = 0 specification, at average infectivity","-0.081",-1.344,-1.824,-0.88,47624,"test_c3_main_reduced","final size","gamma at its mean; averaged over all runs",-0.0808
-"60_results.tex:366","omega = 0 design, Model 2 at gamma = 0.10","0.050",0.601,-0.209,1.392,52038,"test_c3_w0","final size","gamma = 0.10; averaged over all runs",0.0501
-"60_results.tex:366","omega = 0 design, Model 2 at gamma = 0.40","0.280",2.471,1.826,3.11,52038,"test_c3_w0","final size","gamma = 0.40; averaged over all runs",0.2797
-"60_results.tex:370","main design, omega < 0.05 (as line 52)","0.285",3.729,1.859,5.617,2667,"gradient_main","final size","averaged over the band's runs",0.2847
-"60_results.tex:370","main design, 0.05 <= omega < 0.15 (as line 52)","0.232",3.106,1.793,4.467,5194,"gradient_main","final size","averaged over the band's runs",0.2322
-"60_results.tex:370","omega = 0 design, within-band specification (as line 56)","0.160",2.094,1.636,2.545,52038,"gradient_endpoint_w0","final size","averaged over all runs",0.1599
-"60_results.tex:424","paired batch, frozen runs (placebo), s alone","-0.001",-0.003,-0.294,0.294,47365,"placebo_p3","final size","averaged over all runs",-7e-04
-"60_results.tex:439","paired batch, adapting runs, 0.35 <= omega < 0.65","-0.145",-2.184,-2.922,-1.508,14172,"omega_gradient_p3","final size","averaged over the band's runs",-0.145
-"60_results.tex:439","paired batch, adapting runs, 0.65 <= omega < 0.85","-0.190",-2.817,-3.661,-2.018,8760,"omega_gradient_p3","final size","averaged over the band's runs",-0.1905
-"60_results.tex:439","paired batch, adapting runs, omega >= 0.85","-0.129",-1.87,-2.831,-0.896,6411,"omega_gradient_p3","final size","averaged over the band's runs",-0.1293
-"60_results.tex:440","paired batch, adapting runs, omega < 0.05","-0.085",-1.098,-2.78,0.514,2455,"omega_gradient_p3","final size","averaged over the band's runs",-0.0848
-"60_results.tex:440","paired batch, adapting runs, 0.05 <= omega < 0.15","0.089",1.199,-0.002,2.377,5232,"omega_gradient_p3","final size","averaged over the band's runs",0.0886
-"APP_B_additional-results.tex:162","pooled estimate, batch reported in the main text","-0.081",-1.237,-1.68,-0.802,47624,"gradient_main","final size","averaged over all runs",-0.0808
-"APP_B_additional-results.tex:162","pooled estimate, earlier batch","-0.079",-1.216,-1.527,-0.91,94881,"gradient_preprint","final size","averaged over all runs",-0.0793
-"APP_B_additional-results.tex:163","earlier batch, 0.05 <= omega < 0.15","0.026",0.338,-0.652,1.274,10490,"gradient_preprint","final size","averaged over the band's runs",0.0255
+"location","key","statement","b_printed","ame_pp","lo","hi","n","model_target","outcome","conditioning","b_model","ame_pp_at_means"
+"60_results.tex:52","fs-w1","omega < 0.05, final size (within-band fit)","0.285",3.729,1.859,5.617,2667,"gradient_main","final size","averaged over the band's runs",0.2847,NA
+"60_results.tex:52","fs-w2","0.05 <= omega < 0.15, final size (within-band fit)","0.232",3.106,1.793,4.467,5194,"gradient_main","final size","averaged over the band's runs",0.2322,NA
+"60_results.tex:53","fs-w3","0.15 <= omega < 0.35, final size (within-band fit)","-0.027",-0.363,-1.231,0.574,10559,"gradient_main","final size","averaged over the band's runs",-0.0268,NA
+"60_results.tex:53","fs-w4","0.35 <= omega < 0.65, final size (within-band fit)","-0.193",-2.859,-3.622,-2.007,13877,"gradient_main","final size","averaged over the band's runs",-0.1927,NA
+"60_results.tex:53","fs-w5","0.65 <= omega < 0.85, final size (within-band fit)","-0.232",-3.582,-4.557,-2.634,8804,"gradient_main","final size","averaged over the band's runs",-0.2324,NA
+"60_results.tex:53","fs-w6","omega >= 0.85, final size (within-band fit)","-0.127",-1.999,-3.099,-0.999,6523,"gradient_main","final size","averaged over the band's runs",-0.1271,NA
+"60_results.tex:54","fs-pooled","pooled estimate (within-band specification, all runs)","-0.081",-1.237,-1.68,-0.802,47624,"gradient_main","final size","averaged over all runs",-0.0808,NA
+"60_results.tex:54","fs-bandavg","average of the band estimates weighted by their share of runs","-0.081",-1.302,-1.718,-0.868,47624,"gradient_main","final size","band AMEs weighted by their share of runs",-0.0812,NA
+"60_results.tex:56","fs-w0","omega = 0 design, within-band specification","0.160",2.094,1.636,2.545,52038,"gradient_endpoint_w0","final size","averaged over all runs",0.1599,NA
+"60_results.tex:56","m2-w0-gmean","omega = 0 design, Model 2 at average infectivity","0.165",2.44,1.938,2.904,52038,"test_c3_w0","final size","gamma at its mean; averaged over all runs",0.1648,NA
+"60_results.tex:77","to-w1","omega < 0.05, take-off","0.53",6.072,3.459,8.694,2667,"twopart_main","take-off probability","averaged over the band's runs",0.5275,NA
+"60_results.tex:77","to-w2","0.05 <= omega < 0.15, take-off","0.38",4.616,2.686,6.562,5194,"twopart_main","take-off probability","averaged over the band's runs",0.3813,NA
+"60_results.tex:77","sg-w1","omega < 0.05, size given take-off","0.04",0.484,-1.016,1.918,1933,"twopart_main","final size given take-off","averaged over the band's runs",0.0418,NA
+"60_results.tex:77","sg-w2","0.05 <= omega < 0.15, size given take-off","0.08",0.884,-0.126,1.838,3804,"twopart_main","final size given take-off","averaged over the band's runs",0.0768,NA
+"60_results.tex:78","sg-w4","0.35 <= omega < 0.65, size given take-off","-0.22",-3.136,-3.819,-2.494,10252,"twopart_main","final size given take-off","averaged over the band's runs",-0.2204,NA
+"60_results.tex:78","sg-w5","0.65 <= omega < 0.85, size given take-off","-0.24",-3.772,-4.66,-2.872,6306,"twopart_main","final size given take-off","averaged over the band's runs",-0.2362,NA
+"60_results.tex:78","to-w4","0.35 <= omega < 0.65, take-off","-0.12",-1.538,-2.765,-0.392,13877,"twopart_main","take-off probability","averaged over the band's runs",-0.1188,NA
+"60_results.tex:78","to-w5","0.65 <= omega < 0.85, take-off","-0.21",-2.856,-4.386,-1.348,8804,"twopart_main","take-off probability","averaged over the band's runs",-0.2051,NA
+"60_results.tex:108","m1-main","Table regression-main, Model 1: s","-0.044",-1.085,-1.804,-0.349,47624,"test_c3","final size","averaged over all runs",-0.0435,NA
+"60_results.tex:108","m2-main","Table regression-main, Model 2: s (centred main effect)","-0.081",-1.286,-1.698,-0.846,47624,"test_c3","final size","averaged over all runs",-0.0811,-1.846
+"60_results.tex:165","m2-main-om0","Model 2 at omega = 0, other parameters at their means","0.149",1.863,1.076,2.617,47624,"test_c3","final size","omega = 0; averaged over all runs",0.1491,2.368
+"60_results.tex:165","m2-main-om05","Model 2 at omega = 0.5, other parameters at their means","-0.092",-1.368,-1.78,-0.925,47624,"test_c3","final size","omega = 0.5; averaged over all runs",-0.0917,-2.108
+"60_results.tex:165","m2-main-om1","Model 2 at omega = 1, other parameters at their means","-0.332",-4.863,-5.737,-3.961,47624,"test_c3","final size","omega = 1; averaged over all runs",-0.3325,-8.179
+"60_results.tex:177","fs-a1","Table s-by-alpha: 0.0 <= alpha < 0.2","0.086",1.182,0.214,2.129,12031,"s_by_alpha","final size","averaged over the band's runs",0.0862,NA
+"60_results.tex:178","fs-a2","Table s-by-alpha: 0.2 <= alpha < 0.4","-0.138",-1.929,-2.739,-1.08,11967,"s_by_alpha","final size","averaged over the band's runs",-0.1381,NA
+"60_results.tex:179","fs-a3","Table s-by-alpha: 0.4 <= alpha < 0.6","-0.276",-4.049,-4.792,-3.26,11858,"s_by_alpha","final size","averaged over the band's runs",-0.2757,NA
+"60_results.tex:180","fs-a4","Table s-by-alpha: 0.6 <= alpha < 0.8","-0.036",-0.606,-1.568,0.335,7440,"s_by_alpha","final size","averaged over the band's runs",-0.0364,NA
+"60_results.tex:181","fs-a5","Table s-by-alpha: 0.8 <= alpha <= 1.0","-0.006",-0.079,-0.952,0.836,4328,"s_by_alpha","final size","averaged over the band's runs",-0.006,NA
+"60_results.tex:202","fs-a1","least clustered networks (alpha < 0.2)","0.086",1.182,0.214,2.129,12031,"s_by_alpha","final size","averaged over the band's runs",0.0862,NA
+"60_results.tex:202","fs-a3","0.4 <= alpha < 0.6","-0.276",-4.049,-4.792,-3.26,11858,"s_by_alpha","final size","averaged over the band's runs",-0.2757,NA
+"60_results.tex:203","fs-a4","0.6 <= alpha < 0.8","-0.036",-0.606,-1.568,0.335,7440,"s_by_alpha","final size","averaged over the band's runs",-0.0364,NA
+"60_results.tex:203","fs-a5","alpha >= 0.8","-0.006",-0.079,-0.952,0.836,4328,"s_by_alpha","final size","averaged over the band's runs",-0.006,NA
+"60_results.tex:211","m2-main-n80","Model 2 at N = 80","0.021",0.151,-0.598,0.896,47624,"test_c3","final size","N = 80; averaged over all runs",0.0213,NA
+"60_results.tex:211","m2-main-n480","Model 2 at N = 480","-0.188",-2.733,-3.52,-1.992,47624,"test_c3","final size","N = 480; averaged over all runs",-0.1881,NA
+"60_results.tex:282","m1-w0","Table regression-omega0, Model 1: s","0.081",1.979,1.262,2.709,52038,"test_c3_w0","final size","averaged over all runs",0.0812,NA
+"60_results.tex:282","m2-w0","Table regression-omega0, Model 2: s (centred main effect)","0.165",2.094,1.648,2.504,52038,"test_c3_w0","final size","averaged over all runs",0.1648,2.77
+"60_results.tex:360","m2-w0-gmean","omega = 0 design, Model 2 at average infectivity","0.165",2.44,1.938,2.904,52038,"test_c3_w0","final size","gamma at its mean; averaged over all runs",0.1648,NA
+"60_results.tex:360","to-w0","omega = 0 design, take-off (within-band specification)","0.29",3.43,2.828,4.043,52038,"twopart_w0","take-off probability","averaged over all runs",0.2895,NA
+"60_results.tex:360","sg-w0","omega = 0 design, size given take-off (within-band specification)","0.05",0.548,0.197,0.892,37813,"twopart_w0","final size given take-off","averaged over all runs",0.0487,NA
+"60_results.tex:361","m2-main","main design, Model 2 (Table regression-main)","-0.081",-1.286,-1.698,-0.846,47624,"test_c3","final size","averaged over all runs",-0.0811,-1.846
+"60_results.tex:362","w0spec-main-gmean","main design under the omega = 0 specification, at average infectivity","-0.081",-1.344,-1.824,-0.88,47624,"test_c3_main_reduced","final size","gamma at its mean; averaged over all runs",-0.0808,NA
+"60_results.tex:366","m2-w0-g010","omega = 0 design, Model 2 at gamma = 0.10","0.050",0.601,-0.209,1.392,52038,"test_c3_w0","final size","gamma = 0.10; averaged over all runs",0.0501,NA
+"60_results.tex:366","m2-w0-g040","omega = 0 design, Model 2 at gamma = 0.40","0.280",2.471,1.826,3.11,52038,"test_c3_w0","final size","gamma = 0.40; averaged over all runs",0.2797,NA
+"60_results.tex:370","fs-w1","main design, omega < 0.05 (as line 52)","0.285",3.729,1.859,5.617,2667,"gradient_main","final size","averaged over the band's runs",0.2847,NA
+"60_results.tex:370","fs-w2","main design, 0.05 <= omega < 0.15 (as line 52)","0.232",3.106,1.793,4.467,5194,"gradient_main","final size","averaged over the band's runs",0.2322,NA
+"60_results.tex:370","fs-w0","omega = 0 design, within-band specification (as line 56)","0.160",2.094,1.636,2.545,52038,"gradient_endpoint_w0","final size","averaged over all runs",0.1599,NA
+"60_results.tex:424","p3-frozen","paired batch, frozen runs (placebo), s alone","-0.001",-0.003,-0.294,0.294,47365,"placebo_p3","final size","averaged over all runs",-7e-04,NA
+"60_results.tex:439","p3-w4","paired batch, adapting runs, 0.35 <= omega < 0.65","-0.145",-2.184,-2.922,-1.508,14172,"omega_gradient_p3","final size","averaged over the band's runs",-0.145,NA
+"60_results.tex:439","p3-w5","paired batch, adapting runs, 0.65 <= omega < 0.85","-0.190",-2.817,-3.661,-2.018,8760,"omega_gradient_p3","final size","averaged over the band's runs",-0.1905,NA
+"60_results.tex:439","p3-w6","paired batch, adapting runs, omega >= 0.85","-0.129",-1.87,-2.831,-0.896,6411,"omega_gradient_p3","final size","averaged over the band's runs",-0.1293,NA
+"60_results.tex:440","p3-w1","paired batch, adapting runs, omega < 0.05","-0.085",-1.098,-2.78,0.514,2455,"omega_gradient_p3","final size","averaged over the band's runs",-0.0848,NA
+"60_results.tex:440","p3-w2","paired batch, adapting runs, 0.05 <= omega < 0.15","0.089",1.199,-0.002,2.377,5232,"omega_gradient_p3","final size","averaged over the band's runs",0.0886,NA
+"APP_B_additional-results.tex:162","fs-pooled","pooled estimate, batch reported in the main text","-0.081",-1.237,-1.68,-0.802,47624,"gradient_main","final size","averaged over all runs",-0.0808,NA
+"APP_B_additional-results.tex:162","pre-pooled","pooled estimate, earlier batch","-0.079",-1.216,-1.527,-0.91,94881,"gradient_preprint","final size","averaged over all runs",-0.0793,NA
+"APP_B_additional-results.tex:163","pre-w2","earlier batch, 0.05 <= omega < 0.15","0.026",0.338,-0.652,1.274,10490,"gradient_preprint","final size","averaged over the band's runs",0.0255,NA
