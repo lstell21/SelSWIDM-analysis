@@ -172,24 +172,30 @@ ame_main <- function(data, test_c3, gradient, twopart, s_by_alpha, main_reduced)
   check_same_b(alpha_rows$b_model, s_by_alpha$estimate, "s_by_alpha")
 
   reduced <- fit_quasi(W0_TERMS, data)
-  reduced_row <- ame_row("main", "omega = 0 specification", "final",
-                         "gamma at its mean; averaged over all runs",
-                         ame_s(reduced, set = list(nb.gamma = mean(data$nb.gamma))))
-  check_same_b(reduced_row$b_model, main_reduced$coefficients["nb.isselective", "estimate"],
+  reduced_rows <- ame_rows(
+    ame_row("main", "omega = 0 specification", "final", "averaged over all runs", ame_s(reduced)),
+    ame_row("main", "omega = 0 specification, average gamma", "final",
+            "gamma at its mean; averaged over all runs",
+            ame_s(reduced, set = list(nb.gamma = mean(data$nb.gamma)))))
+  check_same_b(reduced_rows$b_model, rep(main_reduced$coefficients["nb.isselective", "estimate"], 2),
                "test_c3_main_reduced", tol = 1e-6)
 
-  # A3's values for the Model 2 rows (every other predictor at its mean)
-  at_means <- c("Model 2" = ame_s(m2, at_means = TRUE)$ame_pp,
-                setNames(vapply(omegas, function(w) ame_s(m2, set = list(nb.omega = w), at_means = TRUE)$ame_pp,
-                                numeric(1)), sprintf("Model 2, omega = %g", omegas)))
-  out <- ame_rows(bands, model_rows, alpha_rows, reduced_row)
-  out$ame_pp_at_means <- unname(at_means[out$scope])
-  out
+  # earlier values, for AME_PREVIOUS: A3 evaluated the Model 2 rows at the means
+  at_means_rows <- ame_rows(
+    ame_row("main", "Model 2 at the means", "final", "all other predictors at their means",
+            ame_s(m2, at_means = TRUE)),
+    do.call(rbind, lapply(omegas, function(w)
+      ame_row("main", sprintf("Model 2, omega = %g at the means", w), "final",
+              sprintf("omega = %g; all other predictors at their means", w),
+              ame_s(m2, set = list(nb.omega = w), at_means = TRUE)))))
+
+  ame_rows(bands, model_rows, alpha_rows, reduced_rows, at_means_rows)
 }
 
 # Design without baseline homophily: the endpoint fitted with the within-band
 # specification (three parts), Model 1 and Model 2 of Table 4 (test_c3_w0),
-# Model 2 at average infectivity and at gamma = 0.10 and 0.40.
+# Model 2 at gamma = 0.10 and 0.40, and at average infectivity (A4's value for
+# lines 56 and 360, kept in AME_PREVIOUS since A5).
 ame_omega0 <- function(data, test_c3_w0, endpoint, twopart) {
   fits <- twopart_fits(data)
   ep <- do.call(ame_rows, lapply(names(AME_PARTS), function(p)
@@ -209,10 +215,10 @@ ame_omega0 <- function(data, test_c3_w0, endpoint, twopart) {
                "test_c3_w0 (Model 1)")
   check_same_b(rows$b_model[2:3], rep(test_c3_w0$table_model2$coefficients["nb.isselective", "estimate"], 2),
                "test_c3_w0 (Model 2)", tol = 1e-6)
-  out <- ame_rows(ep, rows)
-  # A3's value for Model 2 (every other predictor at its mean)
-  out$ame_pp_at_means <- ifelse(out$scope == "Model 2", ame_s(m2, at_means = TRUE)$ame_pp, NA_real_)
-  out
+  # earlier value, for AME_PREVIOUS: A3 evaluated Model 2 at the means
+  at_means_row <- ame_row("omega0", "Model 2 at the means", "final", "all other predictors at their means",
+                          ame_s(m2, at_means = TRUE))
+  ame_rows(ep, rows, at_means_row)
 }
 
 # Paired batch: the omega gradient in the adapting runs (as omega_gradient_p3$
@@ -256,7 +262,7 @@ AME_INVENTORY <- tibble::tribble(
   "60_results.tex:54", "pooled estimate (within-band specification, all runs)", "-0.081", "main | pooled | final", "fs-pooled", "gradient_main",
   "60_results.tex:54", "average of the band estimates weighted by their share of runs", "-0.081", "main | weighted average of bands | final", "fs-bandavg", "gradient_main",
   "60_results.tex:56", "omega = 0 design, within-band specification", "0.160", "omega0 | omega = 0 | final", "fs-w0", "gradient_endpoint_w0",
-  "60_results.tex:56", "omega = 0 design, Model 2 at average infectivity", "0.165", "omega0 | Model 2, average gamma | final", "m2-w0-gmean", "test_c3_w0",
+  "60_results.tex:56", "omega = 0 design, Model 2", "0.165", "omega0 | Model 2 | final", "m2-w0", "test_c3_w0",
   "60_results.tex:77", "omega < 0.05, take-off", "0.53", "main | < 0.05 | takeoff", "to-w1", "twopart_main",
   "60_results.tex:77", "0.05 <= omega < 0.15, take-off", "0.38", "main | 0.05-0.15 | takeoff", "to-w2", "twopart_main",
   "60_results.tex:77", "omega < 0.05, size given take-off", "0.04", "main | < 0.05 | conditional", "sg-w1", "twopart_main",
@@ -283,11 +289,11 @@ AME_INVENTORY <- tibble::tribble(
   "60_results.tex:211", "Model 2 at N = 480", "-0.188", "main | Model 2, N = 480 | final", "m2-main-n480", "test_c3",
   "60_results.tex:282", "Table regression-omega0, Model 1: s", "0.081", "omega0 | Model 1 | final", "m1-w0", "test_c3_w0",
   "60_results.tex:282", "Table regression-omega0, Model 2: s (centred main effect)", "0.165", "omega0 | Model 2 | final", "m2-w0", "test_c3_w0",
-  "60_results.tex:360", "omega = 0 design, Model 2 at average infectivity", "0.165", "omega0 | Model 2, average gamma | final", "m2-w0-gmean", "test_c3_w0",
+  "60_results.tex:360", "omega = 0 design, Model 2", "0.165", "omega0 | Model 2 | final", "m2-w0", "test_c3_w0",
   "60_results.tex:360", "omega = 0 design, take-off (within-band specification)", "0.29", "omega0 | omega = 0 | takeoff", "to-w0", "twopart_w0",
   "60_results.tex:360", "omega = 0 design, size given take-off (within-band specification)", "0.05", "omega0 | omega = 0 | conditional", "sg-w0", "twopart_w0",
   "60_results.tex:361", "main design, Model 2 (Table regression-main)", "-0.081", "main | Model 2 | final", "m2-main", "test_c3",
-  "60_results.tex:362", "main design under the omega = 0 specification, at average infectivity", "-0.081", "main | omega = 0 specification | final", "w0spec-main-gmean", "test_c3_main_reduced",
+  "60_results.tex:362", "main design under the omega = 0 specification", "-0.081", "main | omega = 0 specification | final", "w0spec-main", "test_c3_main_reduced",
   "60_results.tex:366", "omega = 0 design, Model 2 at gamma = 0.10", "0.050", "omega0 | Model 2, gamma = 0.10 | final", "m2-w0-g010", "test_c3_w0",
   "60_results.tex:366", "omega = 0 design, Model 2 at gamma = 0.40", "0.280", "omega0 | Model 2, gamma = 0.40 | final", "m2-w0-g040", "test_c3_w0",
   "60_results.tex:370", "main design, omega < 0.05 (as line 52)", "0.285", "main | < 0.05 | final", "fs-w1", "gradient_main",
@@ -304,22 +310,47 @@ AME_INVENTORY <- tibble::tribble(
   "APP_B_additional-results.tex:163", "earlier batch, 0.05 <= omega < 0.15", "0.026", "preprint | 0.05-0.15 | final", "pre-w2", "gradient_preprint"
 )
 
-# The inventory with its effects in pp; stops if a statement has no effect.
-# (The result rows call their id "key"; ame_pp_at_means exists for the Model 2
-# rows of the main and omega = 0 designs only.)
-ame_table <- function(inventory, ...) {
+# The values statements had before the one-AME convention, kept for comparison
+# in their own columns: A3 evaluated the Model 2 rows at the means (A4 replaced
+# them), and A4 still set gamma to its mean where the text said "at average
+# infectivity" (A5 dropped that; lines 56 and 360 now share m2-w0 with 282).
+AME_PREVIOUS <- tibble::tribble(
+  ~location, ~statement, ~column, ~prev_id,
+  "60_results.tex:108", "Table regression-main, Model 2: s (centred main effect)", "ame_pp_at_means", "main | Model 2 at the means | final",
+  "60_results.tex:165", "Model 2 at omega = 0, other parameters at their means", "ame_pp_at_means", "main | Model 2, omega = 0 at the means | final",
+  "60_results.tex:165", "Model 2 at omega = 0.5, other parameters at their means", "ame_pp_at_means", "main | Model 2, omega = 0.5 at the means | final",
+  "60_results.tex:165", "Model 2 at omega = 1, other parameters at their means", "ame_pp_at_means", "main | Model 2, omega = 1 at the means | final",
+  "60_results.tex:282", "Table regression-omega0, Model 2: s (centred main effect)", "ame_pp_at_means", "omega0 | Model 2 at the means | final",
+  "60_results.tex:361", "main design, Model 2 (Table regression-main)", "ame_pp_at_means", "main | Model 2 at the means | final",
+  "60_results.tex:56", "omega = 0 design, Model 2", "ame_pp_gamma_at_mean", "omega0 | Model 2, average gamma | final",
+  "60_results.tex:360", "omega = 0 design, Model 2", "ame_pp_gamma_at_mean", "omega0 | Model 2, average gamma | final",
+  "60_results.tex:362", "main design under the omega = 0 specification", "ame_pp_gamma_at_mean", "main | omega = 0 specification, average gamma | final"
+)
+
+# The inventory with its effects in pp and, per statement, its earlier value;
+# stops if a statement has no effect or an earlier value is missing. (The
+# result rows call their id "key".)
+ame_table <- function(inventory, previous, ...) {
   res <- bind_rows(Filter(Negate(is.null), list(...))) %>% rename(id = key)
   stopifnot(!anyDuplicated(res$id))
   out <- inventory %>% left_join(res, by = "id")
   if (anyNA(out$ame_pp)) stop("ame_table: no effect for ", paste(unique(out$id[is.na(out$ame_pp)]), collapse = "; "))
+  prev <- previous %>% mutate(value = res$ame_pp[match(prev_id, res$id)])
+  row_of <- match(paste(prev$location, prev$statement), paste(out$location, out$statement))
+  if (anyNA(prev$value) || anyNA(row_of)) stop("ame_table: AME_PREVIOUS does not match the results or the inventory")
+  for (col in c("ame_pp_at_means", "ame_pp_gamma_at_mean")) {
+    out[[col]] <- NA_real_
+    out[[col]][row_of[prev$column == col]] <- prev$value[prev$column == col]
+  }
   out %>%
     transmute(location, key, statement, b_printed, ame_pp, lo, hi, n, model_target,
-              outcome = unname(AME_PARTS[part]), conditioning, b_model, ame_pp_at_means) %>%
+              outcome = unname(AME_PARTS[part]), conditioning, b_model, ame_pp_at_means, ame_pp_gamma_at_mean) %>%
     as.data.frame()
 }
 
 write_ame_csv <- function(tab, path = "reports/ame_pp.csv") {
-  out <- tab %>% mutate(across(c(ame_pp, lo, hi, ame_pp_at_means), ~ round(.x, 3)), b_model = round(b_model, 4))
+  out <- tab %>% mutate(across(c(ame_pp, lo, hi, ame_pp_at_means, ame_pp_gamma_at_mean), ~ round(.x, 3)),
+                        b_model = round(b_model, 4))
   write.csv(out, path, row.names = FALSE, fileEncoding = "UTF-8")
   path
 }

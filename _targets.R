@@ -823,7 +823,7 @@ list(
   ),
   tar_target(
     ame_pp_table,
-    ame_table(AME_INVENTORY, ame_pp_main, ame_pp_omega0, ame_pp_phase3, ame_pp_preprint)
+    ame_table(AME_INVENTORY, AME_PREVIOUS, ame_pp_main, ame_pp_omega0, ame_pp_phase3, ame_pp_preprint)
   ),
   tar_target(
     ame_pp_csv,

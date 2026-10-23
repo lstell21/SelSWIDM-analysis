@@ -78,8 +78,8 @@ a3 <- c("m2-main" = -1.85, "m2-main-om0" = 2.37, "m2-main-om05" = -2.11, "m2-mai
 check("... ame_pp_at_means reproduces the values A3 reported",
       all(abs(round(six$ame_pp_at_means, 2) - a3[six$key]) < 1e-9))
 check("no statement is evaluated at the means any more", !any(grepl("at their means", tab$conditioning)))
-check("45 keys over 55 statements, and rows sharing a key share the estimate",
-      length(unique(tab$key)) == 45 && all(tapply(tab$ame_pp, tab$key, function(x) length(unique(x))) == 1))
+check("44 keys over 55 statements (45 in A4; A5 merged m2-w0-gmean into m2-w0), rows sharing a key share the estimate",
+      length(unique(tab$key)) == 44 && all(tapply(tab$ame_pp, tab$key, function(x) length(unique(x))) == 1))
 
 check("number format: -0.002 -> 0.0, -0.04 -> 0.0, 2.449 -> +2.4, -2.86 -> -2.9 (sign)",
       identical(fmt_pp(c(-0.002, -0.04, 2.449, -2.86), sign = TRUE), c("0.0", "0.0", "+2.4", "-2.9")))
@@ -92,7 +92,7 @@ for (form in c("ppe", "ppv", "ppci")) {
   defs <- sub(sprintf("^\\\\expandafter\\\\def\\\\csname %s@([^\\\\]+)\\\\endcsname.*$", form), "\\1",
               grep(sprintf("^\\\\expandafter\\\\def\\\\csname %s@", form), mac, value = TRUE))
   check(sprintf("... \\%s: every key defined exactly once (%d)", form, length(defs)),
-        length(defs) == 45 && !anyDuplicated(defs) && setequal(defs, tab$key))
+        length(defs) == 44 && !anyDuplicated(defs) && setequal(defs, tab$key))
   check(sprintf("... \\%s: an unknown key prints ??key?? and warns", form),
         any(grepl(sprintf("^\\\\providecommand\\{\\\\%s\\}.*\\\\textbf\\{\\?\\?#1\\?\\?\\}\\\\PackageWarning", form), mac)))
 }
@@ -104,5 +104,25 @@ check("... values as in the table, e.g. fs-w1",
 rep_pp <- tar_read(plot_app_omega_gradient_replication_pp)
 check("pp replication figure builds with six bands for each batch", nrow(rep_pp$data) == 12 &&
         !is.null(ggplot_build(rep_pp)))
+
+
+cat("\n## A5: no statement at gamma's mean\n")
+three <- tab[!is.na(tab$ame_pp_gamma_at_mean), ]
+check("three rows carry A4's gamma-at-mean value: lines 56, 360 (now m2-w0) and 362 (now w0spec-main)",
+      nrow(three) == 3 && identical(sort(three$location), c("60_results.tex:360", "60_results.tex:362", "60_results.tex:56")) &&
+        all(three$key[three$location != "60_results.tex:362"] == "m2-w0") &&
+        three$key[three$location == "60_results.tex:362"] == "w0spec-main")
+check("... ame_pp_gamma_at_mean reproduces A4 (+2.44, +2.44, -1.34)",
+      all(abs(round(three$ame_pp_gamma_at_mean, 2) - c("60_results.tex:56" = 2.44, "60_results.tex:360" = 2.44,
+                                                       "60_results.tex:362" = -1.34)[three$location]) < 1e-9))
+check("... now averaged over all runs (gamma not set), sign agrees with b",
+      all(three$conditioning == "averaged over all runs") && all(sign(three$ame_pp) == sign(three$b_model)))
+check("no statement sets gamma to its mean any more", !any(grepl("gamma at its mean", tab$conditioning)))
+m2w0 <- tab[tab$key == "m2-w0", ]
+check(sprintf("the m2-w0 rows (lines %s) are identical", paste(sub(".*:", "", m2w0$location), collapse = ", ")),
+      nrow(m2w0) == 3 && nrow(unique(m2w0[, c("ame_pp", "lo", "hi", "n", "b_model", "conditioning")])) == 1)
+check("the retired keys m2-w0-gmean and w0spec-main-gmean are not defined in the macro file",
+      !any(grepl("@(m2-w0-gmean|w0spec-main-gmean)\\\\endcsname", mac)) &&
+        !any(tab$key %in% c("m2-w0-gmean", "w0spec-main-gmean")))
 
 done()
