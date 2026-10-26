@@ -179,7 +179,9 @@ if (is.null(h3)) {
           all(c("h3-newinf-a0", "h3-newinf-a4", "h3-newinf-a8", "h3-rise-share", "h3-share-all-a4",
                 "h3-share-early-a4", "h3-nocn-a4", "h3-robust-a4", "h3-runs") %in% keys) &&
           any(grepl("\\\\textbf\\{\\?\\?#1\\?\\?\\}\\\\PackageWarning", mac)))
+  grDevices::pdf(NULL)   # building the grob opens a device; without this Rscript leaves Rplots.pdf behind
   check("the H3 figure builds", inherits(patchwork::patchworkGrob(tar_read(plot_mech_h3)), "gtable"))
+  invisible(grDevices::dev.off())
 }
 
 done()
