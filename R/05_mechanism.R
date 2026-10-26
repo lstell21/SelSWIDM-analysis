@@ -451,3 +451,240 @@ plot_mechanism_h2 <- function(h2, min_runs = 30) {
          caption = note) +
     theme(plot.caption = element_text(size = 9, colour = "grey30"))
 }
+
+
+# H3 new ties (M1, adapting runs) ----
+#
+# Decision of 26 Oct 2026 (Leonard): the new-tie explanation of the
+# moderate-clustering peak goes into the paper. The criteria were fixed before
+# computing (Claude Science, H3_new_ties_criteria.md, quoted in section 8 of
+# MECHANISM_analysis_REPORT.md); h3_new_ties.py is the Python reference these
+# functions reproduce. Definitions as for H1/H2: a transmission runs over a new
+# tie if tie.formed.round >= 0; connected runs only; take-off = final size >
+# 10 %; alpha bins 0.1 wide and closed on the right, as pandas' cut() in the
+# reference. transmissions.csv has no row for the index case (check 2:
+# transmissions + 1 = ever infected), so "index case excluded" needs no filter.
+
+H3_ALPHA_BREAKS  <- round(seq(0, 1, 0.1), 1)
+H3_ALPHA_LABELS  <- sprintf("%.1f-%.1f", head(H3_ALPHA_BREAKS, -1), H3_ALPHA_BREAKS[-1])
+H3_EARLY_ROUNDS  <- 10                                  # outbreak rounds 1-10 = rounds 11-20
+H3_MODERATE_BINS <- c("0.3-0.4", "0.4-0.5", "0.5-0.6")  # criterion (a)
+H3_LOW_BIN       <- "0.0-0.1"                           # criteria (b) and (c)
+H3_HIGH_BIN      <- "0.8-0.9"                           # criterion (b)
+
+# Transmissions with what H3 needs beyond read_mechanism(): the infectee's
+# number of infected neighbours (robustness) and, for new-tie transmissions,
+# the common neighbours of the pair when the tie formed -- the 'form' row of
+# that pair (either direction) and round in tie-events.csv. Matched run
+# directory by run directory, so the form rows (about 3 million in M1) are not
+# kept. cn_at_formation is NA for old ties and for unmatched new ties.
+read_mechanism_h3 <- function(design, manifest) {
+  if (!design_has_data(manifest)) return(NULL)
+  rd <- function(d, file, cols) {
+    x <- as.data.frame(data.table::fread(file.path(d, "data", "nunnerbuskens", file), sep = ";",
+                                         select = cols, colClasses = list(character = "sim.uid")))
+    x$run <- paste(basename(d), x$sim.uid, sep = "|")
+    x
+  }
+  do.call(rbind, lapply(list.dirs(DESIGNS[[design]]$split, recursive = FALSE), function(d) {
+    tx <- rd(d, "transmissions.csv", c("sim.uid", "sim.round", "infectee.id", "infector.id",
+                                       "tie.formed.round", "infectee.infected.neighbours"))
+    te <- rd(d, "tie-events.csv", c("sim.uid", "event", "initiator.id", "partner.id",
+                                    "common.neighbours", "tie.formed.round"))
+    te <- te[te$event == "form", ]
+    pairs <- rbind(data.frame(run = te$run, i = te$initiator.id, j = te$partner.id,
+                              f = te$tie.formed.round, cn = te$common.neighbours),
+                   data.frame(run = te$run, i = te$partner.id, j = te$initiator.id,
+                              f = te$tie.formed.round, cn = te$common.neighbours))
+    pairs <- pairs[!duplicated(pairs[c("run", "i", "j", "f")]), ]
+    hit <- match(paste(tx$run, tx$infector.id, tx$infectee.id, tx$tie.formed.round),
+                 paste(pairs$run, pairs$i, pairs$j, pairs$f))
+    tx$cn_at_formation <- ifelse(tx$tie.formed.round >= 0, pairs$cn[hit], NA)
+    tx[c("run", "sim.round", "tie.formed.round", "infectee.infected.neighbours", "cn_at_formation")]
+  }))
+}
+
+# Per run: transmissions over pre-outbreak and new ties, those in outbreak
+# rounds 1-10, new-tie transmissions without a common neighbour at formation,
+# and the robustness counts (infectee with exactly one infected neighbour, so
+# the infector is unambiguous).
+h3_per_run <- function(runs, tx) {
+  r <- runs[c("run", "nb.alpha", "connected", "takeoff", "net.dynamic.pct.rec")]
+  r$alpha_bin <- cut(r$nb.alpha, H3_ALPHA_BREAKS, labels = H3_ALPHA_LABELS, include.lowest = TRUE)
+  new    <- tx$tie.formed.round >= 0
+  early  <- tx$sim.round > MECH_ZETA & tx$sim.round <= MECH_ZETA + H3_EARLY_ROUNDS
+  bridge <- new & !is.na(tx$cn_at_formation) & tx$cn_at_formation == 0
+  unamb  <- tx$infectee.infected.neighbours == 1
+  f <- factor(tx$run, levels = r$run)
+  cnt <- function(x) as.vector(tapply(x, f, sum, default = 0))
+  r$n_tx <- as.vector(table(f)); r$n_new <- cnt(new); r$n_old <- r$n_tx - r$n_new
+  r$n_early <- cnt(early); r$n_early_new <- cnt(early & new)
+  r$n_new_bridge <- cnt(bridge)
+  r$n_unamb <- cnt(unamb); r$n_unamb_new <- cnt(unamb & new)
+  r
+}
+
+# Per alpha bin (connected runs): mean infections per run over pre-outbreak and
+# new ties with run-bootstrap CIs (resampling runs within the bin), the mean
+# final size, and the pooled shares in take-off runs; then criteria (a)-(c) of
+# the criteria file as written, the match rate of the form rows and the
+# robustness shares. A share with no transmissions to divide by is NA (the
+# Python reference writes 0 there; only the 3-run bin 0.9-1.0 is affected).
+mechanism_h3 <- function(m, tx, B = MECH_BOOT, seed = 20261026) {
+  if (is.null(m) || is.null(tx)) return(NULL)
+  r  <- h3_per_run(m$runs, tx)
+  rc <- r[r$connected, ]
+  bins <- levels(droplevels(rc$alpha_bin))
+  set.seed(seed)
+  boot <- setNames(lapply(bins, function(b) {
+    X <- as.matrix(rc[rc$alpha_bin == b, c("n_old", "n_new", "net.dynamic.pct.rec")])
+    list(est = colMeans(X),
+         draws = t(replicate(B, colMeans(X[sample.int(nrow(X), replace = TRUE), , drop = FALSE]))))
+  }), bins)
+  q <- function(x) quantile(x, c(0.025, 0.975), names = FALSE)
+  ratio <- function(x, y) if (sum(y) > 0) sum(x) / sum(y) else NA_real_
+  by_alpha <- do.call(rbind, lapply(bins, function(b) {
+    d <- rc[rc$alpha_bin == b, ]; to <- d[d$takeoff, ]
+    e <- boot[[b]]$est; dr <- boot[[b]]$draws
+    data.frame(alpha_bin = b, runs = nrow(d), takeoff_runs = nrow(to), alpha = mean(d$nb.alpha),
+               mean_final_pct = e[["net.dynamic.pct.rec"]],
+               mean_inf_old = e[["n_old"]], old_lo = q(dr[, "n_old"])[1], old_hi = q(dr[, "n_old"])[2],
+               mean_inf_new = e[["n_new"]], new_lo = q(dr[, "n_new"])[1], new_hi = q(dr[, "n_new"])[2],
+               share_new_takeoff = ratio(to$n_new, to$n_tx),
+               share_new_early_takeoff = ratio(to$n_early_new, to$n_early),
+               share_bridge_of_new_takeoff = ratio(to$n_new_bridge, to$n_new),
+               share_unamb_takeoff = ratio(to$n_unamb, to$n_tx),
+               share_new_unamb_takeoff = ratio(to$n_unamb_new, to$n_unamb),
+               n_unamb_takeoff = sum(to$n_unamb))
+  }))
+  peak_new <- by_alpha$alpha_bin[which.max(by_alpha$mean_inf_new)]
+  peak_fs  <- by_alpha$alpha_bin[which.max(by_alpha$mean_final_pct)]
+  diff_new <- function(b1, b2) {
+    dd <- boot[[b1]]$draws[, "n_new"] - boot[[b2]]$draws[, "n_new"]
+    c(diff = boot[[b1]]$est[["n_new"]] - boot[[b2]]$est[["n_new"]], lo = q(dd)[1], hi = q(dd)[2])
+  }
+  d_low <- diff_new(peak_new, H3_LOW_BIN); d_high <- diff_new(peak_new, H3_HIGH_BIN)
+  total <- function(b) sum(boot[[b]]$est[c("n_old", "n_new")])
+  rise_total <- total(peak_fs) - total(H3_LOW_BIN)
+  rise_new   <- boot[[peak_fs]]$est[["n_new"]] - boot[[H3_LOW_BIN]]$est[["n_new"]]
+  crit <- list(peak_new_bin = peak_new, peak_final_size_bin = peak_fs,
+               a_peak_new_moderate = peak_new %in% H3_MODERATE_BINS,
+               b_diff_vs_low = d_low, b_diff_vs_high = d_high,
+               b_both_ci_exclude_0 = unname(d_low["lo"] > 0 && d_high["lo"] > 0),
+               c_rise_total = rise_total, c_rise_new = rise_new, c_new_share_of_rise = rise_new / rise_total)
+  crit$c_more_than_half <- crit$c_new_share_of_rise > 0.5
+  crit$supported <- crit$a_peak_new_moderate && crit$b_both_ci_exclude_0 && crit$c_more_than_half
+  new_tx <- tx$tie.formed.round >= 0
+  list(design = m$design, N = unique(m$runs$nb.N), runs_connected = nrow(rc),
+       early_rounds = MECH_ZETA + c(1, H3_EARLY_ROUNDS), B = B, seed = seed,
+       by_alpha = by_alpha, criteria = crit,
+       form_match_rate = mean(!is.na(tx$cn_at_formation[new_tx])), new_tie_transmissions = sum(new_tx))
+}
+
+# H3 figure, drawn like the H2 figure: bars and points at each bin's mean
+# alpha, the shaded region where the connectivity exclusion grows, the same
+# theme. Two panels share the 1800 x 1000 px of the one-panel H2 figure, so the
+# text is one size smaller, the x-axis title is shared and the legends sit in
+# headroom inside the panels. A: mean infections per run, stacked (ties formed
+# during the outbreak at the bottom, with the run-bootstrap CI of that part).
+# B: in take-off runs, the share of transmissions over new ties (all rounds;
+# outbreak rounds 1-10) and the share of new-tie transmissions whose tie had no
+# common neighbour when it formed. Bins with fewer than `min_runs` connected
+# runs are left out.
+plot_mechanism_h3 <- function(h3, min_runs = 30) {
+  if (is.null(h3)) return(NULL)
+  d <- h3$by_alpha[h3$by_alpha$runs >= min_runs, ]
+  dropped <- h3$by_alpha[h3$by_alpha$runs < min_runs, ]
+  shade <- annotate("rect", xmin = 0.5, xmax = 0.9, ymin = -Inf, ymax = Inf, fill = "grey50", alpha = 0.08)
+  x_title <- labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"))
+  look <- theme_minimal() +
+    theme(text = element_text(size = 11), axis.title = element_text(face = "bold"),
+          legend.title = element_blank(), legend.text = element_text(size = 9),
+          legend.position = "inside", legend.position.inside = c(0.99, 0.99),
+          legend.justification = c(1, 1), legend.key.size = unit(0.9, "lines"),
+          legend.background = element_blank())
+  ties <- c("pre-outbreak ties", "ties formed during the outbreak")
+  stacked <- rbind(data.frame(alpha = d$alpha, tie = ties[1], value = d$mean_inf_old),
+                   data.frame(alpha = d$alpha, tie = ties[2], value = d$mean_inf_new))
+  stacked$tie <- factor(stacked$tie, levels = ties)   # first level on top: new ties at the bottom
+  top_a <- max(d$mean_inf_old + d$mean_inf_new)
+  pa <- ggplot(stacked, aes(alpha, value)) + shade +
+    geom_col(aes(fill = tie), width = 0.08) +
+    geom_errorbar(data = d, aes(x = alpha, ymin = new_lo, ymax = new_hi), inherit.aes = FALSE,
+                  width = 0.03, linewidth = 0.5) +
+    scale_fill_manual(values = setNames(c("grey75", "#E07B39"), ties)) +
+    scale_y_continuous(limits = c(0, 1.32 * top_a)) +
+    x_title + labs(y = "Mean infections per run") + look
+  shares <- c("new ties, all rounds", sprintf("new ties, rounds 1-%d", H3_EARLY_ROUNDS),
+              "no common neighbour\n(of new-tie transmissions)")
+  long <- rbind(data.frame(alpha = d$alpha, what = shares[1], value = 100 * d$share_new_takeoff),
+                data.frame(alpha = d$alpha, what = shares[2], value = 100 * d$share_new_early_takeoff),
+                data.frame(alpha = d$alpha, what = shares[3], value = 100 * d$share_bridge_of_new_takeoff))
+  long$what <- factor(long$what, levels = shares)
+  pb <- ggplot(long, aes(alpha, value, colour = what, linetype = what)) + shade +
+    geom_line(linewidth = 0.8) + geom_point(size = 1.4) +
+    scale_colour_manual(values = setNames(c("#E07B39", "#9C4A15", "grey40"), shares)) +
+    scale_linetype_manual(values = setNames(c("solid", "dashed", "dotted"), shares)) +
+    scale_y_continuous(limits = c(0, 1.6 * max(long$value))) +
+    x_title + labs(y = "Share of transmissions\nin take-off runs (%)") + look
+  note <- paste0("Batch ", toupper(h3$design), ", connected runs (N = ", h3$N, "). A: error bars are 95 % ",
+                 "bootstrap CIs over runs of the new-tie part.\nB: runs that took off; rounds 1-",
+                 H3_EARLY_ROUNDS, " of the outbreak.",
+                 if (nrow(dropped) > 0) paste0(" Not shown: α ", paste(sub("-", "–", dropped$alpha_bin), collapse = ", "),
+                                               " (", paste(dropped$runs, collapse = ", "), " connected runs)."))
+  (pa | pb) + plot_layout(axis_titles = "collect") +
+    plot_annotation(tag_levels = "A", caption = note,
+                    theme = theme(plot.caption = element_text(size = 8.5, colour = "grey30", hjust = 0))) &
+    theme(plot.tag = element_text(size = 12, face = "bold"))
+}
+
+# PDF next to the print PNG (plots/print/<name>.pdf), same size at 300 dpi.
+export_pdf_if <- function(plot, name, width, height) {
+  if (is.null(plot)) return(NULL)
+  dir.create("./plots/print/", recursive = TRUE, showWarnings = FALSE)
+  grDevices::cairo_pdf(paste0("./plots/print/", name, ".pdf"), width = width / 300, height = height / 300)
+  print(plot)
+  grDevices::dev.off()
+  invisible(NULL)
+}
+
+# reports/mechanism_macros.tex for the manuscript, in the style of
+# ame_pp_macros.tex: \mech{key} prints the value; an unknown key prints ??key??
+# in bold and warns. Bins: a0 = alpha 0.0-0.1, a4 = 0.4-0.5, a8 = 0.8-0.9.
+write_mechanism_macros <- function(h3, path = "reports/mechanism_macros.tex") {
+  if (is.null(h3)) return(NULL)
+  ba <- h3$by_alpha; cr <- h3$criteria
+  at <- function(col, bin) ba[[col]][ba$alpha_bin == bin]
+  one <- function(x) sprintf("%.1f", x)
+  pct <- function(x) sprintf("%.0f", 100 * x)
+  ci  <- function(lo, hi) sprintf("[%s, %s]", one(lo), one(hi))
+  bins <- c(a0 = "0.0-0.1", a4 = "0.4-0.5", a8 = "0.8-0.9")
+  per_bin <- unlist(lapply(names(bins), function(k) {
+    b <- bins[[k]]
+    setNames(c(one(at("mean_inf_new", b)), ci(at("new_lo", b), at("new_hi", b)),
+               pct(at("share_new_takeoff", b)), pct(at("share_new_early_takeoff", b)),
+               pct(at("share_new_unamb_takeoff", b))),
+             paste0(c("h3-newinf-", "h3-newinf-ci-", "h3-share-all-", "h3-share-early-", "h3-robust-"), k))
+  }))
+  vals <- c(per_bin,
+            "h3-nocn-a4"    = pct(at("share_bridge_of_new_takeoff", bins[["a4"]])),
+            "h3-rise-share" = pct(cr$c_new_share_of_rise),
+            "h3-diff-a0"    = one(cr$b_diff_vs_low[["diff"]]),
+            "h3-diff-a0-ci" = ci(cr$b_diff_vs_low[["lo"]], cr$b_diff_vs_low[["hi"]]),
+            "h3-diff-a8"    = one(cr$b_diff_vs_high[["diff"]]),
+            "h3-diff-a8-ci" = ci(cr$b_diff_vs_high[["lo"]], cr$b_diff_vs_high[["hi"]]),
+            "h3-runs"       = sprintf("\\num{%d}", h3$runs_connected))
+  lines <- c(
+    "% Generated by target mechanism_macros of SelSWIDM-analysis (R/05_mechanism.R). Do not edit: rerun the pipeline.",
+    paste0("% Written ", format(Sys.Date()), ". H3 new ties, batch ", toupper(h3$design),
+           ", connected runs; bins a0 = alpha 0.0-0.1, a4 = 0.4-0.5, a8 = 0.8-0.9."),
+    "% Rounding: infections per run, their differences and intervals with one decimal (sprintf %.1f);",
+    "% shares as integer percent without the % sign (sprintf %.0f of 100 x share); counts in \\num{}.",
+    "% \\mech{key}: the value. An unknown key prints ??key?? and warns.",
+    paste0("\\providecommand{\\mech}[1]{\\ifcsname mech@#1\\endcsname\\csname mech@#1\\endcsname",
+           "\\else\\textbf{??#1??}\\PackageWarning{mechanism_macros}{Unknown mechanism key `#1'}\\fi}"),
+    "",
+    sprintf("\\expandafter\\def\\csname mech@%s\\endcsname{%s}", names(vals), vals))
+  writeLines(lines, path, useBytes = TRUE)
+  path
+}

@@ -1,4 +1,4 @@
-STATUS: done — check 3 passes with the Holm correction and the adjusted test (decision of 21 Oct, taken before H1/H2 were read). Verdicts by the criteria fixed in §2: **H1 not supported** (P1 fails, P2 holds, P3 fails); **H2 not supported** (P1 narrowly missed as fixed, P2 fails).
+STATUS: done — check 3 passes with the Holm correction and the adjusted test (decision of 21 Oct, taken before H1/H2 were read). Verdicts by the criteria fixed in §2: **H1 not supported** (P1 fails, P2 holds, P3 fails); **H2 not supported** (P1 narrowly missed as fixed, P2 fails). Added 26 Oct (task A6, §8): **H3 new ties supported** by its criteria, fixed before computing; ties formed during the outbreak carry most of the rise in infections towards moderate clustering.
 
 # Mechanism runs M1 / M2: analysis report
 
@@ -219,4 +219,76 @@ Both figures were polished on 21 Oct (task 3c-fig); the results and verdicts are
   - **Same layout as Figure 9:** drawn with the same function (`plot_alpha_bins_by_gamma()`), so the γ colours, the α axis (points at each cell's mean α) and the shaded exclusion region match.
   - **CIs:** run-level 95 % bootstrap CIs per α bin × γ band (`mech_h2$by_alpha_gamma_boot`, B = 2000).
   - **Omitted:** α bins with fewer than 30 connected runs, i.e. α 0.9–1 with 3 runs; the figure's note says so.
-- Targets: `mech_m1`, `mech_m2`, `mech_check2_m1`, `mech_check2_m2`, `mech_check3`, `mech_check3_adjusted`, `mech_h1`, `mech_h2`.
+- `plots/print/mech_h3_new_ties.png` and `.pdf` (target `plot_mech_h3`, added 26 Oct), described in §8.
+- Targets: `mech_m1`, `mech_m2`, `mech_check2_m1`, `mech_check2_m2`, `mech_check3`, `mech_check3_adjusted`, `mech_h1`, `mech_h2`; for H3 `mech_h3_tx`, `mech_h3`, `plot_mech_h3`, `mechanism_macros`.
+
+## 8. H3 new ties (M1; added 26 Oct 2026, task A6)
+
+**Background.** Leonard decided on 26 Oct that the new-tie explanation of the moderate-clustering peak goes into the paper (§6.5); H1 and H2 move to Appendix B.5 in short form. The idea came from the network movies of 26 Oct (S5: N = 80, γ 0.175). The test uses the separate M1 batch, not the movie runs.
+
+Claude Science fixed the criteria before computing (`reports/memo/handoff-2026-10-14/deck_src/H3_new_ties_criteria.md`) and ran the test first in Python (`deck_src/h3_new_ties.py`). This section is the R pipeline's implementation (`R/05_mechanism.R`, targets `mech_h3_tx`, `mech_h3`), which reproduces the Python result.
+
+**Criteria, quoted from the criteria file** (written 26 Oct 16:47, "before any H3 statistic was computed"):
+
+> Primary (decomposition): per alpha bin, mean infections per run (connected runs; index case excluded), split into infections over pre-outbreak ties and over new ties. H3 supported if (a) the new-tie component is largest in an alpha bin between 0.3 and 0.6, (b) it is larger there than in alpha 0-0.1 and 0.8-0.9, with run-bootstrap 95 % CIs (2,000 replicates) of both differences excluding 0, and (c) it accounts for more than half of the rise in mean infections from alpha 0-0.1 to the bin with the largest mean final size.
+> Secondary: (i) share of transmissions over new ties in take-off runs, all rounds and outbreak rounds 1-10 only (rounds 11-20, to limit the effect of longer outbreaks having more time to form ties); (ii) the share of new-tie transmissions whose tie had 0 common neighbours when it formed (tie-events.csv 'form' row of that pair and round).
+> Caveats fixed in advance: the infector is attributed at random among the infectee's infected neighbours, so old/new attribution is noisy when several neighbours are infected; association by alpha, not a causal test.
+
+The definitions are those of §2: a transmission runs over a new tie if `tie.formed.round` ≥ 0; connected runs only; take-off = final size > 10 %; runs keyed by run directory + `sim.uid`.
+
+**Implementation details:**
+- **Index case:** `transmissions.csv` has no row for it (check 2: transmissions + 1 = ever infected), so "index case excluded" needs no filter. The Python filter on a missing infector removes no row.
+- **α bins:** 0.1 wide, closed on the right as in the Python reference (α = 0.1 falls in 0.0–0.1).
+- **Shares:** pooled over the take-off runs of a bin (sum over sum).
+- **Bootstrap:** 2,000 replicates, resampling runs within each bin, seed 20261026. The CIs of the two differences in (b) come from independent resamples of the two bins.
+- **Matching for (ii):** all 131,417 new-tie transmissions of M1 matched their `form` row (pair in either direction, same round); match rate 1.000.
+
+**Results** (connected runs, 3,961). Infections per run with 95 % run-bootstrap CIs; shares in take-off runs.
+
+| α bin | runs | take-off runs | mean final size (%) | infections per run: pre-outbreak ties | infections per run: new ties | over new ties, all rounds | over new ties, rounds 1–10 | no common neighbour (of new-tie transmissions) | robustness: over new ties, infector unambiguous |
+|---|---|---|---|---|---|---|---|---|---|
+| 0.0–0.1 | 483 | 217 | 28.37 | 54.95 [48.69, 61.20] | 12.14 [10.31, 14.03] | 18.7 % | 13.7 % | 68.2 % | 13.6 % |
+| 0.1–0.2 | 488 | 237 | 33.14 | 54.06 [48.48, 59.77] | 24.47 [21.44, 27.56] | 31.9 % | 22.2 % | 39.4 % | 26.2 % |
+| 0.2–0.3 | 505 | 290 | 39.67 | 59.19 [53.94, 64.45] | 35.01 [31.61, 38.43] | 37.7 % | 27.0 % | 26.6 % | 33.0 % |
+| 0.3–0.4 | 518 | 336 | **45.45** | 60.34 [55.82, 64.81] | 47.74 [43.90, 51.67] | 44.6 % | 30.7 % | 19.9 % | 41.8 % |
+| 0.4–0.5 | 510 | 348 | 45.14 | 49.81 [45.80, 53.57] | **57.54** [53.05, 62.01] | **54.0 %** | **35.8 %** | 17.0 % | **53.8 %** |
+| 0.5–0.6 | 463 | 316 | 44.01 | 60.14 [55.44, 65.01] | 44.49 [40.61, 48.70] | 42.9 % | 27.0 % | 18.3 % | 44.7 % |
+| 0.6–0.7 | 363 | 217 | 33.45 | 55.90 [50.23, 61.83] | 23.37 [20.67, 26.32] | 29.9 % | 20.9 % | 23.0 % | 33.2 % |
+| 0.7–0.8 | 264 | 151 | 30.65 | 55.23 [48.94, 61.86] | 17.32 [15.06, 19.81] | 24.2 % | 19.0 % | 32.1 % | 32.9 % |
+| 0.8–0.9 | 364 | 144 | 18.56 | 35.77 [30.92, 40.51] | 7.79 [6.47, 9.24] | 18.8 % | 15.9 % | 33.1 % | 30.1 % |
+| 0.9–1.0 | 3 | 0 | 2.92 | 5.00 [3.00, 7.00] | 1.00 [0.00, 2.00] | – | – | – | – |
+
+**Criteria:**
+- **(a) holds.** The new-tie component is largest at α 0.4–0.5 (57.5 infections per run), inside 0.3–0.6.
+- **(b) holds.** At α 0.4–0.5 it exceeds α 0.0–0.1 by 45.4 [40.6, 50.2] and α 0.8–0.9 by 49.8 [44.9, 54.4]; both CIs exclude 0.
+- **(c) holds.** The bin with the largest mean final size is 0.3–0.4 (45.45 %, just above 0.4–0.5 with 45.14 %). From α 0.0–0.1 to 0.3–0.4, mean infections per run rise by 41.0. Of that rise, 35.6, i.e. **87 %**, runs over new ties, more than half.
+- **Verdict: H3 is supported** by the criteria fixed before computing.
+
+**Secondary results (descriptive; the criteria fix no threshold for them):**
+- **(i) Share over new ties:** in take-off runs it rises from 19 % at α 0.0–0.1 to 54 % at 0.4–0.5 and falls to 19 % at 0.8–0.9. Restricted to outbreak rounds 1–10 the shape is the same at a lower level: 14 %, 36 %, 16 %. So the peak is not only a matter of longer outbreaks having more time to form ties.
+- **(ii) No common neighbour at formation:** at moderate clustering only 17 % of new-tie transmissions run over a tie whose endpoints had no common neighbour when it formed (68 % at α 0.0–0.1, 33 % at 0.8–0.9). Most of the new ties that carry transmission at moderate clustering therefore closed a triad.
+
+**Robustness (infector unambiguous).** Restricted to infections whose infectee had exactly one infected neighbour, i.e. 26–35 % of the transmissions in take-off runs, the new-tie share is 14 % at α 0.0–0.1, 54 % at 0.4–0.5 and 30 % at 0.8–0.9. The peak at moderate clustering holds. At strong clustering the unambiguous share is higher than the overall one (30 % vs 19 %).
+
+**Caveats:**
+- **Random attribution:** the infector is attributed at random among the infectee's infected neighbours, so the old/new split is noisy when several neighbours are infected. The robustness check covers the unambiguous cases only.
+- **Not causal:** this is an association across α.
+- **Scope:** N = 240 and γ 0.1–0.2 only (M1).
+- **Not a blind test of the data:** the idea came from the 26 Oct network movies, and the test used the separate M1 batch. M1 had already been analysed for H2 (§5) before the H3 criteria were written; the criteria were fixed before any H3 statistic was computed.
+
+**Against the Python reference.** All per-bin means and shares, the peaks, the share of the rise (0.868) and the two differences agree to the reference's precision. The tests require means within 0.01 and shares within 0.001. Two things differ:
+- **Bootstrap intervals,** from different random streams. For example, the new-tie part at α 0.0–0.1 is [10.31, 14.03] here and [10.31, 13.94] in Python. For (b), vs α 0.0–0.1 it is [40.64, 50.18] here and [40.68, 50.36] in Python; vs 0.8–0.9 it is [44.87, 54.40] here and [45.14, 54.39] in Python.
+- **The α 0.9–1.0 bin:** it has no take-off runs, so its shares are NA here and 0 in Python.
+
+**Figure:** `plots/print/mech_h3_new_ties.png` and `.pdf`, 1800 × 1000 px (6 × 3.3 in), target `plot_mech_h3`.
+- **Style:** drawn like the H2 figure: bars and points at each bin's mean α, the shaded region where the connectivity exclusion grows, the same theme.
+- **Layout:** two panels share the size of the one-panel H2 figure. The text is therefore one point smaller (11 pt), the α axis title is shared, and the legends sit in headroom inside the panels.
+- **A:** mean infections per run, stacked, with new ties at the bottom and the run-bootstrap CI of that part.
+- **B:** in take-off runs, the share over new ties (all rounds; rounds 1–10) and the share of new-tie transmissions without a common neighbour at formation.
+- **Omitted:** α 0.9–1.0 (3 runs), as in H2.
+
+**Macros:** target `mechanism_macros` writes `reports/mechanism_macros.tex`, in the style of `ame_pp_macros.tex`. `\mech{key}` prints the value, and an unknown key prints ??key?? and warns. Rounding: infections per run, their differences and intervals with one decimal; shares as integer percent without the % sign; counts in `\num{}`. Bins: a0 = α 0.0–0.1, a4 = 0.4–0.5, a8 = 0.8–0.9. The 22 keys:
+- `h3-newinf-{a0,a4,a8}` and `h3-newinf-ci-{a0,a4,a8}`;
+- `h3-share-all-{a0,a4,a8}` and `h3-share-early-{a0,a4,a8}`;
+- `h3-robust-{a0,a4,a8}`, `h3-nocn-a4`, `h3-rise-share`;
+- `h3-diff-a0`, `h3-diff-a0-ci`, `h3-diff-a8`, `h3-diff-a8-ci`, `h3-runs`.

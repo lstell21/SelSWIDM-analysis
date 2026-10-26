@@ -121,4 +121,65 @@ for (des in c("m1", "m2")) {
   }
 }
 
+
+cat("\n## H3 new ties: hand-built example\n")
+runs3 <- data.frame(run = c("a|1", "a|2", "b|1"), nb.alpha = c(0.05, 0.45, 0.45),
+                    connected = c(TRUE, TRUE, FALSE), takeoff = c(TRUE, TRUE, TRUE),
+                    net.dynamic.pct.rec = c(40, 60, 50))
+tx3 <- data.frame(run = c("a|1", "a|1", "a|1", "a|2", "a|2"), sim.round = c(11, 15, 25, 12, 21),
+                  tie.formed.round = c(-1, 12, -1, 11, 20), infectee.infected.neighbours = c(1, 1, 2, 1, 3),
+                  cn_at_formation = c(NA, 0, NA, 2, 0))
+p3r <- h3_per_run(runs3, tx3)
+check("per run: old/new ties, rounds 11-20 (round 21 and 25 are not), no common neighbour, unambiguous infector",
+      identical(p3r$n_tx, c(3L, 2L, 0L)) && all(p3r$n_new == c(1, 2, 0)) && all(p3r$n_old == c(2, 0, 0)) &&
+        all(p3r$n_early == c(2, 1, 0)) && all(p3r$n_early_new == c(1, 1, 0)) && all(p3r$n_new_bridge == c(1, 1, 0)) &&
+        all(p3r$n_unamb == c(2, 1, 0)) && all(p3r$n_unamb_new == c(1, 1, 0)))
+check("alpha bins are closed on the right, as in the Python reference (0.1 falls in 0.0-0.1, 0 in 0.0-0.1)",
+      identical(as.character(cut(c(0, 0.1, 0.1000001, 0.45, 1), H3_ALPHA_BREAKS, labels = H3_ALPHA_LABELS,
+                                 include.lowest = TRUE)), c("0.0-0.1", "0.0-0.1", "0.1-0.2", "0.4-0.5", "0.9-1.0")))
+
+
+cat("\n## H3 on M1 against the Python reference (deck_src/h3_new_ties.py, 26 Oct)\n")
+h3 <- tryCatch(tar_read(mech_h3), error = function(e) NULL)
+if (is.null(h3)) {
+  cat("mech_h3 not built -- skipped\n")
+} else {
+  # per bin: runs, mean final size, mean infections over old / new ties, shares in take-off runs
+  # (all rounds, rounds 1-10, no common neighbour, unambiguous infector), from h3_new_ties_by_alpha.csv
+  # and h3_robust_unambiguous.csv
+  ref <- data.frame(
+    alpha_bin = c("0.0-0.1", "0.1-0.2", "0.2-0.3", "0.3-0.4", "0.4-0.5", "0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9"),
+    runs  = c(483, 488, 505, 518, 510, 463, 363, 264, 364),
+    final = c(28.371291, 33.136954, 39.669967, 45.449646, 45.143791, 44.010979, 33.446970, 30.647096, 18.564560),
+    old   = c(54.946170, 54.055328, 59.194059, 60.343629, 49.807843, 60.140389, 55.900826, 55.234848, 35.769231),
+    new   = c(12.144928, 24.473361, 35.013861, 47.735521, 57.537255, 44.485961, 23.371901, 17.318182, 7.785714),
+    s_all = c(0.187064, 0.319172, 0.377198, 0.445776, 0.539850, 0.429287, 0.298677, 0.241884, 0.188244),
+    s_early = c(0.136772, 0.222394, 0.269756, 0.307010, 0.357899, 0.269820, 0.208571, 0.190005, 0.159170),
+    s_nocn  = c(0.682022, 0.393761, 0.265546, 0.199122, 0.169897, 0.182772, 0.230177, 0.321227, 0.330855),
+    s_unamb = c(0.136351, 0.261713, 0.330126, 0.417625, 0.537506, 0.446799, 0.332397, 0.328576, 0.300625))
+  got <- h3$by_alpha[match(ref$alpha_bin, h3$by_alpha$alpha_bin), ]
+  check("H3: 3,961 connected runs, the same runs per alpha bin", h3$runs_connected == 3961 && all(got$runs == ref$runs))
+  check("H3: per-bin means within 0.01 of the reference (final size, old-tie and new-tie infections per run)",
+        max(abs(c(got$mean_final_pct - ref$final, got$mean_inf_old - ref$old, got$mean_inf_new - ref$new))) < 0.01)
+  check("H3: per-bin shares within 0.001 (all rounds, rounds 1-10, no common neighbour, unambiguous infector)",
+        max(abs(c(got$share_new_takeoff - ref$s_all, got$share_new_early_takeoff - ref$s_early,
+                  got$share_bridge_of_new_takeoff - ref$s_nocn, got$share_new_unamb_takeoff - ref$s_unamb))) < 0.001)
+  cr <- h3$criteria
+  check("H3 criteria as in the reference: peaks 0.4-0.5 (new ties) and 0.3-0.4 (final size), share of rise 0.868",
+        cr$peak_new_bin == "0.4-0.5" && cr$peak_final_size_bin == "0.3-0.4" &&
+          abs(cr$c_new_share_of_rise - 0.8683163) < 1e-6 &&
+          abs(cr$b_diff_vs_low[["diff"]] - 45.392327) < 1e-5 && abs(cr$b_diff_vs_high[["diff"]] - 49.751541) < 1e-5)
+  check("H3: every new-tie transmission matched its 'form' row", h3$form_match_rate == 1)
+  check("H3: the new-tie CIs contain the estimates", all(got$new_lo <= got$mean_inf_new & got$mean_inf_new <= got$new_hi))
+  mac <- readLines(tar_read(mechanism_macros))
+  keys <- sub("^\\\\expandafter\\\\def\\\\csname mech@([^\\\\]+)\\\\endcsname.*$", "\\1",
+              grep("^\\\\expandafter\\\\def\\\\csname mech@", mac, value = TRUE))
+  check(sprintf("mechanism_macros.tex: %d keys, each defined once; unknown keys print ??key?? and warn", length(keys)),
+        length(keys) > 0 && !anyDuplicated(keys) &&
+          all(c("h3-newinf-a0", "h3-newinf-a4", "h3-newinf-a8", "h3-rise-share", "h3-share-all-a4",
+                "h3-share-early-a4", "h3-nocn-a4", "h3-robust-a4", "h3-runs") %in% keys) &&
+          any(grepl("\\\\textbf\\{\\?\\?#1\\?\\?\\}\\\\PackageWarning", mac)))
+  check("the H3 figure builds", inherits(patchwork::patchworkGrob(tar_read(plot_mech_h3)), "gtable"))
+}
+
 done()

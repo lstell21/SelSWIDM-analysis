@@ -799,6 +799,14 @@ list(
   # same size as Figure 9 (p3_b51_alpha_bins_by_gamma), set at 0.8\textwidth in the manuscript
   tar_target(export_plot_mech_h1, plot_mech_h1 %>% export_plots_if("mech_h1_seeding", 1800, 1000)),
   tar_target(export_plot_mech_h2, plot_mech_h2 %>% export_plots_if("mech_h2_protective_cuts", 1800, 1000)),
+  ## H3 new ties (A6, 26 Oct): criteria fixed in deck_src/H3_new_ties_criteria.md; see R/05_mechanism.R
+  tar_target(mech_h3_tx, read_mechanism_h3("m1", manifest_m1)),
+  tar_target(mech_h3, mechanism_h3(mech_m1, mech_h3_tx)),
+  tar_target(plot_mech_h3, plot_mechanism_h3(mech_h3)),
+  tar_target(export_plot_mech_h3, plot_mech_h3 %>% export_plots_if("mech_h3_new_ties", 1800, 1000)),
+  tar_target(export_plot_mech_h3_pdf, plot_mech_h3 %>% export_pdf_if("mech_h3_new_ties", 1800, 1000)),
+  # the manuscript's \mech{} macros (style of ame_pp_macros.tex)
+  tar_target(mechanism_macros, write_mechanism_macros(mech_h3, "reports/mechanism_macros.tex"), format = "file"),
 
 
   # Effects of s in percentage points (A3, 22 Oct 2026) ----
