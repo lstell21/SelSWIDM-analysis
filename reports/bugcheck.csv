@@ -1,22 +1,43 @@
-"section","build","outcome","estimator","estimate","se","lo","hi","n"
-"effect of s","buggy","net.dynamic.pct.rec","adjusted",2.1382,0.4618,1.2332,3.0433,13862
-"effect of s","buggy","net.dynamic.pct.rec","raw",2.2612,0.6621,0.9634,3.5589,13862
-"effect of s","fixed","net.dynamic.pct.rec","adjusted",1.9182,0.4571,1.0222,2.8142,14150
-"effect of s","fixed","net.dynamic.pct.rec","raw",1.4651,0.6547,0.182,2.7483,14150
-"effect of s","buggy","takeoff_pct","adjusted",2.1581,0.5729,1.0352,3.2809,13862
-"effect of s","buggy","takeoff_pct","raw",2.0856,0.6368,0.8376,3.3337,13862
-"effect of s","fixed","takeoff_pct","adjusted",1.9354,0.5676,0.823,3.0478,14150
-"effect of s","fixed","takeoff_pct","raw",1.5715,0.633,0.3308,2.8122,14150
-"Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.22,0.6498,-1.4936,1.0535,NA
-"Delta (fixed - buggy)","fixed - buggy","takeoff_pct","adjusted",-0.2227,0.8064,-1.8033,1.3579,NA
-"Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","raw",-0.796,0.9311,-2.621,1.029,NA
-"Delta (fixed - buggy)","fixed - buggy","takeoff_pct","raw",-0.5141,0.8979,-2.274,1.2457,NA
-"effect of s, gamma/alpha/alpha^2/d/sigma only","buggy","net.dynamic.pct.rec","adjusted",2.1423,0.4619,1.2371,3.0476,13862
-"effect of s, gamma/alpha/alpha^2/d/sigma only","fixed","net.dynamic.pct.rec","adjusted",1.9212,0.4571,1.0252,2.8171,14150
-"effect of s, gamma/alpha/alpha^2/d/sigma only","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.2212,0.6498,-1.4949,1.0525,NA
-"sanity: buggy vs Run B N = 80","Run B, N = 80","mean final size (%)","",61.9678,0.4209,61.1429,62.7928,8665
-"sanity: buggy vs Run B N = 80","buggy batch","mean final size (%)","",61.8508,0.3313,61.2014,62.5002,13862
-"sanity: buggy vs Run B N = 80","buggy - Run B","mean final size (%)","",-0.117,0.5357,-1.1669,0.9329,NA
-"sanity: buggy vs Run B N = 80","Run B, N = 80","effect of s (pp, adjusted)","",2.0509,0.5899,0.8948,3.207,8665
-"sanity: buggy vs Run B N = 80","buggy batch","effect of s (pp, adjusted)","",2.1382,0.4618,1.2332,3.0433,13862
-"sanity: buggy vs Run B N = 80","buggy - Run B","effect of s (pp, adjusted)","",0.0873,0.7491,-1.3809,1.5556,NA
+"batch","section","build","outcome","estimator","estimate","se","lo","hi","n"
+"pooled","effect of s","buggy","net.dynamic.pct.rec","adjusted",2.3229,0.2319,1.8684,2.7774,55391
+"pooled","effect of s","buggy","net.dynamic.pct.rec","raw",1.8884,0.332,1.2376,2.5392,55391
+"pooled","effect of s","fixed","net.dynamic.pct.rec","adjusted",1.827,0.2292,1.3778,2.2761,56725
+"pooled","effect of s","fixed","net.dynamic.pct.rec","raw",1.7199,0.3277,1.0776,2.3622,56725
+"pooled","effect of s","buggy","takeoff_pct","adjusted",2.2064,0.2871,1.6437,2.769,55391
+"pooled","effect of s","buggy","takeoff_pct","raw",1.9472,0.3206,1.3188,2.5757,55391
+"pooled","effect of s","fixed","takeoff_pct","adjusted",1.9287,0.2843,1.3715,2.4859,56725
+"pooled","effect of s","fixed","takeoff_pct","raw",1.8872,0.317,1.2658,2.5085,56725
+"pooled","Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.4959,0.326,-1.1349,0.1431,NA
+"pooled","Delta (fixed - buggy)","fixed - buggy","takeoff_pct","adjusted",-0.2777,0.404,-1.0695,0.5142,NA
+"pooled","Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","raw",-0.1685,0.4665,-1.0829,0.7459,NA
+"pooled","Delta (fixed - buggy)","fixed - buggy","takeoff_pct","raw",-0.0601,0.4509,-0.9438,0.8237,NA
+"pooled","effect of s, gamma/alpha/alpha^2/d/sigma only","buggy","net.dynamic.pct.rec","adjusted",2.3188,0.2319,1.8643,2.7734,55391
+"pooled","effect of s, gamma/alpha/alpha^2/d/sigma only","fixed","net.dynamic.pct.rec","adjusted",1.8303,0.2292,1.381,2.2795,56725
+"pooled","effect of s, gamma/alpha/alpha^2/d/sigma only","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.4886,0.3261,-1.1276,0.1505,NA
+"pooled","sanity: buggy vs Run B N = 80","Run B, N = 80","mean final size (%)","",61.9678,0.4209,61.1429,62.7928,8665
+"pooled","sanity: buggy vs Run B N = 80","buggy batch","mean final size (%)","",61.8267,0.1661,61.5012,62.1523,55391
+"pooled","sanity: buggy vs Run B N = 80","buggy - Run B","mean final size (%)","",-0.1411,0.4525,-1.0279,0.7457,NA
+"pooled","sanity: buggy vs Run B N = 80","Run B, N = 80","effect of s (pp, adjusted)","",2.0509,0.5899,0.8948,3.207,8665
+"pooled","sanity: buggy vs Run B N = 80","buggy batch","effect of s (pp, adjusted)","",2.3229,0.2319,1.8684,2.7774,55391
+"pooled","sanity: buggy vs Run B N = 80","buggy - Run B","effect of s (pp, adjusted)","",0.2719,0.6338,-0.9703,1.5142,NA
+"first","effect of s","buggy","net.dynamic.pct.rec","adjusted",2.1382,0.4618,1.2332,3.0433,13862
+"first","effect of s","buggy","net.dynamic.pct.rec","raw",2.2612,0.6621,0.9634,3.5589,13862
+"first","effect of s","fixed","net.dynamic.pct.rec","adjusted",1.9182,0.4571,1.0222,2.8142,14150
+"first","effect of s","fixed","net.dynamic.pct.rec","raw",1.4651,0.6547,0.182,2.7483,14150
+"first","effect of s","buggy","takeoff_pct","adjusted",2.1581,0.5729,1.0352,3.2809,13862
+"first","effect of s","buggy","takeoff_pct","raw",2.0856,0.6368,0.8376,3.3337,13862
+"first","effect of s","fixed","takeoff_pct","adjusted",1.9354,0.5676,0.823,3.0478,14150
+"first","effect of s","fixed","takeoff_pct","raw",1.5715,0.633,0.3308,2.8122,14150
+"first","Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.22,0.6498,-1.4936,1.0535,NA
+"first","Delta (fixed - buggy)","fixed - buggy","takeoff_pct","adjusted",-0.2227,0.8064,-1.8033,1.3579,NA
+"first","Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","raw",-0.796,0.9311,-2.621,1.029,NA
+"first","Delta (fixed - buggy)","fixed - buggy","takeoff_pct","raw",-0.5141,0.8979,-2.274,1.2457,NA
+"first","effect of s, gamma/alpha/alpha^2/d/sigma only","buggy","net.dynamic.pct.rec","adjusted",2.1423,0.4619,1.2371,3.0476,13862
+"first","effect of s, gamma/alpha/alpha^2/d/sigma only","fixed","net.dynamic.pct.rec","adjusted",1.9212,0.4571,1.0252,2.8171,14150
+"first","effect of s, gamma/alpha/alpha^2/d/sigma only","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.2212,0.6498,-1.4949,1.0525,NA
+"first","sanity: buggy vs Run B N = 80","Run B, N = 80","mean final size (%)","",61.9678,0.4209,61.1429,62.7928,8665
+"first","sanity: buggy vs Run B N = 80","buggy batch","mean final size (%)","",61.8508,0.3313,61.2014,62.5002,13862
+"first","sanity: buggy vs Run B N = 80","buggy - Run B","mean final size (%)","",-0.117,0.5357,-1.1669,0.9329,NA
+"first","sanity: buggy vs Run B N = 80","Run B, N = 80","effect of s (pp, adjusted)","",2.0509,0.5899,0.8948,3.207,8665
+"first","sanity: buggy vs Run B N = 80","buggy batch","effect of s (pp, adjusted)","",2.1382,0.4618,1.2332,3.0433,13862
+"first","sanity: buggy vs Run B N = 80","buggy - Run B","effect of s (pp, adjusted)","",0.0873,0.7491,-1.3809,1.5556,NA

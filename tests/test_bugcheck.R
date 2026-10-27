@@ -77,16 +77,44 @@ check("decision: inside [-1, 1] exactly when the CI lies in it",
 check("connected runs only (the ~10 % with path length >= 100 excluded)",
       all(a$connected < a$runs) && all(abs(a$by_condition$excluded_pct - 10) < 3))
 check("sanity rows: Run B, buggy and their difference for mean size and effect of s", nrow(a$sanity) == 6)
-mf <- write_bugcheck_macros(a, tempfile(fileext = ".tex")); mac <- readLines(mf)
-keys <- sub("^[^@]*@([^\\\\]+)\\\\endcsname.*$", "\\1", grep("csname bug@", mac, value = TRUE, fixed = TRUE))
+macro_keys <- function(mac) sub("^[^@]*@([^\\\\]+)\\\\endcsname.*$", "\\1",
+                                 grep("csname bug@", mac, value = TRUE, fixed = TRUE))
+required <- c("delta", "delta-ci", "eff-buggy", "eff-buggy-ci", "eff-fixed", "eff-fixed-ci", "runs-buggy", "runs-fixed")
+mf <- write_bugcheck_macros(a, NULL, tempfile(fileext = ".tex")); mac <- readLines(mf); keys <- macro_keys(mac)
 check("macro file: the required keys, each once; unknown keys print ??key?? and warn",
-      all(c("delta", "delta-ci", "eff-buggy", "eff-buggy-ci", "eff-fixed", "eff-fixed-ci", "runs-buggy",
-            "runs-fixed") %in% keys) && !anyDuplicated(keys) &&
+      all(required %in% keys) && !anyDuplicated(keys) &&
         any(grepl("??#1??", mac, fixed = TRUE)) && any(grepl("PackageWarning", mac, fixed = TRUE)))
-cf <- write_bugcheck_csv(a, tempfile(fileext = ".csv"))
+cf <- write_bugcheck_csv(list(first = a), tempfile(fileext = ".csv"))
 # effects: 2 builds x 2 outcomes x 2 estimators; Delta: 2 outcomes x 2 estimators
 check("csv: effects, Delta, the five-parameter model and the sanity rows", nrow(read.csv(cf)) == 8 + 4 + 3 + 6)
-unlink(root, recursive = TRUE)
+
+cat("\n## extension: duplicate check and pooling\n")
+first_root <- root
+root <- file.path(tempdir(), "bugcheck2-test"); unlink(root, recursive = TRUE)
+make_build("buggy", 2.0, 11); make_build("fixed", 2.5, 12)
+ext <- bugcheck_read(bugcheck_manifest(paste0(root, "/")), paste0(root, "/"))
+dup <- bugcheck_duplicate_check(bc, ext)
+check("no repeated run between first batch and extension (independent draws)",
+      all(dup$duplicates_across == 0 & dup$duplicates_within_extension == 0 & dup$same_parameters_across == 0))
+pooled <- bugcheck_pool(bc, ext, dup)
+check("pooled per build: 8,000 runs, keys unique, batch recorded",
+      all(vapply(pooled, function(x) nrow(x$runs), numeric(1)) == 8000) && !anyDuplicated(pooled$buggy$runs$run) &&
+        identical(sort(unique(pooled$fixed$runs$batch)), c("extension", "first")))
+ap <- bugcheck_analysis(pooled, runB)
+check("pooled analysis: smaller SE than the first batch alone",
+      ap$delta$se[ap$delta$outcome == "net.dynamic.pct.rec" & ap$delta$estimator == "adjusted"] <
+        a$delta$se[a$delta$outcome == "net.dynamic.pct.rec" & a$delta$estimator == "adjusted"])
+ext_dup <- ext; ext_dup$buggy$runs <- rbind(ext_dup$buggy$runs, bc$buggy$runs[1, names(ext_dup$buggy$runs)])
+dd <- bugcheck_duplicate_check(bc, ext_dup)
+check("a run copied from the first batch is found, and pooling then stops",
+      dd$duplicates_across[dd$build == "buggy"] == 1 &&
+        inherits(tryCatch(bugcheck_pool(bc, ext_dup, dd), error = function(e) e), "error"))
+mac2 <- readLines(write_bugcheck_macros(ap, a, tempfile(fileext = ".tex"))); k2 <- macro_keys(mac2)
+check("macro file with both: pooled under the main keys, first batch under -first",
+      all(c(required, paste0(required, "-first")) %in% k2) && !anyDuplicated(k2))
+cf2 <- read.csv(write_bugcheck_csv(list(pooled = ap, first = a), tempfile(fileext = ".csv")))
+check("csv with both: one block per batch", identical(unique(cf2$batch), c("pooled", "first")) && nrow(cf2) == 2 * 21)
+unlink(c(root, first_root), recursive = TRUE)
 
 
 cat("\n## pipeline targets\n")
@@ -97,6 +125,18 @@ if (is.null(ta)) {
   check("real batches: 16,000 runs per build", all(ta$runs == 16000))
   check("real batches: alpha, gamma, d and sigma are among the covariates, alpha also squared",
         all(c("nb.alpha", "nb.gamma", "nb.d", "nb.sigma") %in% ta$covariates) && ta$alpha_squared)
+  tp <- tryCatch(tar_read(bugcheck_pooled_effects), error = function(e) NULL)
+  if (is.null(tp)) {
+    cat("bugcheck_pooled_effects not built -- skipped\n")
+  } else {
+    td <- tar_read(bugcheck_duplicates)
+    check("extension: 48,000 runs per build, no run repeated", all(td$runs_extension == 48000) &&
+            all(td$duplicates_across == 0 & td$duplicates_within_extension == 0))
+    check("pooled: 64,000 runs per build, same covariates as the first batch",
+          all(tp$runs == 64000) && identical(tp$covariates, ta$covariates))
+    k <- macro_keys(readLines(tar_read(bugcheck_macros)))
+    check("macro file: pooled main keys and -first keys", all(c(required, paste0(required, "-first")) %in% k))
+  }
 }
 
 done()

@@ -22,6 +22,7 @@
 # against closed forms in tests/test_bugcheck.R.
 
 BUGCHECK_ROOT   <- "./data/bugcheck/"
+BUGCHECK2_ROOT  <- "./data/bugcheck2/"   # the extension (A8b): 48,000 further runs per build
 BUGCHECK_BUILDS <- c("buggy", "fixed")
 BUGCHECK_BOUND  <- 1   # pp; the decision rule's interval [-1, +1]
 BUGCHECK_N      <- 80
@@ -191,13 +192,62 @@ bugcheck_analysis <- function(bc, runB, bound = BUGCHECK_BOUND) {
 }
 
 
+# extension (A8b, 27 Oct 2026) ----
+#
+# The first batch was inconclusive by construction (SE(Delta) 0.65). Addendum
+# to the criteria, written before the extension ran: 48,000 further runs per
+# build, pooled with the first 16,000, the primary analysis unchanged and run
+# once on the pooled runs, the same decision rule, no further extension. The
+# model's generators are unseeded, so the extension must not repeat a run of the
+# first batch: compared on the drawn run-level parameters, s and the final size.
+
+BUGCHECK_DUP_PARAMS <- c("nb.alpha", "nb.gamma", "nb.d", "nb.sigma", "nb.r.min", "nb.r.max", "nb.isselective")
+
+bugcheck_duplicate_check <- function(first, ext) {
+  if (is.null(first) || is.null(ext)) return(NULL)
+  key <- function(r, cols) do.call(paste, c(lapply(r[cols], as.character), sep = "|"))
+  do.call(rbind, lapply(BUGCHECK_BUILDS, function(b) {
+    f <- first[[b]]$runs; e <- ext[[b]]$runs
+    params <- intersect(BUGCHECK_DUP_PARAMS, intersect(names(f), names(e)))   # the ones both batches record
+    all_cols <- c(params, "net.dynamic.pct.rec")
+    kf <- key(f, all_cols); ke <- key(e, all_cols)
+    pf <- key(f, params); pe <- key(e, params)
+    data.frame(build = b, runs_first = nrow(f), runs_extension = nrow(e),
+               duplicates_across = sum(ke %in% kf), duplicates_within_extension = sum(duplicated(ke)),
+               same_parameters_across = sum(pe %in% pf))
+  }))
+}
+
+# First batch and extension per build, runs keyed by batch so that keys stay
+# unique; stops if the duplicate check found a repeated run or if the batches
+# vary different parameters.
+bugcheck_pool <- function(first, ext, duplicates) {
+  if (is.null(first) || is.null(ext)) return(NULL)
+  if (any(duplicates$duplicates_across > 0 | duplicates$duplicates_within_extension > 0)) {
+    stop("bugcheck: the extension repeats runs (see bugcheck_duplicates); not pooled", call. = FALSE)
+  }
+  setNames(lapply(BUGCHECK_BUILDS, function(b) {
+    f <- first[[b]]; e <- ext[[b]]
+    if (!identical(sort(f$covariates), sort(e$covariates))) stop("bugcheck: first batch and extension vary different parameters")
+    cols <- intersect(names(f$runs), names(e$runs))
+    runs <- rbind(transform(f$runs[cols], batch = "first", run = paste0("first|", run)),
+                  transform(e$runs[cols], batch = "extension", run = paste0("extension|", run)))
+    list(build = b, runs = runs, random_parameters = f$random_parameters, covariates = f$covariates,
+         not_in_summary = f$not_in_summary, batch_info = list(first = f$batch_info, extension = e$batch_info))
+  }), BUGCHECK_BUILDS)
+}
+
+
 # outputs ----
 
-# reports/bugcheck.csv: every estimate of the analysis in one long table.
-write_bugcheck_csv <- function(a, path = "reports/bugcheck.csv") {
-  if (is.null(a)) return(NULL)
+# reports/bugcheck.csv: every estimate in one long table, one block per
+# analysis (`analyses` is a named list, e.g. pooled and first batch; NULL
+# entries are left out).
+write_bugcheck_csv <- function(analyses, path = "reports/bugcheck.csv") {
+  analyses <- Filter(Negate(is.null), analyses)
+  if (!length(analyses)) return(NULL)
   r <- function(x) round(x, 4)
-  out <- rbind(
+  one <- function(a) rbind(
     with(a$effects, data.frame(section = "effect of s", build, outcome, estimator,
                                estimate = r(estimate), se = r(se), lo = r(lo), hi = r(hi), n)),
     with(a$delta, data.frame(section = "Delta (fixed - buggy)", build = "fixed - buggy", outcome, estimator,
@@ -206,15 +256,13 @@ write_bugcheck_csv <- function(a, path = "reports/bugcheck.csv") {
                                   estimator, estimate = r(estimate), se = r(se), lo = r(lo), hi = r(hi), n)),
     with(a$sanity, data.frame(section = "sanity: buggy vs Run B N = 80", build = source, outcome = quantity,
                               estimator = "", estimate = r(estimate), se = r(se), lo = r(lo), hi = r(hi), n)))
+  out <- do.call(rbind, lapply(names(analyses), function(k) cbind(batch = k, one(analyses[[k]]))))
   write.csv(out, path, row.names = FALSE, fileEncoding = "UTF-8")
   path
 }
 
-# reports/bugcheck_macros.tex in the style of mechanism_macros.tex: \bug{key}
-# prints the value; an unknown key prints ??key?? and warns. pp with one
-# decimal, estimates signed, numbers in math mode (true minus).
-write_bugcheck_macros <- function(a, path = "reports/bugcheck_macros.tex") {
-  if (is.null(a)) return(NULL)
+# The macro values of one analysis, named by key.
+bugcheck_macro_values <- function(a) {
   m <- function(x) paste0("$", x, "$")
   est <- function(x) m(fmt_pp(x, sign = TRUE))
   ci  <- function(lo, hi) sprintf("[%s, %s]", m(fmt_pp(lo)), m(fmt_pp(hi)))
@@ -225,18 +273,31 @@ write_bugcheck_macros <- function(a, path = "reports/bugcheck_macros.tex") {
   eb <- pick("buggy", "adjusted"); ef <- pick("fixed", "adjusted")
   rb <- pick("buggy", "raw"); rf <- pick("fixed", "raw")
   d <- dl("adjusted"); dr <- dl("raw"); dt <- dl("adjusted", "takeoff_pct")
-  vals <- c("delta" = est(d$estimate), "delta-ci" = ci(d$lo, d$hi),
-            "eff-buggy" = est(eb$estimate), "eff-buggy-ci" = ci(eb$lo, eb$hi),
-            "eff-fixed" = est(ef$estimate), "eff-fixed-ci" = ci(ef$lo, ef$hi),
-            "delta-raw" = est(dr$estimate), "delta-raw-ci" = ci(dr$lo, dr$hi),
-            "eff-buggy-raw" = est(rb$estimate), "eff-fixed-raw" = est(rf$estimate),
-            "delta-takeoff" = est(dt$estimate), "delta-takeoff-ci" = ci(dt$lo, dt$hi),
-            "runs-buggy" = sprintf("\\num{%d}", a$connected[["buggy"]]),
-            "runs-fixed" = sprintf("\\num{%d}", a$connected[["fixed"]]))
+  c("delta" = est(d$estimate), "delta-ci" = ci(d$lo, d$hi),
+    "eff-buggy" = est(eb$estimate), "eff-buggy-ci" = ci(eb$lo, eb$hi),
+    "eff-fixed" = est(ef$estimate), "eff-fixed-ci" = ci(ef$lo, ef$hi),
+    "delta-raw" = est(dr$estimate), "delta-raw-ci" = ci(dr$lo, dr$hi),
+    "eff-buggy-raw" = est(rb$estimate), "eff-fixed-raw" = est(rf$estimate),
+    "delta-takeoff" = est(dt$estimate), "delta-takeoff-ci" = ci(dt$lo, dt$hi),
+    "runs-buggy" = sprintf("\\num{%d}", a$connected[["buggy"]]),
+    "runs-fixed" = sprintf("\\num{%d}", a$connected[["fixed"]]))
+}
+
+# reports/bugcheck_macros.tex in the style of mechanism_macros.tex: \bug{key}
+# prints the value; an unknown key prints ??key?? and warns. pp with one
+# decimal, estimates signed, numbers in math mode (true minus). The main keys
+# hold `main` (the pooled analysis since A8b); `first` (the first batch) goes
+# under the same keys with the suffix -first.
+write_bugcheck_macros <- function(main, first = NULL, path = "reports/bugcheck_macros.tex") {
+  if (is.null(main) && is.null(first)) return(NULL)
+  vals <- c(if (!is.null(main)) bugcheck_macro_values(main),
+            if (!is.null(first)) { v <- bugcheck_macro_values(first); setNames(v, paste0(names(v), "-first")) })
   lines <- c(
     "% Generated by target bugcheck_macros of SelSWIDM-analysis (R/07_bugcheck.R). Do not edit: rerun the pipeline.",
     paste0("% Written ", format(Sys.Date()), ". Bug check Agent.java:1087, N = ", BUGCHECK_N,
            ", omega = 0; effect of s on final size, selective - random."),
+    "% Main keys: first batch and extension pooled (16,000 + 48,000 runs per build; the sample was extended",
+    "% after an inconclusive first look, rule fixed before the extension ran). Suffix -first: the first batch alone.",
     "% Rounding: percentage points with one decimal (sprintf %.1f; -0.0 printed as 0.0), estimates signed;",
     "% runs = connected runs analysed, in \\num{}. delta = effect(fixed) - effect(buggy), adjusted (primary).",
     "% \\bug{key}: the value. An unknown key prints ??key?? and warns.",

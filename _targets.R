@@ -824,8 +824,19 @@ list(
   tar_target(bugcheck_files, bugcheck_manifest(), cue = tar_cue(mode = "always")),
   tar_target(bugcheck_data, bugcheck_read(bugcheck_files)),
   tar_target(bugcheck_effects, bugcheck_analysis(bugcheck_data, ss_data_w0_filtered)),
-  tar_target(bugcheck_csv, write_bugcheck_csv(bugcheck_effects, "reports/bugcheck.csv"), format = "file"),
-  tar_target(bugcheck_macros, write_bugcheck_macros(bugcheck_effects, "reports/bugcheck_macros.tex"),
+  # extension (A8b, 27 Oct): 48,000 more runs per build in data/bugcheck2/, pooled with the first batch after
+  # a check that no run repeats; the unchanged analysis runs once on the pooled runs (addendum to the criteria)
+  tar_target(bugcheck2_files, bugcheck_manifest(BUGCHECK2_ROOT), cue = tar_cue(mode = "always")),
+  tar_target(bugcheck2_data, bugcheck_read(bugcheck2_files, BUGCHECK2_ROOT)),
+  tar_target(bugcheck_duplicates, bugcheck_duplicate_check(bugcheck_data, bugcheck2_data)),
+  tar_target(bugcheck_pooled_data, bugcheck_pool(bugcheck_data, bugcheck2_data, bugcheck_duplicates)),
+  tar_target(bugcheck_pooled_effects, bugcheck_analysis(bugcheck_pooled_data, ss_data_w0_filtered)),
+  # pooled values under the main keys, the first batch under -first
+  tar_target(bugcheck_csv,
+             write_bugcheck_csv(list(pooled = bugcheck_pooled_effects, first = bugcheck_effects), "reports/bugcheck.csv"),
+             format = "file"),
+  tar_target(bugcheck_macros,
+             write_bugcheck_macros(bugcheck_pooled_effects, bugcheck_effects, "reports/bugcheck_macros.tex"),
              format = "file"),
 
 
