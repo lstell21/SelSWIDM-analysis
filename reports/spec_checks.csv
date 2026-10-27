@@ -1,0 +1,11 @@
+"quantity","design","subset","statistic","estimate","se","sd","p","n"
+"pre-outbreak homophily (assortativity of risk perception)","omega = 0","random","mean",-0.00246597703659116,0.000221173776655923,0.0357241866835354,NA,26089
+"pre-outbreak homophily (assortativity of risk perception)","omega = 0","selective","mean",-0.00288739213231045,0.000224166024716674,0.0361102174159985,NA,25949
+"s x alpha, alpha linear (log-odds)","main","(i) s x alpha the only interaction with s","b",-0.14566945233871,0.0628151920082851,NA,0.020398365060504,47624
+"s x alpha, alpha linear (log-odds)","main","(ii) s x alpha with s x omega and s x N","b",-0.249340536603236,0.063628747840885,NA,8.91605497908672e-05,47624
+"share of outbreaks that take off (%)","main","all runs","share",72.5915504787502,0.204395973306819,NA,NA,47624
+"mean final size given take-off (%)","main","take-off runs","mean",70.9522703277313,0.164909699040295,30.6621193775529,NA,34571
+"share of outbreaks that take off (%)","omega = 0","all runs","share",72.6642069257081,0.195373568838474,NA,NA,52038
+"mean final size given take-off (%)","omega = 0","take-off runs","mean",78.5216592177294,0.146767669555681,28.5398026515251,NA,37813
+"share of outbreaks that take off (%)","omega = 0 - main","all runs","difference (pp)",0.0726564469579358,0.282751737934046,NA,0.797208121884292,NA
+"mean final size given take-off (%)","omega = 0 - main","take-off runs","difference (pp)",7.56938888999801,0.220762219739624,NA,1.54140485286047e-255,NA

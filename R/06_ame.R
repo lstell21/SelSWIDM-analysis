@@ -428,7 +428,7 @@ pp_figure_look <- function(legend_title) {
 plot_omega_gradient_pp <- function(ame_main, ame_w0) {
   d <- ame_band_data(ame_main, ame_w0) %>% filter(part == "final")
   d$band <- factor(d$scope, levels = c("omega = 0", OMEGA_BAND_LABELS),
-                   labels = c("ω = 0", OMEGA_BAND_LABELS))
+                   labels = c("ω = 0", OMEGA_BAND_DISPLAY))
   ggplot(d, aes(band, ame_pp, colour = design)) +
     geom_hline(yintercept = 0, colour = "grey55") +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = 0.6) +
@@ -450,24 +450,29 @@ plot_twopart_pp <- function(ame_main, ame_w0) {
     geom_point(size = 2.4) +
     facet_wrap(~ part, nrow = 1) +
     pp_figure_look("Design") +
-    # seven band labels per panel collide at the theme size: angled, not shrunk
-    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+    # seven band labels per panel collide at the theme size: angled, not shrunk;
+    # facet titles at the theme's text size (A7b; theme_minimal sets them to 0.8 of it)
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), strip.text = element_text(size = 12))
 }
 
 # Appendix B replication figure in pp: as plot_omega_gradient_replication(),
 # with the axis and intervals of plot_omega_gradient_pp().
 plot_omega_gradient_replication_pp <- function(ame_main, ame_preprint) {
   pick <- function(d, label) {
-    d <- d[d$scope %in% OMEGA_BAND_LABELS & d$part == "final", c("scope", "ame_pp", "lo", "hi")]
+    d <- d[d$scope %in% OMEGA_BAND_LABELS & d$part == "final", c("scope", "ame_pp", "lo", "hi", "n")]
     if (!setequal(d$scope, OMEGA_BAND_LABELS) || nrow(d) != length(OMEGA_BAND_LABELS)) {
       stop("plot_omega_gradient_replication_pp: ", label, " does not hold all six omega bands", call. = FALSE)
     }
     cbind(d, data = label)
   }
-  batches <- c("re-run reported\nhere (47,624)", "earlier batch\n(94,881)")
+  # legend: each batch with its number of runs, summed over the six band fits (A7b);
+  # on two lines, so that the band labels keep room to stand upright
+  runs <- function(a) sum(a$n[a$scope %in% OMEGA_BAND_LABELS & a$part == "final"])
+  batches <- sub(" (", "\n(", c(batch_label("main design", runs(ame_main)),
+                                batch_label("earlier batch", runs(ame_preprint))), fixed = TRUE)
   d <- rbind(pick(ame_main, batches[1]), pick(ame_preprint, batches[2]))
   d$data <- factor(d$data, levels = batches)
-  d$band <- factor(d$scope, levels = OMEGA_BAND_LABELS)
+  d$band <- factor(d$scope, levels = OMEGA_BAND_LABELS, labels = OMEGA_BAND_DISPLAY)
   ggplot(d, aes(band, ame_pp, colour = data, group = data)) +
     geom_hline(yintercept = 0, colour = "grey55") +
     geom_line(position = position_dodge(0.3), alpha = 0.6) +

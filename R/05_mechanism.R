@@ -612,8 +612,8 @@ plot_mechanism_h3 <- function(h3, min_runs = 30) {
                   width = 0.03, linewidth = 0.5) +
     scale_fill_manual(values = setNames(c("grey75", pal[1]), ties)) +
     x_title + labs(y = "Mean infections per run", fill = "Infections over") + look
-  shares <- c("over new ties", sprintf("over new ties,\nrounds 1-%d", H3_EARLY_ROUNDS),
-              "of these: no common\nneighbour at formation")
+  shares <- c("over new ties", sprintf("over new ties,\nfirst %d time steps", H3_EARLY_ROUNDS),
+              "of these: no common\nneighbor at formation")
   long <- rbind(data.frame(alpha = d$alpha, what = shares[1], value = 100 * d$share_new_takeoff),
                 data.frame(alpha = d$alpha, what = shares[2], value = 100 * d$share_new_early_takeoff),
                 data.frame(alpha = d$alpha, what = shares[3], value = 100 * d$share_bridge_of_new_takeoff))

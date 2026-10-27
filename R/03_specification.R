@@ -55,6 +55,9 @@ OMEGA_BANDS <- list(c(0, 0.05), c(0.05, 0.15), c(0.15, 0.35),
                     c(0.35, 0.65), c(0.65, 0.85), c(0.85, 1.01))
 OMEGA_BAND_LABELS <- c("< 0.05", "0.05-0.15", "0.15-0.35",
                        "0.35-0.65", "0.65-0.85", "> 0.85")
+# As printed in the figures: the top band is omega >= 0.85 (A7b, 27 Oct). The
+# labels above stay as they are because they key the stored results.
+OMEGA_BAND_DISPLAY <- sub("^> ", "≥ ", OMEGA_BAND_LABELS)
 ALPHA_BANDS <- list(c(0, 0.2), c(0.2, 0.4), c(0.4, 0.6), c(0.6, 0.8), c(0.8, 1.01))
 ALPHA_BAND_LABELS <- c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")
 
@@ -314,7 +317,7 @@ plot_omega_gradient <- function(gradient, endpoint) {
   d <- rbind(gradient$bands[, c("band", "estimate", "se")],
              endpoint[, c("band", "estimate", "se")])
   d$band <- factor(d$band, levels = c("omega = 0", OMEGA_BAND_LABELS),
-                   labels = c("ω = 0", OMEGA_BAND_LABELS))
+                   labels = c("ω = 0", OMEGA_BAND_DISPLAY))
   d$design <- ifelse(d$band == "ω = 0", "ω fixed at 0 (separate design)",
                      "main design, within bands of ω")
   ggplot(d, aes(band, estimate, colour = design)) +
@@ -333,18 +336,23 @@ reduction (log-odds)", colour = NULL) +
           axis.title = element_text(face = "bold"))
 }
 
+# Legend labels name each batch with its number of runs, computed from the
+# band fits (A7b: "main design" for the batch reported in the main text).
+batch_label <- function(name, n) sprintf("%s (%s)", name, formatC(n, format = "d", big.mark = ","))
+
 plot_omega_gradient_replication <- function(gradient_main, gradient_preprint) {
-  d <- rbind(cbind(gradient_main$bands, data = "re-run reported here (47,624)"),
-             cbind(gradient_preprint$bands, data = "earlier batch (94,881)"))
-  d$band <- factor(d$band, levels = OMEGA_BAND_LABELS)
+  batches <- c(batch_label("main design", sum(gradient_main$bands$n)),
+               batch_label("earlier batch", sum(gradient_preprint$bands$n)))
+  d <- rbind(cbind(gradient_main$bands, data = batches[1]),
+             cbind(gradient_preprint$bands, data = batches[2]))
+  d$band <- factor(d$band, levels = OMEGA_BAND_LABELS, labels = OMEGA_BAND_DISPLAY)
   ggplot(d, aes(band, estimate, colour = data, group = data)) +
     geom_hline(yintercept = 0, colour = "grey55") +
     geom_line(position = position_dodge(0.3), alpha = 0.6) +
     geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
                   width = 0.13, position = position_dodge(0.3), linewidth = 0.6) +
     geom_point(position = position_dodge(0.3), size = 2.6) +
-    scale_colour_manual(values = c("re-run reported here (47,624)" = "#1B5E9B",
-                                   "earlier batch (94,881)" = "#C1272D")) +
+    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"), batches)) +
     labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
          y = "Effect of selective contact
 reduction (log-odds)", colour = NULL) +
@@ -532,4 +540,78 @@ screen_table <- function(screen) {
 read_preprint_filtered <- function(path = "./data/preprint data/simulation-summary-filtered.csv") {
   read.csv(path) %>%
     mutate(nb.isselective = if_else(nb.selective == "selective", 1, 0))
+}
+
+
+# spec checks (A7b, 27 Oct 2026) ----
+#
+# Three numbers the manuscript printed without a scripted source, now targets
+# collected in reports/spec_checks.csv (one row per quantity: estimate, SE,
+# SD, p, n). All on the runs after the connectivity exclusion.
+
+spec_row <- function(quantity, design, subset, statistic, estimate, se = NA, sd = NA, p = NA, n = NA) {
+  data.frame(quantity = quantity, design = design, subset = subset, statistic = statistic,
+             estimate = estimate, se = se, sd = sd, p = p, n = n)
+}
+
+# Pre-outbreak health-behaviour homophily (assortativity of risk perception
+# before the outbreak) by s in the omega = 0 design. Networks whose
+# assortativity is undefined (NaN) are dropped and counted.
+pre_homophily_by_s <- function(data) {
+  do.call(rbind, lapply(split(data, data$nb.isselective), function(d) {
+    x <- d$net.assortativity.risk.perception.pre.epidemic
+    ok <- is.finite(x)
+    cbind(spec_row("pre-outbreak homophily (assortativity of risk perception)", "omega = 0",
+                   if (d$nb.isselective[1] == 1) "selective" else "random", "mean",
+                   mean(x[ok]), sd(x[ok]) / sqrt(sum(ok)), sd(x[ok]), NA, sum(ok)),
+          undefined = sum(!ok))
+  }))
+}
+
+# s x alpha with alpha entered linearly (quasi-binomial, predictors centred as
+# in table_model()), with the structural interactions alpha x gamma, d x N,
+# gamma x d and gamma x omega: (i) s x alpha as the only interaction with s,
+# (ii) s x alpha together with s x omega and s x N. b, SE and p of s x alpha.
+S_ALPHA_LINEAR_TERMS <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma", "nb.sigma",
+                          "nb.alpha:nb.gamma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
+
+s_alpha_linear_check <- function(data) {
+  specs <- list("(i) s x alpha the only interaction with s" = "nb.isselective:nb.alpha",
+                "(ii) s x alpha with s x omega and s x N" = c("nb.isselective:nb.alpha", "nb.isselective:nb.omega",
+                                                              "nb.isselective:nb.N"))
+  do.call(rbind, lapply(names(specs), function(k) {
+    tm <- table_model(c(S_ALPHA_LINEAR_TERMS, specs[[k]]), data)
+    co <- tm$coefficients["nb.isselective:nb.alpha", ]
+    spec_row("s x alpha, alpha linear (log-odds)", "main", k, "b", co$estimate, co$se, NA, co$p, tm$n)
+  }))
+}
+
+# Share of outbreaks that take off (final size > TAKEOFF_PCT %) and mean final
+# size given take-off, main design and omega = 0 design, and the differences
+# (omega = 0 minus main; z test for the share, Welch t test for the mean).
+# Final sizes in percent, as stored.
+takeoff_by_design_table <- function(main, w0) {
+  one <- function(d, design) {
+    to <- d$net.dynamic.pct.rec > TAKEOFF_PCT; y <- d$net.dynamic.pct.rec[to]; p <- mean(to)
+    rbind(spec_row("share of outbreaks that take off (%)", design, "all runs", "share",
+                   100 * p, 100 * sqrt(p * (1 - p) / length(to)), NA, NA, length(to)),
+          spec_row("mean final size given take-off (%)", design, "take-off runs", "mean",
+                   mean(y), sd(y) / sqrt(length(y)), sd(y), NA, length(y)))
+  }
+  a <- one(main, "main"); b <- one(w0, "omega = 0")
+  ds <- b$estimate[1] - a$estimate[1]; se_s <- sqrt(a$se[1]^2 + b$se[1]^2)
+  tt <- t.test(w0$net.dynamic.pct.rec[w0$net.dynamic.pct.rec > TAKEOFF_PCT],
+               main$net.dynamic.pct.rec[main$net.dynamic.pct.rec > TAKEOFF_PCT])
+  rbind(a, b,
+        spec_row("share of outbreaks that take off (%)", "omega = 0 - main", "all runs", "difference (pp)",
+                 ds, se_s, NA, 2 * pnorm(-abs(ds / se_s)), NA),
+        spec_row("mean final size given take-off (%)", "omega = 0 - main", "take-off runs", "difference (pp)",
+                 unname(diff(rev(tt$estimate))), unname(tt$stderr), NA, tt$p.value, NA))
+}
+
+write_spec_checks <- function(parts, path = "reports/spec_checks.csv") {
+  out <- do.call(rbind, lapply(parts, function(x) x[c("quantity", "design", "subset", "statistic",
+                                                      "estimate", "se", "sd", "p", "n")]))
+  write.csv(out, path, row.names = FALSE, fileEncoding = "UTF-8")
+  path
 }

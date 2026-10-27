@@ -689,6 +689,15 @@ list(
     screen_table_w0,
     screen_table(screen_s_w0)
   ),
+  # spec checks for three numbers printed from unscripted computations (A7b, 27 Oct)
+  tar_target(w0_pre_homophily, pre_homophily_by_s(ss_data_w0_filtered)),
+  tar_target(s_alpha_spec_check, s_alpha_linear_check(ss_data_filtered %>% as_proportion())),
+  tar_target(takeoff_by_design, takeoff_by_design_table(ss_data_filtered, ss_data_w0_filtered)),
+  tar_target(
+    spec_checks_csv,
+    write_spec_checks(list(w0_pre_homophily, s_alpha_spec_check, takeoff_by_design), "reports/spec_checks.csv"),
+    format = "file"
+  ),
 
 
   # Phase 3 design (BOTH) ----
