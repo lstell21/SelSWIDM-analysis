@@ -818,6 +818,17 @@ list(
   tar_target(mechanism_macros, write_mechanism_macros(mech_h3, "reports/mechanism_macros.tex"), format = "file"),
 
 
+  # Bug check Agent.java:1087 (A8, 27 Oct): two S6 batches, buggy and fixed, N = 80, omega = 0 ----
+  # Criteria fixed beforehand (reports/memo/handoff-2026-10-14/bugcheck_criteria.md); see R/07_bugcheck.R.
+  # The file listing is checked on every run, so unpacking the batches triggers the reads.
+  tar_target(bugcheck_files, bugcheck_manifest(), cue = tar_cue(mode = "always")),
+  tar_target(bugcheck_data, bugcheck_read(bugcheck_files)),
+  tar_target(bugcheck_effects, bugcheck_analysis(bugcheck_data, ss_data_w0_filtered)),
+  tar_target(bugcheck_csv, write_bugcheck_csv(bugcheck_effects, "reports/bugcheck.csv"), format = "file"),
+  tar_target(bugcheck_macros, write_bugcheck_macros(bugcheck_effects, "reports/bugcheck_macros.tex"),
+             format = "file"),
+
+
   # Effects of s in percentage points (A3, 22 Oct 2026) ----
   # Every coefficient of s the manuscript quotes, as an average marginal effect
   # (or the effect at the values the text names) in pp; see R/06_ame.R.

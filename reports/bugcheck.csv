@@ -1,0 +1,22 @@
+"section","build","outcome","estimator","estimate","se","lo","hi","n"
+"effect of s","buggy","net.dynamic.pct.rec","adjusted",2.1382,0.4618,1.2332,3.0433,13862
+"effect of s","buggy","net.dynamic.pct.rec","raw",2.2612,0.6621,0.9634,3.5589,13862
+"effect of s","fixed","net.dynamic.pct.rec","adjusted",1.9182,0.4571,1.0222,2.8142,14150
+"effect of s","fixed","net.dynamic.pct.rec","raw",1.4651,0.6547,0.182,2.7483,14150
+"effect of s","buggy","takeoff_pct","adjusted",2.1581,0.5729,1.0352,3.2809,13862
+"effect of s","buggy","takeoff_pct","raw",2.0856,0.6368,0.8376,3.3337,13862
+"effect of s","fixed","takeoff_pct","adjusted",1.9354,0.5676,0.823,3.0478,14150
+"effect of s","fixed","takeoff_pct","raw",1.5715,0.633,0.3308,2.8122,14150
+"Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.22,0.6498,-1.4936,1.0535,NA
+"Delta (fixed - buggy)","fixed - buggy","takeoff_pct","adjusted",-0.2227,0.8064,-1.8033,1.3579,NA
+"Delta (fixed - buggy)","fixed - buggy","net.dynamic.pct.rec","raw",-0.796,0.9311,-2.621,1.029,NA
+"Delta (fixed - buggy)","fixed - buggy","takeoff_pct","raw",-0.5141,0.8979,-2.274,1.2457,NA
+"effect of s, gamma/alpha/alpha^2/d/sigma only","buggy","net.dynamic.pct.rec","adjusted",2.1423,0.4619,1.2371,3.0476,13862
+"effect of s, gamma/alpha/alpha^2/d/sigma only","fixed","net.dynamic.pct.rec","adjusted",1.9212,0.4571,1.0252,2.8171,14150
+"effect of s, gamma/alpha/alpha^2/d/sigma only","fixed - buggy","net.dynamic.pct.rec","adjusted",-0.2212,0.6498,-1.4949,1.0525,NA
+"sanity: buggy vs Run B N = 80","Run B, N = 80","mean final size (%)","",61.9678,0.4209,61.1429,62.7928,8665
+"sanity: buggy vs Run B N = 80","buggy batch","mean final size (%)","",61.8508,0.3313,61.2014,62.5002,13862
+"sanity: buggy vs Run B N = 80","buggy - Run B","mean final size (%)","",-0.117,0.5357,-1.1669,0.9329,NA
+"sanity: buggy vs Run B N = 80","Run B, N = 80","effect of s (pp, adjusted)","",2.0509,0.5899,0.8948,3.207,8665
+"sanity: buggy vs Run B N = 80","buggy batch","effect of s (pp, adjusted)","",2.1382,0.4618,1.2332,3.0433,13862
+"sanity: buggy vs Run B N = 80","buggy - Run B","effect of s (pp, adjusted)","",0.0873,0.7491,-1.3809,1.5556,NA
