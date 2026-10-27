@@ -403,12 +403,26 @@ write_ame_macros <- function(tab, path = "reports/ame_pp_macros.tex") {
 
 # As plot_omega_gradient() and plot_twopart(), with the effects in pp and the
 # simulation CIs.
+PP_DESIGNS <- c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)")
+
 ame_band_data <- function(ame_main, ame_w0) {
   d <- rbind(ame_w0[ame_w0$scope == "omega = 0", ],
              ame_main[ame_main$scope %in% OMEGA_BAND_LABELS, ])
-  d$design <- ifelse(d$scope == "omega = 0", "ω fixed at 0 (separate design)",
-                     "main design, within bands of ω")
+  d$design <- factor(ifelse(d$scope == "omega = 0", PP_DESIGNS[2], PP_DESIGNS[1]), levels = PP_DESIGNS)
   d
+}
+
+# The look of the other print figures (Figure 9, B.8, 6): theme_minimal, text
+# size 12, bold one-line axis titles, a titled legend on the right. Two viridis
+# colours (A7, 27 Oct), not the yellow/purple pair that marks random vs
+# selective contact reduction elsewhere.
+pp_figure_look <- function(legend_title) {
+  list(scale_colour_viridis_d(begin = 0.2, end = 0.65),
+       labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
+            y = "Effect of contact selection (pp)", colour = legend_title),
+       theme_minimal(),
+       theme(legend.position = "right", text = element_text(size = 12),
+             axis.title = element_text(face = "bold"), legend.key.height = unit(2.2, "lines")))
 }
 
 plot_omega_gradient_pp <- function(ame_main, ame_w0) {
@@ -419,21 +433,15 @@ plot_omega_gradient_pp <- function(ame_main, ame_w0) {
     geom_hline(yintercept = 0, colour = "grey55") +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = 0.6) +
     geom_point(size = 2.8) +
-    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"),
-                                          c("main design, within bands of ω",
-                                            "ω fixed at 0 (separate design)"))) +
-    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
-         y = "Effect of selective contact\nreduction (percentage points)", colour = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"))
+    pp_figure_look("Design") +
+    # next to the legend the seven band labels collide at the theme size: angled, not shrunk
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
 plot_twopart_pp <- function(ame_main, ame_w0) {
   d <- ame_band_data(ame_main, ame_w0)
   d$band <- factor(d$scope, levels = c("omega = 0", OMEGA_BAND_LABELS),
-                   labels = c("ω = 0", "< 0.05", "0.05–\n0.15", "0.15–\n0.35",
-                              "0.35–\n0.65", "0.65–\n0.85", "≥ 0.85"))
+                   labels = c("ω = 0", "< 0.05", "0.05–0.15", "0.15–0.35", "0.35–0.65", "0.65–0.85", "≥ 0.85"))
   d$part <- factor(d$part, levels = c("final", "takeoff", "conditional"),
                    labels = c("final size (all runs)", "P(outbreak takes off)", "size given take-off"))
   ggplot(d, aes(band, ame_pp, colour = design)) +
@@ -441,15 +449,9 @@ plot_twopart_pp <- function(ame_main, ame_w0) {
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = 0.6) +
     geom_point(size = 2.4) +
     facet_wrap(~ part, nrow = 1) +
-    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"),
-                                          c("main design, within bands of ω",
-                                            "ω fixed at 0 (separate design)"))) +
-    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
-         y = "Effect of selective contact\nreduction (percentage points)", colour = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"),
-          axis.text.x = element_text(size = 8, lineheight = 0.85))
+    pp_figure_look("Design") +
+    # seven band labels per panel collide at the theme size: angled, not shrunk
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
 # Appendix B replication figure in pp: as plot_omega_gradient_replication(),
@@ -462,18 +464,14 @@ plot_omega_gradient_replication_pp <- function(ame_main, ame_preprint) {
     }
     cbind(d, data = label)
   }
-  d <- rbind(pick(ame_main, "re-run reported here (47,624)"), pick(ame_preprint, "earlier batch (94,881)"))
+  batches <- c("re-run reported\nhere (47,624)", "earlier batch\n(94,881)")
+  d <- rbind(pick(ame_main, batches[1]), pick(ame_preprint, batches[2]))
+  d$data <- factor(d$data, levels = batches)
   d$band <- factor(d$scope, levels = OMEGA_BAND_LABELS)
   ggplot(d, aes(band, ame_pp, colour = data, group = data)) +
     geom_hline(yintercept = 0, colour = "grey55") +
     geom_line(position = position_dodge(0.3), alpha = 0.6) +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.13, position = position_dodge(0.3), linewidth = 0.6) +
     geom_point(position = position_dodge(0.3), size = 2.6) +
-    scale_colour_manual(values = c("re-run reported here (47,624)" = "#1B5E9B",
-                                   "earlier batch (94,881)" = "#C1272D")) +
-    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
-         y = "Effect of selective contact\nreduction (percentage points)", colour = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"))
+    pp_figure_look("Batch")
 }

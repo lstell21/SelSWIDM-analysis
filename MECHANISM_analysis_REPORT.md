@@ -281,11 +281,14 @@ The definitions are those of §2: a transmission runs over a new tie if `tie.for
 - **The α 0.9–1.0 bin:** it has no take-off runs, so its shares are NA here and 0 in Python.
 
 **Figure:** `plots/print/mech_h3_new_ties.png` and `.pdf`, 1800 × 1000 px (6 × 3.3 in), target `plot_mech_h3`.
-- **Style:** drawn like the H2 figure: bars and points at each bin's mean α, the shaded region where the connectivity exclusion grows, the same theme.
-- **Layout:** two panels share the size of the one-panel H2 figure. The text is therefore one point smaller (11 pt), the α axis title is shared, and the legends sit in headroom inside the panels.
+- **Style** (restyled 27 Oct, task A7, to match the other print figures): bars and points at each bin's mean α, the shaded region where the connectivity exclusion grows, `theme_minimal` at 12 pt with bold axis titles.
+- **Legends:** titled, collected on the right of both panels.
+- **Colours:** grey bars for ties that existed before the outbreak, viridis (begin 0.2, end 0.65) for new ties and for the lines in B.
+- **Axis:** the α axis title is shared.
+- **No caption in the image:** the LaTeX caption carries the notes.
 - **A:** mean infections per run, stacked, with new ties at the bottom and the run-bootstrap CI of that part.
 - **B:** in take-off runs, the share over new ties (all rounds; rounds 1–10) and the share of new-tie transmissions without a common neighbour at formation.
-- **Omitted:** α 0.9–1.0 (3 runs), as in H2.
+- **Omitted:** α 0.9–1.0 (3 runs), as in H2; the LaTeX caption should say so.
 
 **Macros:** target `mechanism_macros` writes `reports/mechanism_macros.tex`, in the style of `ame_pp_macros.tex`. `\mech{key}` prints the value, and an unknown key prints ??key?? and warns. Rounding: infections per run, their differences and intervals with one decimal; shares as integer percent without the % sign; counts in `\num{}`. Bins: a0 = α 0.0–0.1, a4 = 0.4–0.5, a8 = 0.8–0.9. The 22 keys:
 - `h3-newinf-{a0,a4,a8}` and `h3-newinf-ci-{a0,a4,a8}`;

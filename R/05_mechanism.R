@@ -581,61 +581,53 @@ mechanism_h3 <- function(m, tx, B = MECH_BOOT, seed = 20261026) {
        form_match_rate = mean(!is.na(tx$cn_at_formation[new_tx])), new_tie_transmissions = sum(new_tx))
 }
 
-# H3 figure, drawn like the H2 figure: bars and points at each bin's mean
-# alpha, the shaded region where the connectivity exclusion grows, the same
-# theme. Two panels share the 1800 x 1000 px of the one-panel H2 figure, so the
-# text is one size smaller, the x-axis title is shared and the legends sit in
-# headroom inside the panels. A: mean infections per run, stacked (ties formed
-# during the outbreak at the bottom, with the run-bootstrap CI of that part).
+# H3 figure, in the look of the other print figures (A7, 27 Oct): bars and
+# points at each bin's mean alpha, the shaded region where the connectivity
+# exclusion grows, theme_minimal at size 12 with bold axis titles, titled
+# legends collected on the right (below the panels they took the panels'
+# height) and colours from the viridis pair of the pp figures; no caption in
+# the image (the LaTeX caption carries it, incl. that bins with fewer than
+# `min_runs` connected runs, i.e. alpha 0.9-1, are left out).
+# A: mean infections per run, stacked (grey: ties that existed before the
+# outbreak; new ties at the bottom, with the run-bootstrap CI of that part).
 # B: in take-off runs, the share of transmissions over new ties (all rounds;
 # outbreak rounds 1-10) and the share of new-tie transmissions whose tie had no
-# common neighbour when it formed. Bins with fewer than `min_runs` connected
-# runs are left out.
+# common neighbour when it formed.
 plot_mechanism_h3 <- function(h3, min_runs = 30) {
   if (is.null(h3)) return(NULL)
   d <- h3$by_alpha[h3$by_alpha$runs >= min_runs, ]
-  dropped <- h3$by_alpha[h3$by_alpha$runs < min_runs, ]
+  pal <- viridisLite::viridis(3, begin = 0.2, end = 0.65)
   shade <- annotate("rect", xmin = 0.5, xmax = 0.9, ymin = -Inf, ymax = Inf, fill = "grey50", alpha = 0.08)
   x_title <- labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"))
   look <- theme_minimal() +
-    theme(text = element_text(size = 11), axis.title = element_text(face = "bold"),
-          legend.title = element_blank(), legend.text = element_text(size = 9),
-          legend.position = "inside", legend.position.inside = c(0.99, 0.99),
-          legend.justification = c(1, 1), legend.key.size = unit(0.9, "lines"),
-          legend.background = element_blank())
-  ties <- c("pre-outbreak ties", "ties formed during the outbreak")
+    theme(text = element_text(size = 12), axis.title = element_text(face = "bold"),
+          legend.key.height = unit(2.2, "lines"))
+  ties <- c("ties existing before\nthe outbreak", "ties formed during\nthe outbreak")
   stacked <- rbind(data.frame(alpha = d$alpha, tie = ties[1], value = d$mean_inf_old),
                    data.frame(alpha = d$alpha, tie = ties[2], value = d$mean_inf_new))
   stacked$tie <- factor(stacked$tie, levels = ties)   # first level on top: new ties at the bottom
-  top_a <- max(d$mean_inf_old + d$mean_inf_new)
   pa <- ggplot(stacked, aes(alpha, value)) + shade +
     geom_col(aes(fill = tie), width = 0.08) +
     geom_errorbar(data = d, aes(x = alpha, ymin = new_lo, ymax = new_hi), inherit.aes = FALSE,
                   width = 0.03, linewidth = 0.5) +
-    scale_fill_manual(values = setNames(c("grey75", "#E07B39"), ties)) +
-    scale_y_continuous(limits = c(0, 1.32 * top_a)) +
-    x_title + labs(y = "Mean infections per run") + look
-  shares <- c("new ties, all rounds", sprintf("new ties, rounds 1-%d", H3_EARLY_ROUNDS),
-              "no common neighbour\n(of new-tie transmissions)")
+    scale_fill_manual(values = setNames(c("grey75", pal[1]), ties)) +
+    x_title + labs(y = "Mean infections per run", fill = "Infections over") + look
+  shares <- c("over new ties", sprintf("over new ties,\nrounds 1-%d", H3_EARLY_ROUNDS),
+              "of these: no common\nneighbour at formation")
   long <- rbind(data.frame(alpha = d$alpha, what = shares[1], value = 100 * d$share_new_takeoff),
                 data.frame(alpha = d$alpha, what = shares[2], value = 100 * d$share_new_early_takeoff),
                 data.frame(alpha = d$alpha, what = shares[3], value = 100 * d$share_bridge_of_new_takeoff))
   long$what <- factor(long$what, levels = shares)
   pb <- ggplot(long, aes(alpha, value, colour = what, linetype = what)) + shade +
-    geom_line(linewidth = 0.8) + geom_point(size = 1.4) +
-    scale_colour_manual(values = setNames(c("#E07B39", "#9C4A15", "grey40"), shares)) +
+    geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
+    scale_colour_manual(values = setNames(pal, shares)) +
     scale_linetype_manual(values = setNames(c("solid", "dashed", "dotted"), shares)) +
-    scale_y_continuous(limits = c(0, 1.6 * max(long$value))) +
-    x_title + labs(y = "Share of transmissions\nin take-off runs (%)") + look
-  note <- paste0("Batch ", toupper(h3$design), ", connected runs (N = ", h3$N, "). A: error bars are 95 % ",
-                 "bootstrap CIs over runs of the new-tie part.\nB: runs that took off; rounds 1-",
-                 H3_EARLY_ROUNDS, " of the outbreak.",
-                 if (nrow(dropped) > 0) paste0(" Not shown: α ", paste(sub("-", "–", dropped$alpha_bin), collapse = ", "),
-                                               " (", paste(dropped$runs, collapse = ", "), " connected runs)."))
-  (pa | pb) + plot_layout(axis_titles = "collect") +
-    plot_annotation(tag_levels = "A", caption = note,
-                    theme = theme(plot.caption = element_text(size = 8.5, colour = "grey30", hjust = 0))) &
-    theme(plot.tag = element_text(size = 12, face = "bold"))
+    scale_y_continuous(limits = c(0, NA)) +
+    x_title + labs(y = "Share in take-off runs (%)", colour = "Transmissions",
+                   linetype = "Transmissions") + look
+  (pa | pb) + plot_layout(axis_titles = "collect", guides = "collect") +
+    plot_annotation(tag_levels = "A") &
+    theme(plot.tag = element_text(size = 12, face = "bold"), legend.position = "right")
 }
 
 # PDF next to the print PNG (plots/print/<name>.pdf), same size at 300 dpi.
