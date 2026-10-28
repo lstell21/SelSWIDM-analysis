@@ -1,8 +1,6 @@
 # CONSTANTS ----
-# One color per condition, used by every figure that distinguishes the two
-# arms, so that the captions ("yellow: random, purple: selective") hold
-# everywhere. viridis(2, direction = -1) = c("#FDE725FF", "#440154FF").
-CONDITION_COLORS <- c("random" = "#FDE725FF", "selective" = "#440154FF")
+# The condition colours (CONDITION_COLORS: random yellow, selective purple),
+# the theme, the sizes and the other palettes are in R/00_theme.R.
 
 
 # LOCAL HELPER FUNCTIONS ----
@@ -12,8 +10,10 @@ export_plot <- function(plot, name, plots_dir = "./plots/", width, height, res) 
   if (!dir.exists(plots_dir)) {
     dir.create(plots_dir, recursive = TRUE)
   }
-  # create and export image file from plot
-  png(filename = paste0(plots_dir, name, ".png"), width = width, height = height, res = res)
+  # create and export image file from plot; ragg draws text and anti-aliasing
+  # the same way on every operating system (the Windows png() device does not)
+  ragg::agg_png(filename = paste0(plots_dir, name, ".png"), width = width, height = height,
+                units = "px", res = res)
   plot(plot)
   dev.off()
 }
@@ -131,16 +131,17 @@ plot_change_homophily <- function(rs_data, phase = NULL) {
   color_palette <- CONDITION_COLORS
   
   # plot the data
+  # ribbons first, so that both median lines stay on top
   plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
-    geom_line(linewidth = 1) +
-    geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
+    geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = FIG_IQR_ALPHA, color = NA) +
+    geom_line(linewidth = FIG_LINEWIDTH) +
     labs(
-      x = "Time step",
-      y = "Health behavior homophily",
-      color = "Contact selection",
-      fill = "Contact selection"
+      x = FIG_LABELS$time,
+      y = FIG_LABELS$homophily,
+      color = FIG_LABELS$condition,
+      fill = FIG_LABELS$condition
     ) +
-    theme_minimal() +
+    theme_selcor() +
     xlim(1, 40) +
     scale_color_manual(values = color_palette) +
     scale_fill_manual(values = color_palette)
@@ -173,15 +174,15 @@ plot_change_clustering <- function(rs_data, phase = NULL) {
   
   # plot the data
   plot <- ggplot(summary_data, aes(x = sim.round, y = mdn, color = nb.selective, fill = nb.selective)) +
-    geom_line(linewidth = 1) +
-    geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = 0.3, color = NA) +
+    geom_ribbon(aes(ymin = Q1, ymax = Q3), alpha = FIG_IQR_ALPHA, color = NA) +
+    geom_line(linewidth = FIG_LINEWIDTH) +
     labs(
-      x = "Time step",
+      x = FIG_LABELS$time,
       y = "Network clustering",
-      color = "Contact selection",
-      fill = "Contact selection"
+      color = FIG_LABELS$condition,
+      fill = FIG_LABELS$condition
     ) +
-    theme_minimal() +
+    theme_selcor() +
     xlim(1, 40) +
     scale_color_manual(values = color_palette) +
     scale_fill_manual(values = color_palette)
@@ -191,14 +192,14 @@ plot_change_clustering <- function(rs_data, phase = NULL) {
 
 # Creates a scatter plot for the given data and names
 plot_scatter <- function(df, x_var, y_var, x_name, y_name) {
-  plot_scatter <- ggplot(df, aes_string(x=x_var, y=y_var)) + 
-    geom_point(alpha = 0.05) +
+  plot_scatter <- ggplot(df, aes(x = .data[[x_var]], y = .data[[y_var]])) +   # aes_string() is deprecated
+    geom_point(alpha = 0.05, size = FIG_SCATTER_SIZE) +
     # geom_smooth(method=lm) +
     labs(
       x = x_name,
       y = y_name
     ) + 
-    theme_minimal()
+    theme_selcor()
   return(plot_scatter)
 }
 
@@ -211,18 +212,23 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
   # colors of Figure 1 swapped while both captions say yellow = random.
   color_palette <- CONDITION_COLORS
   
-  # basic violin plot
+  # basic violin plot. One panel: the conditions are named on the x axis and
+  # the legend would repeat them. Facets: the condition names collide under
+  # narrow panels, so they go into a legend below the panels instead.
   plot_violin <- ggplot(df, aes(x = .data[[x_var]], y = .data[[y_var]], fill = .data[[x_var]])) + 
-    geom_violin(alpha = 0.3) +
-    geom_boxplot(width = 0.075, alpha = 0.6) +
+    geom_violin(alpha = 0.3, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_boxplot(width = 0.075, alpha = 0.6, linewidth = FIG_BAR_LINEWIDTH, outlier.size = 0.4) +
     labs(
       x = x_name,
       y = y_name,
-      color = "Contact selection",
-      fill = "Contact selection"
+      fill = FIG_LABELS$condition
     ) + 
-    theme_minimal() +
+    theme_selcor(legend_position = if (is.null(wrap_var)) "none" else "bottom") +
     scale_fill_manual(values = color_palette)   # only fill is mapped in this plot
+  if (!is.null(wrap_var)) {
+    plot_violin <- plot_violin +
+      theme(axis.text.x = element_blank(), axis.title.x = element_blank())
+  }
   
   # p-value(s)
   if (show_p) {
@@ -230,7 +236,9 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
     plot_violin <- plot_violin + 
       stat_compare_means(aes(label = sprintf("p = %.2g", ..p..)), 
                          method = "wilcox.test", 
-                         label.x = label_x, label.y = 102)
+                         label.x = label_x, label.y = 103, vjust = 0, size = FIG_LABEL_SIZE) +
+      # head room above 100 % for the p values, ticks unchanged
+      scale_y_continuous(breaks = seq(0, 100, 25), expand = expansion(mult = c(0.02, 0.14)))
   }
   
   # facet wrap
@@ -243,7 +251,7 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
 }
 
 # Creates marginal effects plots for interaction effects of regression models
-plot_marginal_effects <- function(model, pred, mod, mod_bins, mod_group, labels,
+plot_marginal_effects <- function(model, pred, mod, mod_bins, labels,
                                   shade_from = NULL) {
 
   # data preparations  
@@ -255,55 +263,35 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, mod_group, labels,
     )
   )
   
-  # color blind compatible colors
-  values <- unique(predicted_data$group)
-  if (mod_group == 1) {
-    viridis_option = "viridis"
-  } else if (mod_group == 2) {
-    viridis_option = "plasma"
-  } else if (mod_group == 3) {
-    viridis_option = "magma"
-  } else if (mod_group == 4) {
-    viridis_option = "inferno"
-  } else if (mod_group == 5) {
-    viridis_option = "cividis"
-  } else if (mod_group == 6) {
-    viridis_option = "mako"
-  } else if (mod_group == 7) {
-    viridis_option = "rocket"
-  } else {
-    viridis_option = "turbo"
-  }
-  color_palette <- setNames(viridis(length(values), option = viridis_option, direction = -1), values)
+  # colour-blind safe sequential colours anchored on the moderator's values
+  # (R/00_theme.R): gamma in plasma and N in viridis, the same value in the same
+  # colour in every figure. (Before 27 Oct 2026 the colours came from a
+  # `mod_group` index into eight viridis options, by rank within the figure.)
+  values <- as.character(unique(predicted_data$group))
+  colour_scale <- switch(mod,
+    nb.gamma = scale_gamma(values, labels = sprintf("%.2f", as.numeric(values))),
+    nb.N     = scale_n(values),
+    stop("plot_marginal_effects: no palette for moderator ", mod, call. = FALSE))
   
   # plot
   p <- ggplot(predicted_data, aes(x = x, y = predicted, color = group))
   if (!is.null(shade_from)) {
     # above shade_from the connectivity exclusion removes many runs, so the
     # curves there rest on fewer, selected networks
-    p <- p + annotate("rect", xmin = shade_from, xmax = Inf, ymin = -Inf, ymax = Inf,
-                      fill = "grey50", alpha = 0.08)
+    p <- p + exclusion_shade(shade_from)
   }
   p <- p +
-    geom_line(linewidth = 1) +
-    geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = group), alpha = 0.1, color = NA) +
+    geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = group), alpha = FIG_CI_ALPHA, color = NA) +
+    geom_line(linewidth = FIG_LINEWIDTH) +
+    scale_y_percent_of_proportion() +   # predictions are proportions; the axis reads in percent
     labs(
       x = labels[["x"]],
       y = labels[["y"]],
       color = labels[["color"]],
       fill = labels[["color"]]
     ) +
-    theme_minimal() +
-    theme(
-      legend.position = "right",
-      plot.title = element_blank(),                 # Remove the plot title
-      text = element_text(size = 12),
-      axis.title = element_text(face = "bold"),
-      legend.title = element_text(face = "bold"),
-      legend.text = element_text(size = 10)
-    ) +
-    scale_color_manual(values = color_palette) +
-    scale_fill_manual(values = color_palette)
+    theme_selcor() + theme_selcor_half() +   # always exported at half width
+    colour_scale
   
   return(p)
 }

@@ -423,10 +423,7 @@ plot_mechanism_h1 <- function(h1) {
          caption = paste0("Early phase: rounds ", min(h1$early_rounds), "-", max(h1$early_rounds),
                           " of the outbreak; take-off: final size > ", TAKEOFF_PCT, " %.",
                           "\nBars: 95 % bootstrap CIs over runs.")) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          strip.text = element_text(size = 11, face = "bold"),
-          plot.caption = element_text(size = 9, colour = "grey30"))
+    theme_selcor(legend_position = "bottom")
 }
 
 # H2: P(infected within the window | protective cut) by alpha bin and gamma
@@ -446,7 +443,7 @@ plot_mechanism_h2 <- function(h2, min_runs = 30) {
                    paste(sub("^[\\[(]([^,]+),([^]]+)\\]$", "\\1-\\2", dropped$alpha_bin), collapse = ", "),
                    " (", paste(dropped$runs, collapse = ", "), " connected run",
                    if (sum(dropped$runs) == 1) "" else "s", ")."))
-  plot_alpha_bins_by_gamma(bins) +
+  plot_alpha_bins_by_gamma(bins, anchored_gamma = FALSE) +   # the colours of Figure 6
     labs(y = paste0("P(susceptible endpoint infected\nwithin ", h2$window, " rounds | protective cut)"),
          caption = note) +
     theme(plot.caption = element_text(size = 9, colour = "grey30"))
@@ -596,12 +593,11 @@ mechanism_h3 <- function(m, tx, B = MECH_BOOT, seed = 20261026) {
 plot_mechanism_h3 <- function(h3, min_runs = 30) {
   if (is.null(h3)) return(NULL)
   d <- h3$by_alpha[h3$by_alpha$runs >= min_runs, ]
-  pal <- viridisLite::viridis(3, begin = 0.2, end = 0.65)
-  shade <- annotate("rect", xmin = 0.5, xmax = 0.9, ymin = -Inf, ymax = Inf, fill = "grey50", alpha = 0.08)
-  x_title <- labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"))
-  look <- theme_minimal() +
-    theme(text = element_text(size = 12), axis.title = element_text(face = "bold"),
-          legend.key.height = unit(2.2, "lines"))
+  pal <- PAL_SHARE                      # viridis(3, begin = 0.2, end = 0.65), R/00_theme.R
+  shade <- exclusion_shade()
+  x_title <- labs(x = FIG_LABELS$alpha)
+  x_breaks <- scale_x_continuous(breaks = seq(0, 1, 0.25))   # the same alpha ticks in (a) and (b)
+  look <- theme_selcor() + theme(legend.key.height = unit(1.8, "lines"))
   ties <- c("ties existing before\nthe outbreak", "ties formed during\nthe outbreak")
   stacked <- rbind(data.frame(alpha = d$alpha, tie = ties[1], value = d$mean_inf_old),
                    data.frame(alpha = d$alpha, tie = ties[2], value = d$mean_inf_new))
@@ -609,9 +605,9 @@ plot_mechanism_h3 <- function(h3, min_runs = 30) {
   pa <- ggplot(stacked, aes(alpha, value)) + shade +
     geom_col(aes(fill = tie), width = 0.08) +
     geom_errorbar(data = d, aes(x = alpha, ymin = new_lo, ymax = new_hi), inherit.aes = FALSE,
-                  width = 0.03, linewidth = 0.5) +
-    scale_fill_manual(values = setNames(c("grey75", pal[1]), ties)) +
-    x_title + labs(y = "Mean infections per run", fill = "Infections over") + look
+                  width = 0.03, linewidth = FIG_BAR_LINEWIDTH) +
+    scale_fill_manual(values = setNames(unname(PAL_TIE), ties)) +
+    x_breaks + x_title + labs(y = "Mean infections per run", fill = "Infections over") + look
   shares <- c("over new ties", sprintf("over new ties,\nfirst %d time steps", H3_EARLY_ROUNDS),
               "of these: no common\nneighbor at formation")
   long <- rbind(data.frame(alpha = d$alpha, what = shares[1], value = 100 * d$share_new_takeoff),
@@ -619,22 +615,23 @@ plot_mechanism_h3 <- function(h3, min_runs = 30) {
                 data.frame(alpha = d$alpha, what = shares[3], value = 100 * d$share_bridge_of_new_takeoff))
   long$what <- factor(long$what, levels = shares)
   pb <- ggplot(long, aes(alpha, value, colour = what, linetype = what)) + shade +
-    geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
+    geom_line(linewidth = FIG_LINEWIDTH) + geom_point(size = FIG_POINT_SIZE) +
     scale_colour_manual(values = setNames(pal, shares)) +
     scale_linetype_manual(values = setNames(c("solid", "dashed", "dotted"), shares)) +
     scale_y_continuous(limits = c(0, NA)) +
-    x_title + labs(y = "Share in take-off runs (%)", colour = "Transmissions",
+    x_breaks + x_title + labs(y = "Share in take-off runs (%)", colour = "Transmissions",
                    linetype = "Transmissions") + look
+  # panel tags as the LaTeX subfigure labels elsewhere: (a), (b)
   (pa | pb) + plot_layout(axis_titles = "collect", guides = "collect") +
-    plot_annotation(tag_levels = "A") &
-    theme(plot.tag = element_text(size = 12, face = "bold"), legend.position = "right")
+    plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
+    theme(legend.position = "right")
 }
 
-# PDF next to the print PNG (plots/print/<name>.pdf), same size at 300 dpi.
+# PDF next to the print PNG (plots/print/<name>.pdf), same size at FIG_DPI.
 export_pdf_if <- function(plot, name, width, height) {
   if (is.null(plot)) return(NULL)
   dir.create("./plots/print/", recursive = TRUE, showWarnings = FALSE)
-  grDevices::cairo_pdf(paste0("./plots/print/", name, ".pdf"), width = width / 300, height = height / 300)
+  grDevices::cairo_pdf(paste0("./plots/print/", name, ".pdf"), width = width / FIG_DPI, height = height / FIG_DPI)
   print(plot)
   grDevices::dev.off()
   invisible(NULL)

@@ -56,8 +56,9 @@ OMEGA_BANDS <- list(c(0, 0.05), c(0.05, 0.15), c(0.15, 0.35),
 OMEGA_BAND_LABELS <- c("< 0.05", "0.05-0.15", "0.15-0.35",
                        "0.35-0.65", "0.65-0.85", "> 0.85")
 # As printed in the figures: the top band is omega >= 0.85 (A7b, 27 Oct). The
-# labels above stay as they are because they key the stored results.
-OMEGA_BAND_DISPLAY <- sub("^> ", "≥ ", OMEGA_BAND_LABELS)
+# labels above stay as they are because they key the stored results. Ranges
+# with an en dash, as in every other figure label (figure audit, 27 Oct).
+OMEGA_BAND_DISPLAY <- gsub("-", "\u2013", sub("^> ", "≥ ", OMEGA_BAND_LABELS), fixed = TRUE)
 ALPHA_BANDS <- list(c(0, 0.2), c(0.2, 0.4), c(0.4, 0.6), c(0.6, 0.8), c(0.8, 1.01))
 ALPHA_BAND_LABELS <- c("0.0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0")
 
@@ -320,20 +321,19 @@ plot_omega_gradient <- function(gradient, endpoint) {
                    labels = c("ω = 0", OMEGA_BAND_DISPLAY))
   d$design <- ifelse(d$band == "ω = 0", "ω fixed at 0 (separate design)",
                      "main design, within bands of ω")
+  # log-odds version of Figure 2's first panel (not in the manuscript); looks
+  # as the pp figures, R/00_theme.R
   ggplot(d, aes(band, estimate, colour = design)) +
-    geom_hline(yintercept = 0, colour = "grey55") +
+    geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
     geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
-                  width = 0.15, linewidth = 0.6) +
-    geom_point(size = 2.8) +
-    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"),
+                  width = 0.15, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_point(size = FIG_ESTIMATE_SIZE) +
+    scale_colour_manual(values = setNames(unname(PAL_DESIGN),
                                           c("main design, within bands of ω",
                                             "ω fixed at 0 (separate design)"))) +
-    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
-         y = "Effect of selective contact
-reduction (log-odds)", colour = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"))
+    labs(x = FIG_LABELS$omega_baseline, y = FIG_LABELS$effect_logodds, colour = "Design") +
+    theme_selcor() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
 # Legend labels name each batch with its number of runs, computed from the
@@ -347,41 +347,40 @@ plot_omega_gradient_replication <- function(gradient_main, gradient_preprint) {
              cbind(gradient_preprint$bands, data = batches[2]))
   d$band <- factor(d$band, levels = OMEGA_BAND_LABELS, labels = OMEGA_BAND_DISPLAY)
   ggplot(d, aes(band, estimate, colour = data, group = data)) +
-    geom_hline(yintercept = 0, colour = "grey55") +
-    geom_line(position = position_dodge(0.3), alpha = 0.6) +
+    geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_line(position = position_dodge(0.3), alpha = 0.6, linewidth = FIG_BAR_LINEWIDTH) +
     geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
-                  width = 0.13, position = position_dodge(0.3), linewidth = 0.6) +
-    geom_point(position = position_dodge(0.3), size = 2.6) +
-    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"), batches)) +
-    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
-         y = "Effect of selective contact
-reduction (log-odds)", colour = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"))
+                  width = 0.13, position = position_dodge(0.3), linewidth = FIG_BAR_LINEWIDTH) +
+    geom_point(position = position_dodge(0.3), size = FIG_ESTIMATE_SIZE) +
+    scale_colour_manual(values = setNames(unname(PAL_DESIGN), batches)) +
+    labs(x = FIG_LABELS$omega_baseline, y = FIG_LABELS$effect_logodds, colour = "Batch") +
+    theme_selcor()
 }
 
 # With an `arm` column (Phase 3: static vs dynamic), the arms are drawn as line
 # types within each gamma band; without one the figure is the single-arm
 # version. (The arm mapping is added as a term rather than an argument so that
 # the function frame -- stored in the plot as plot_env -- is unchanged.)
-plot_alpha_bins_by_gamma <- function(bins) {
+# Colours: scale_gamma() (R/00_theme.R); `anchored_gamma = TRUE` gives each band
+# the colour of its midpoint on the main design's gamma scale, FALSE spreads
+# the palette over the bands shown (the 0.10-0.20 batches). Linetypes of the
+# arms fixed by name (LINETYPE_ARM).
+plot_alpha_bins_by_gamma <- function(bins, anchored_gamma = TRUE) {
+  bands <- if (is.factor(bins$gamma_band)) levels(droplevels(bins$gamma_band)) else
+    sort(unique(as.character(bins$gamma_band)))
   ggplot(bins, aes(alpha, fit, colour = gamma_band, fill = gamma_band)) +
     (if ("arm" %in% names(bins)) aes(linetype = arm, group = interaction(gamma_band, arm))) +
-    annotate("rect", xmin = 0.5, xmax = 0.9, ymin = -Inf, ymax = Inf,
-             fill = "grey50", alpha = 0.08) +
-    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.12, colour = NA) +
-    geom_line(linewidth = 0.8) + geom_point(size = 1.6) +
-    scale_colour_viridis_d(option = "plasma", end = 0.9, direction = -1) +
-    scale_fill_viridis_d(option = "plasma", end = 0.9, direction = -1) +
-    labs(x = expression("Preferred proportion of closed triads (" * alpha * ")"),
-         y = "Final outbreak size (%)",
-         colour = expression("Infectivity (" * gamma * ")"),
-         fill = expression("Infectivity (" * gamma * ")")) +
+    exclusion_shade() +
+    geom_ribbon(aes(ymin = lo, ymax = hi), alpha = FIG_CI_ALPHA, colour = NA) +
+    geom_line(linewidth = FIG_LINEWIDTH) + geom_point(size = FIG_POINT_SIZE) +
+    scale_gamma(bands, labels = band_display(bands), anchored = anchored_gamma) +
+    (if ("arm" %in% names(bins)) scale_linetype_manual(values = LINETYPE_ARM)) +
+    labs(x = FIG_LABELS$alpha,
+         y = FIG_LABELS$size,
+         colour = FIG_LABELS$gamma,
+         fill = FIG_LABELS$gamma) +
     (if ("arm" %in% names(bins)) labs(linetype = "Network during outbreak")) +
-    theme_minimal() +
-    theme(legend.position = "right", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"))
+    theme_selcor()
 }
 
 
@@ -461,25 +460,22 @@ plot_twopart <- function(gradient_twopart, endpoint_twopart) {
     data.frame(band = d$band, part = "P(outbreak takes off)",      estimate = d$b_take, se = d$se_take),
     data.frame(band = d$band, part = "size given take-off",        estimate = d$b_cond, se = d$se_cond))
   long$band <- factor(long$band, levels = c("omega = 0", OMEGA_BAND_LABELS),
-                      labels = c("ω = 0", "< 0.05", "0.05–\n0.15", "0.15–\n0.35",
-                                 "0.35–\n0.65", "0.65–\n0.85", "≥ 0.85"))
+                      labels = c("ω = 0", OMEGA_BAND_DISPLAY))
   long$part <- factor(long$part, levels = c("final size (all runs)", "P(outbreak takes off)", "size given take-off"))
   long$design <- ifelse(long$band == "ω = 0", "ω fixed at 0 (separate design)", "main design, within bands of ω")
+  # log-odds version of Figure 2 (not in the manuscript); looks as the pp version
   ggplot(long, aes(band, estimate, colour = design)) +
-    geom_hline(yintercept = 0, colour = "grey55") +
+    geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
     geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
-                  width = 0.15, linewidth = 0.6) +
-    geom_point(size = 2.4) +
+                  width = 0.15, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_point(size = FIG_ESTIMATE_SIZE) +
     facet_wrap(~ part, nrow = 1) +
-    scale_colour_manual(values = setNames(c("#1B5E9B", "#C1272D"),
+    scale_colour_manual(values = setNames(unname(PAL_DESIGN),
                                           c("main design, within bands of ω",
                                             "ω fixed at 0 (separate design)"))) +
-    labs(x = expression("Baseline likelihood of ties similar in risk perception (" * omega * ")"),
-         y = "Effect of selective contact\nreduction (log-odds)", colour = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom", text = element_text(size = 12),
-          axis.title = element_text(face = "bold"),
-          axis.text.x = element_text(size = 8, lineheight = 0.85))
+    labs(x = FIG_LABELS$omega_baseline, y = FIG_LABELS$effect_logodds, colour = "Design") +
+    theme_selcor() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
 

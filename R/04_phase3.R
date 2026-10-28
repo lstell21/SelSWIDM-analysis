@@ -427,5 +427,6 @@ export_plots_if <- function(plot, name, width, height, is_appendix = FALSE) {
 
 plot_alpha_bins_both_arms <- function(alpha_bins) {
   if (is.null(alpha_bins)) return(NULL)
-  plot_alpha_bins_by_gamma(alpha_bins$bins)
+  # gamma 0.10-0.20 only: the palette spread over the four bands (R/00_theme.R, scale_gamma())
+  plot_alpha_bins_by_gamma(alpha_bins$bins, anchored_gamma = FALSE)
 }
