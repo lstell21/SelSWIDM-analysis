@@ -65,6 +65,12 @@ FIG_LABELS <- list(
 # in the results keep their hyphens.
 band_display <- function(x) gsub("-", "\u2013", as.character(x), fixed = TRUE)
 
+# Panel titles of the figures that set both designs side by side
+# (plot_both_designs()). The second on two lines: on one it is wider than a
+# panel next to a legend at 140 mm. Kept apart from FIG_LABELS, which every
+# figure target depends on.
+DESIGN_TITLES <- c(main = "Main design", w0 = "Without baseline homophily\n(ω = 0)")
+
 
 ## Theme ----
 # Half-width panels add theme_selcor_half(): legend keys of 0.9 lines, so that
@@ -86,6 +92,12 @@ theme_selcor <- function(base_size = FIG_BASE_SIZE, legend_position = "right") {
 
 theme_selcor_half <- function() {
   theme(legend.key.height = unit(0.9, "lines"), legend.key.width = unit(1.2, "lines"))
+}
+
+# Panel titles in combined figures, set like the facet strips (9 pt, plain),
+# bottom-aligned so that a one-line title sits on its panel next to a two-line one
+theme_selcor_panel_title <- function() {
+  theme(plot.title = element_text(size = rel(1), hjust = 0.5, vjust = 0))
 }
 
 # The region where the connectivity exclusion removes a growing share of

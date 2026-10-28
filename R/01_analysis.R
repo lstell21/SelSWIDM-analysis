@@ -296,6 +296,28 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, labels,
   return(p)
 }
 
+# Two figures of the same quantity side by side: the main design as (a), the
+# omega = 0 design as (b), one y range, one legend and the axis titles
+# collected, as in plot_mechanism_h3(). Without `ylim` the y range is that of
+# everything drawn in either panel (lines and ribbons), so nothing is clipped.
+# `...`: further ggplot components for both panels (e.g. full-width labels).
+plot_both_designs <- function(main, w0, ylim = NULL, ...) {
+  if (is.null(ylim)) ylim <- range(plot_y_extent(main), plot_y_extent(w0))
+  both <- list(coord_cartesian(ylim = ylim), ...)
+  (main + ggtitle(DESIGN_TITLES[["main"]]) + both | w0 + ggtitle(DESIGN_TITLES[["w0"]]) + both) +
+    plot_layout(axis_titles = "collect", guides = "collect") +
+    plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
+    theme_selcor_panel_title()
+}
+
+# The finite y values a ggplot draws (y, ymin and ymax of every layer, after
+# the scales have dropped what lies outside their limits)
+plot_y_extent <- function(p) {
+  layers <- suppressWarnings(ggplot_build(p)$data)
+  y <- unlist(lapply(layers, function(l) unlist(l[intersect(c("y", "ymin", "ymax"), names(l))])))
+  range(y[is.finite(y)])
+}
+
 # Export plots
 export_plots <- function(plot, name, width, height, is_appendix = FALSE) {
   export_plot_print(plot, name, width, height, is_appendix)

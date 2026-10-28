@@ -108,4 +108,42 @@ check("... and phase = \"static\" the last active round of the static arm",
 check_error("homophily_at_outbreak_end() without a phase on BOTH data stops", homophily_at_outbreak_end(rs, 1))
 
 unlink(dirname(root), recursive = TRUE)
+
+
+cat("\n## plot_both_designs(): two designs side by side\n")
+syn <- function(lo, hi) {
+  d <- data.frame(x = rep(1:10, 2), g = rep(c("random", "selective"), each = 10))
+  d$y <- seq(lo, hi, length.out = 20); d$ymin <- d$y - 0.1; d$ymax <- d$y + 0.1
+  ggplot(d, aes(x, y, colour = g, fill = g)) + geom_ribbon(aes(ymin = ymin, ymax = ymax), colour = NA) +
+    geom_line() + labs(x = "Time step", y = "Homophily", colour = "Contact selection", fill = "Contact selection") +
+    theme_selcor()
+}
+pa <- syn(0.2, 0.9); pb <- syn(-0.05, 0.5)
+check("plot_y_extent() spans lines and ribbons", isTRUE(all.equal(plot_y_extent(pa), c(0.1, 1.0))))
+both <- plot_both_designs(pa, pb)
+lims <- lapply(both$patches$plots, function(p) p$coordinates$limits$y)
+lims[[2]] <- both$coordinates$limits$y   # the last panel is the patchwork itself
+check("both panels share the y range of both data sets (no clipping)",
+      all(vapply(lims, function(l) isTRUE(all.equal(l, c(-0.15, 1.0))), logical(1))))
+check("panel titles: main design, then omega = 0",
+      identical(c(both$patches$plots[[1]]$labels$title, both$labels$title), unname(DESIGN_TITLES)))
+check("an explicit ylim is used as given", isTRUE(all.equal(plot_both_designs(pa, pb, c(0, 1))$coordinates$limits$y, c(0, 1))))
+relab <- plot_both_designs(pa, pb, NULL, labs(x = "Preferred proportion of closed triads (α)"))
+check("further components (`...`) reach both panels",
+      identical(c(relab$patches$plots[[1]]$labels$x, relab$labels$x), rep("Preferred proportion of closed triads (α)", 2)))
+grDevices::pdf(NULL)   # building the grob opens a device; without this Rscript leaves Rplots.pdf behind
+g <- patchwork::patchworkGrob(both)
+check("builds, with one collected legend", inherits(g, "gtable") && sum(grepl("guide-box", g$layout$name) &
+        vapply(g$grobs, function(x) !inherits(x, "zeroGrob"), logical(1))) == 1)
+invisible(grDevices::dev.off())
+cb <- tryCatch(tar_read(plot_c1_both), error = function(e) NULL)
+if (is.null(cb)) {
+  cat("plot_c1_both not built -- skipped\n")
+} else {
+  y_both <- range(plot_y_extent(tar_read(plot_c1_1)), plot_y_extent(tar_read(plot_w0_c1_1)))
+  check("plot_c1_both: the y range covers both designs' lines and ribbons",
+        isTRUE(all.equal(cb$coordinates$limits$y, y_both)))
+  check("plot_c3_alphagamma_both: y range 0-1 (0-100 %)",
+        isTRUE(all.equal(tar_read(plot_c3_alphagamma_both)$coordinates$limits$y, c(0, 1))))
+}
 done()

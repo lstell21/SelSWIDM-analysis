@@ -562,6 +562,25 @@ list(
     plot_w0_c3_me_03 %>% export_plots("w0_c3_me_03_alphagamma", FIG_W_HALF, fig_px(55))
   ),
 
+  ## both designs side by side (manuscript; the single figures stay for the supplement) ----
+  tar_target(
+    plot_c1_both,
+    plot_both_designs(plot_c1_1, plot_w0_c1_1)
+  ),
+  tar_target(
+    export_plot_c1_both,
+    plot_c1_both %>% export_plots("c1_3_change_homophily_both", FIG_W_FULL, fig_px(62))
+  ),
+  tar_target(
+    plot_c3_alphagamma_both,
+    plot_both_designs(plot_c3_me_03, plot_w0_c3_me_03, ylim = c(0, 1),   # proportions: 0-100 %
+                      labs(x = FIG_LABELS$alpha))   # the x title spans both panels: one line
+  ),
+  tar_target(
+    export_plot_c3_alphagamma_both,
+    plot_c3_alphagamma_both %>% export_plots("c3_alphagamma_both", FIG_W_FULL, fig_px(60))
+  ),
+
 
   # specification checks and the analyses behind conjectures 2 and 3 ----
   # see R/03_specification.R
