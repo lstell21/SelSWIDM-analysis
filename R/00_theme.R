@@ -66,10 +66,10 @@ FIG_LABELS <- list(
 band_display <- function(x) gsub("-", "\u2013", as.character(x), fixed = TRUE)
 
 # Panel titles of the figures that set both designs side by side
-# (plot_both_designs()). The second on two lines: on one it is wider than a
-# panel next to a legend at 140 mm. Kept apart from FIG_LABELS, which every
-# figure target depends on.
-DESIGN_TITLES <- c(main = "Main design", w0 = "Without baseline homophily\n(ω = 0)")
+# (plot_both_designs()). Both on two lines, so that the titles and the panels
+# line up (on one line the second is wider than a panel next to a legend at
+# 140 mm). Kept apart from FIG_LABELS, which every figure target depends on.
+DESIGN_TITLES <- c(main = "Main design\n(ω from 0 to 1)", w0 = "Without baseline homophily\n(ω = 0)")
 
 
 ## Theme ----
