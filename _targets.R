@@ -938,6 +938,13 @@ list(
   tar_target(exploratory, exploratory_diagnostics(exploratory_arms, ss_data_complete)),
   tar_target(exploratory_csv, write_exploratory_csv(exploratory, "reports/exploratory_diagnostics.csv"),
              format = "file"),
+  # the same values as generated macros and the R1 table, for the supplement (A15)
+  tar_target(exploratory_batch, exploratory_batch_info(manifest_exploratory)),
+  tar_target(exploratory_macros, write_exploratory_macros(exploratory, exploratory_batch, "reports/exploratory_macros.tex"),
+             format = "file"),
+  tar_target(exploratory_r1_table,
+             write_exploratory_r1_table(exploratory, exploratory_batch, "reports/exploratory_r1_table.tex"),
+             format = "file"),
   tar_target(exploratory_md, write_exploratory_md(exploratory, "reports/exploratory_diagnostics.md"),
              format = "file"),
 

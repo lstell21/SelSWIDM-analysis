@@ -253,3 +253,187 @@ write_exploratory_md <- function(ex, path = "reports/exploratory_diagnostics.md"
   writeLines(lines, path, useBytes = TRUE)
   path
 }
+
+
+# macros and the R1 table for the supplement (A15, 2 Nov) ----
+
+# Build commit, shards and reps per N of each arm, from its batch-info.txt.
+exploratory_batch_info <- function(manifest, root = EXPLORATORY_ROOT) {
+  do.call(rbind, lapply(EXPLORATORY_ARMS, function(a) {
+    f <- paste0(root, a, "/batch-info.txt")
+    if (!any(manifest$path == f)) return(NULL)
+    info <- readLines(f)
+    field <- function(k) trimws(sub("^[^:]+: ", "", grep(paste0("^", k, " *:"), info, value = TRUE)[1]))
+    data.frame(arm = a, commit = field("git commit"), shards = as.integer(field("shards")),
+               reps = as.integer(field("reps per N")))
+  }))
+}
+
+# Key of each row of ex$table: <diagnostic>-<arm>-<item>.
+#   diagnostic: the code in EX_MACRO_CODES, with le06 / le09 appended where the
+#     row is restricted to alpha <= 0.6 / 0.9 (R2, R7);
+#   arm: A, B, P (EX-A, EX-B, EX-P), old (the manuscript's main design, R5 only);
+#   item: alpha bins a0 = [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1] (R1,
+#     R5 clustering); omega bands o0 ... o9, the same edges (R5 assortativity);
+#     gamma bands g<lower edge x 100>, e.g. g10 = [0.10, 0.15) in R2 and
+#     [0.1, 0.2) in R7; N as n80 ... n480 (R3, R5 degree); otherwise the CSV key
+#     (share, pairs, all, shards; "all shards" becomes all).
+EX_MACRO_CODES <- c("^check: share of runs with s = 1" = "sshare", "^R1 " = "r1", "^R2 " = "r2", "^R3 " = "r3",
+                    "^R4 " = "r4", "^R5 mean pre-outbreak degree" = "r5deg",
+                    "^R5 mean pre-outbreak clustering" = "r5clu",
+                    "^R5 pre-outbreak risk-perception assortativity" = "r5asr", "^R6 wall time" = "r6hours",
+                    "^R6 shards" = "r6shards", "^R7 mean final size" = "r7size", "^R7 take-off" = "r7takeoff")
+EX_ARM_KEYS <- c("EX-A" = "A", "EX-B" = "B", "EX-P" = "P", "old main design" = "old")
+
+ex_macro_code <- function(diagnostic) {
+  code <- vapply(diagnostic, function(d) {
+    hit <- names(EX_MACRO_CODES)[vapply(names(EX_MACRO_CODES), grepl, logical(1), x = d)]
+    if (length(hit) != 1) stop("exploratory macros: no code for diagnostic '", d, "'", call. = FALSE)
+    EX_MACRO_CODES[[hit]]
+  }, "", USE.NAMES = FALSE)
+  m <- regexpr("alpha <= [0-9.]+", diagnostic)
+  le <- rep("", length(diagnostic))
+  le[m > 0] <- sprintf("le%02d", round(10 * as.numeric(sub("alpha <= ", "", regmatches(diagnostic, m)))))
+  paste0(code, le)
+}
+
+ex_macro_item <- function(code, key) {
+  lower <- suppressWarnings(as.numeric(sub("^[[(]([0-9.]+), ?[0-9.]+[])]$", "\\1", key)))
+  base <- sub("le[0-9]+$", "", code)
+  ifelse(base %in% c("r1", "r5clu") & !is.na(lower), paste0("a", round(10 * lower)),
+  ifelse(base == "r5asr" & !is.na(lower), paste0("o", round(10 * lower)),
+  ifelse(base %in% c("r2", "r7size", "r7takeoff") & !is.na(lower), paste0("g", round(100 * lower)),
+  ifelse(base %in% c("r3", "r5deg"), paste0("n", key),
+  ifelse(key == "all shards", "all", gsub(" ", "", key))))))
+}
+
+# Shares in % with one decimal (the s share is a proportion, x 100), counts in
+# \num{}, hours with one decimal, mean degree two decimals, clustering and
+# assortativity three; a negative number in math mode ($-0.003$).
+ex_num <- function(x, digits) {
+  s <- sprintf(paste0("%.", digits, "f"), x)
+  ifelse(startsWith(s, "-"), paste0("$", s, "$"), s)
+}
+ex_count <- function(x) sprintf("\\num{%d}", as.integer(round(x)))
+
+ex_macro_value <- function(code, value) {
+  base <- sub("le[0-9]+$", "", code)
+  out <- character(length(value))
+  for (i in seq_along(value)) {
+    out[i] <- switch(base[i],
+      sshare = ex_num(100 * value[i], 1),
+      r1 = , r2 = , r3 = , r7size = , r7takeoff = , r6hours = ex_num(value[i], 1),
+      r4 = , r6shards = ex_count(value[i]),
+      r5deg = ex_num(value[i], 2),
+      r5clu = , r5asr = ex_num(value[i], 3),
+      stop("exploratory macros: no format for ", base[i], call. = FALSE))
+  }
+  out
+}
+
+# Wilson 95 % interval of x successes in n, in %.
+wilson_pct <- function(x, n, z = qnorm(0.975)) {
+  p <- x / n
+  centre <- (p + z^2 / (2 * n)) / (1 + z^2 / n)
+  half <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / (1 + z^2 / n)
+  100 * c(lo = centre - half, hi = centre + half)
+}
+
+# All keys with their values (named character vector), in the order of ex$table,
+# then the n of each R1 bin, then the derived keys.
+exploratory_macro_values <- function(ex, batch) {
+  t <- ex$table
+  code <- ex_macro_code(t$diagnostic)
+  keys <- paste(code, EX_ARM_KEYS[t$arm], ex_macro_item(code, t$key), sep = "-")
+  if (anyDuplicated(keys)) stop("exploratory macros: duplicate keys ", paste(keys[duplicated(keys)], collapse = ", "),
+                                call. = FALSE)
+  vals <- setNames(ex_macro_value(code, t$value), keys)
+  r1 <- t[code == "r1", ]
+  r1_items <- ex_macro_item("r1", r1$key)
+  vals <- c(vals, setNames(ex_count(r1$n), paste("r1n", EX_ARM_KEYS[r1$arm], r1_items, sep = "-")))
+  # derived
+  runs <- t[code == "sshare", ]
+  pairs <- t[code == "r4", ]
+  vals <- c(vals,
+            setNames(ex_count(runs$n), paste0("runs-", EX_ARM_KEYS[runs$arm])),
+            "pairs-P" = ex_count(pairs$n),
+            "runs-total" = ex_count(sum(runs$n)),
+            "build" = paste(unique(substr(batch$commit, 1, 7)), collapse = ", "),
+            "shards" = paste(ex_count(unique(batch$shards)), collapse = ", "),
+            "alphastar" = ex_num(ex$alpha_star, 1))
+  wil <- function(arm, item) {
+    r <- r1[EX_ARM_KEYS[r1$arm] == arm & r1_items == item, ]
+    wilson_pct(round(r$value * r$n / 100), r$n)
+  }
+  ci <- list("A-a6" = wil("A", "a6"), "A-a9" = wil("A", "a9"), "B-a9" = wil("B", "a9"), "P-a9" = wil("P", "a9"))
+  vals <- c(vals,
+            unlist(lapply(names(ci), function(k) setNames(ex_num(ci[[k]], 1), paste0("wilson-", k, "-", c("lo", "hi"))))),
+            "wilson-a9-lo" = ex_num(min(sapply(ci[-1], `[`, "lo")), 1),
+            "wilson-a9-hi" = ex_num(max(sapply(ci[-1], `[`, "hi")), 1))
+  vals
+}
+
+# reports/exploratory_macros.tex in the style of exclusion_macros.tex: \expl{key}
+# prints the value; an unknown key prints ??key?? and warns.
+write_exploratory_macros <- function(ex, batch, path = "reports/exploratory_macros.tex") {
+  if (is.null(ex)) return(NULL)
+  vals <- exploratory_macro_values(ex, batch)
+  lines <- c(
+    "% Generated by target exploratory_macros of SelSWIDM-analysis (R/09_exploratory.R). Do not edit: rerun the pipeline.",
+    paste0("% Written ", format(Sys.Date()), ". Exploratory batch (arms EX-A main design, EX-B omega = 0, EX-P paired),",
+           " the values of reports/exploratory_diagnostics.csv."),
+    "% Keys <diagnostic>-<arm>-<item>, one per row of the CSV. diagnostic: sshare (share of runs with s = 1), r1, r2le06,",
+    "% r2le09 (R2 on alpha <= 0.6 / 0.9), r3, r4, r5deg, r5clu, r5asr (R5 degree, clustering, assortativity), r6hours,",
+    "% r6shards, r7sizele06, r7sizele09, r7takeoffle06, r7takeoffle09. arm: A, B, P (EX-A, EX-B, EX-P), old (the",
+    "% manuscript's main design, R5). item: alpha bins a0 = [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]; omega",
+    "% bands o0 ... o9 (same edges); gamma bands g<lower edge x 100> (g10 = [0.10, 0.15) in R2, [0.1, 0.2) in R7);",
+    "% n80 ... n480 (N); share, pairs, all, shards.",
+    "% Keys r1n-<arm>-<bin>: runs per R1 bin. Derived: runs-A, runs-B, runs-P, pairs-P (EX-P: one run per pair),",
+    "% runs-total; build (commit), shards (batch-info.txt); alphastar (R1 as written); wilson-<arm>-<bin>-lo/-hi",
+    "% (Wilson 95 % interval of the exclusion share, %), wilson-a9-lo / -hi (smallest lower, largest upper bound of a9).",
+    "% Shares in % (one decimal, no % sign), counts in \\num{}, hours one decimal, mean degree two decimals,",
+    "% clustering and assortativity three; negative numbers in math mode.",
+    "% \\expl{key}: the value. An unknown key prints ??key?? and warns.",
+    paste0("\\providecommand{\\expl}[1]{\\ifcsname expl@#1\\endcsname\\csname expl@#1\\endcsname",
+           "\\else\\textbf{??#1??}\\PackageWarning{exploratory_macros}{Unknown exploratory key `#1'}\\fi}"),
+    "",
+    sprintf("\\expandafter\\def\\csname expl@%s\\endcsname{%s}", names(vals), vals))
+  writeLines(lines, path, useBytes = TRUE)
+  path
+}
+
+# reports/exploratory_r1_table.tex: R1, exclusion % and runs n per alpha bin
+# and arm (n per cell), a booktabs tabular as exclusion_by_alpha_table.tex.
+EX_TABLE_HEADS <- c("EX-A" = "\\textbf{EX-A}", "EX-B" = "\\textbf{EX-B}", "EX-P" = "\\textbf{EX-P}")
+
+write_exploratory_r1_table <- function(ex, batch, path = "reports/exploratory_r1_table.tex") {
+  if (is.null(ex)) return(NULL)
+  t <- ex$table[ex_macro_code(ex$table$diagnostic) == "r1", ]
+  rows <- vapply(seq_along(EXCLUSION_BINS), function(i) {
+    cells <- vapply(EXPLORATORY_ARMS, function(a) {
+      r <- t[t$arm == a, ][i, ]
+      sprintf("%.1f & %d", r$value, as.integer(r$n))
+    }, "")
+    paste0(sprintf("$%.1f$--$%.1f$", EXCLUSION_ALPHA_BREAKS[i], EXCLUSION_ALPHA_BREAKS[i + 1]), " & ",
+           paste(cells, collapse = " & "), " \\\\")
+  }, "")
+  lines <- c(
+    "% Generated by target exploratory_r1_table of SelSWIDM-analysis (R/09_exploratory.R). Do not edit: rerun the pipeline.",
+    paste0("% Written ", format(Sys.Date()), ". Exploratory batch (build ", paste(unique(substr(batch$commit, 1, 7)),
+           collapse = ", "), "), R1: share of networks excluded as disconnected, in %, one decimal, and n, the runs"),
+    "% in the bin (n per cell), by alpha bin (first bin [0, 0.1], then (a, a + 0.1]).",
+    "% EX-A: main design; EX-B: omega = 0; EX-P: paired (one run per pair). Needs booktabs.",
+    "\\begin{tabular}{l rr rr rr}",
+    "    \\toprule",
+    paste0("    & ", paste(sprintf("\\multicolumn{2}{c}{%s}", EX_TABLE_HEADS[EXPLORATORY_ARMS]), collapse = " & "), " \\\\"),
+    "    \\cmidrule(lr){2-3} \\cmidrule(lr){4-5} \\cmidrule(lr){6-7}",
+    paste0("    \\textbf{Band of $\\alpha$} & ",
+           paste(rep("\\multicolumn{1}{c}{\\%} & \\multicolumn{1}{c}{$n$}", length(EXPLORATORY_ARMS)), collapse = " & "),
+           " \\\\"),
+    "    \\midrule",
+    paste0("    ", rows),
+    "    \\bottomrule",
+    "\\end{tabular}")
+  writeLines(lines, path, useBytes = TRUE)
+  path
+}

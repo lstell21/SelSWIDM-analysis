@@ -23,6 +23,23 @@ check("R2: gamma_min moves to the first band with at least 5 % take-off; stays 0
       r2$main$gamma_min == 0.15 && r2$paired$gamma_min == 0.1)
 
 
+cat("\n## macros (A15): key scheme, formats, Wilson\n")
+dg <- c("R1 exclusion % by alpha bin", "R2 take-off % by gamma band (alpha <= 0.9, connected, adapting)",
+        "R7 mean final size % by gamma band (alpha <= 0.6, connected)", "R5 mean pre-outbreak degree by N",
+        "R5 pre-outbreak risk-perception assortativity by omega band", "R6 wall time of the arm, hours (batch-info: started to finished)")
+code <- ex_macro_code(dg)
+check("key scheme: diagnostic code (with le06 / le09 for the alpha range), item from the CSV key",
+      identical(code, c("r1", "r2le09", "r7sizele06", "r5deg", "r5asr", "r6hours")) &&
+        identical(ex_macro_item(code, c("(0.6,0.7]", "[0.15, 0.20)", "[0.1, 0.2)", "480", "[0,0.1]", "all shards")),
+                  c("a6", "g15", "g10", "n480", "o0", "all")))
+check("formats: shares one decimal (the s share x 100), counts in \\num{}, negatives in math mode",
+      identical(ex_macro_value(c("sshare", "r1", "r4", "r5deg", "r5asr", "r6hours"), c(0.4911, 28.16, 900, 7.4612, -0.00278, 15.44)),
+                c("49.1", "28.2", "\\num{900}", "7.46", "$-0.003$", "15.4")))
+w <- wilson_pct(49, 174)
+check("wilson_pct(): the Wilson score interval (prop.test without continuity correction), in %",
+      isTRUE(all.equal(unname(w), 100 * prop.test(49, 174, correct = FALSE)$conf.int[1:2])))
+
+
 cat("\n## pipeline target\n")
 ex <- tryCatch(tar_read(exploratory), error = function(e) NULL)
 if (is.null(ex)) {
@@ -34,6 +51,44 @@ if (is.null(ex)) {
           grepl("900 of 900", ex$outcomes$outcome[ex$outcomes$rule == "R4"]))
   check("no statistic split by s: s appears only in the share check",
         !any(grepl("selective|random|by s", ex$table$diagnostic[!grepl("^check", ex$table$diagnostic)])))
+
+  cat("\n## reports/exploratory_macros.tex and exploratory_r1_table.tex (A15)\n")
+  mac <- readLines("reports/exploratory_macros.tex", encoding = "UTF-8")
+  def <- regmatches(mac, regexec("^\\\\expandafter\\\\def\\\\csname expl@([^\\\\]+)\\\\endcsname\\{(.*)\\}$", mac))
+  def <- def[lengths(def) == 3]
+  mv <- setNames(vapply(def, `[`, "", 3), vapply(def, `[`, "", 2))
+  num <- function(v) as.numeric(gsub("\\\\num\\{|\\}|\\$", "", v))
+  csv <- read.csv("reports/exploratory_diagnostics.csv")
+  code <- ex_macro_code(csv$diagnostic)
+  keys <- paste(code, EX_ARM_KEYS[csv$arm], ex_macro_item(code, csv$key), sep = "-")
+  base <- sub("le[0-9]+$", "", code)
+  digits <- c(sshare = 1, r1 = 1, r2 = 1, r3 = 1, r7size = 1, r7takeoff = 1, r6hours = 1, r4 = 0, r6shards = 0,
+              r5deg = 2, r5clu = 3, r5asr = 3)[base]
+  expect <- round(ifelse(base == "sshare", 100, 1) * csv$value, digits)
+  check(sprintf("%d keys, each defined once: one per CSV row (%d), n per R1 bin (30), 18 derived", length(mv), nrow(csv)),
+        !anyDuplicated(names(mv)) && length(mv) == nrow(csv) + 30 + 18 && !anyDuplicated(keys))
+  check("every CSV row has its key, with the CSV value (shares and hours one decimal, counts exact, R5 two or three)",
+        all(keys %in% names(mv)) && all(abs(num(mv[keys]) - expect) < 1e-9))
+  check("... spot checks of the scheme: r1-A-a6 28.2, r5asr-B-all $-0.003$, r6hours-A-all 15.4, r4-P-pairs \\num{900}",
+        identical(unname(mv[c("r1-A-a6", "r5asr-B-all", "r6hours-A-all", "r4-P-pairs")]),
+                  c("28.2", "$-0.003$", "15.4", "\\num{900}")))
+  r1 <- csv[code == "r1", ]
+  check("r1n-<arm>-<bin>: the runs per R1 bin (the CSV's n)",
+        all(num(mv[paste("r1n", EX_ARM_KEYS[r1$arm], ex_macro_item("r1", r1$key), sep = "-")]) == r1$n))
+  check("derived: runs 1800 / 900 / 900, pairs 900, total 3600, build 490a1c7, 7 shards, alpha* 0.6",
+        identical(num(mv[c("runs-A", "runs-B", "runs-P", "pairs-P", "runs-total", "shards", "alphastar")]),
+                  c(1800, 900, 900, 900, 3600, 7, 0.6)) && mv[["build"]] == "490a1c7")
+  check("derived: Wilson 95 % for EX-A (0.6, 0.7] 22.0-35.3; for (0.9, 1.0] smallest lower 89.2, largest upper 99.7",
+        identical(unname(mv[c("wilson-A-a6-lo", "wilson-A-a6-hi", "wilson-a9-lo", "wilson-a9-hi")]),
+                  c("22.0", "35.3", "89.2", "99.7")) &&
+          num(mv[["wilson-a9-lo"]]) == min(num(mv[paste0("wilson-", c("A", "B", "P"), "-a9-lo")])) &&
+          num(mv[["wilson-a9-hi"]]) == max(num(mv[paste0("wilson-", c("A", "B", "P"), "-a9-hi")])))
+  tab <- readLines("reports/exploratory_r1_table.tex")
+  rows <- grep("^    \\$[0-9]", tab, value = TRUE)
+  cells <- do.call(rbind, lapply(strsplit(sub(" \\\\\\\\$", "", rows), " & "), function(x) as.numeric(x[-1])))
+  want <- do.call(cbind, lapply(EXPLORATORY_ARMS, function(a) { d <- r1[r1$arm == a, ]; cbind(round(d$value, 1), d$n) }))
+  check("R1 table: ten alpha bins, % and n for EX-A, EX-B, EX-P as in the CSV",
+        nrow(cells) == 10 && ncol(cells) == 6 && all(abs(cells - want) < 1e-9))
 }
 
 done()
