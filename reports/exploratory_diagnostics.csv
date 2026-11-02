@@ -1,0 +1,182 @@
+"diagnostic","arm","key","value","n"
+"check: share of runs with s = 1","EX-A","share",0.491111111111111,1800
+"check: share of runs with s = 1","EX-B","share",0.53,900
+"check: share of runs with s = 1","EX-P","share",0.485555555555556,900
+"R1 exclusion % by alpha bin","EX-A","[0,0.1]",0,177
+"R1 exclusion % by alpha bin","EX-A","(0.1,0.2]",0,186
+"R1 exclusion % by alpha bin","EX-A","(0.2,0.3]",0,182
+"R1 exclusion % by alpha bin","EX-A","(0.3,0.4]",0,176
+"R1 exclusion % by alpha bin","EX-A","(0.4,0.5]",0,181
+"R1 exclusion % by alpha bin","EX-A","(0.5,0.6]",2.13903743315508,187
+"R1 exclusion % by alpha bin","EX-A","(0.6,0.7]",28.1609195402299,174
+"R1 exclusion % by alpha bin","EX-A","(0.7,0.8]",42.8571428571429,168
+"R1 exclusion % by alpha bin","EX-A","(0.8,0.9]",33.6787564766839,193
+"R1 exclusion % by alpha bin","EX-A","(0.9,1]",98.8636363636364,176
+"R1 exclusion % by alpha bin","EX-B","[0,0.1]",0,89
+"R1 exclusion % by alpha bin","EX-B","(0.1,0.2]",0,87
+"R1 exclusion % by alpha bin","EX-B","(0.2,0.3]",0,105
+"R1 exclusion % by alpha bin","EX-B","(0.3,0.4]",0,86
+"R1 exclusion % by alpha bin","EX-B","(0.4,0.5]",0,101
+"R1 exclusion % by alpha bin","EX-B","(0.5,0.6]",0,95
+"R1 exclusion % by alpha bin","EX-B","(0.6,0.7]",9.58904109589041,73
+"R1 exclusion % by alpha bin","EX-B","(0.7,0.8]",8.23529411764706,85
+"R1 exclusion % by alpha bin","EX-B","(0.8,0.9]",5.88235294117647,85
+"R1 exclusion % by alpha bin","EX-B","(0.9,1]",95.7446808510638,94
+"R1 exclusion % by alpha bin","EX-P","[0,0.1]",0,104
+"R1 exclusion % by alpha bin","EX-P","(0.1,0.2]",0,79
+"R1 exclusion % by alpha bin","EX-P","(0.2,0.3]",0,93
+"R1 exclusion % by alpha bin","EX-P","(0.3,0.4]",0,84
+"R1 exclusion % by alpha bin","EX-P","(0.4,0.5]",0,82
+"R1 exclusion % by alpha bin","EX-P","(0.5,0.6]",2.1505376344086,93
+"R1 exclusion % by alpha bin","EX-P","(0.6,0.7]",16.8421052631579,95
+"R1 exclusion % by alpha bin","EX-P","(0.7,0.8]",53.2710280373832,107
+"R1 exclusion % by alpha bin","EX-P","(0.8,0.9]",25.5813953488372,86
+"R1 exclusion % by alpha bin","EX-P","(0.9,1]",96.1038961038961,77
+"R2 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.10, 0.15)",52.970297029703,202
+"R2 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.15, 0.20)",60.7734806629834,181
+"R2 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.20, 0.25)",73.2142857142857,168
+"R2 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.25, 0.30)",81.0126582278481,158
+"R2 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.30, 0.35)",87.1794871794872,195
+"R2 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.35, 0.40)",94.475138121547,181
+"R2 take-off % by gamma band (alpha <= 0.6, connected, adapting)","EX-P","[0.10, 0.15)",62.1818181818182,275
+"R2 take-off % by gamma band (alpha <= 0.6, connected, adapting)","EX-P","[0.15, 0.20)",64.3410852713178,258
+"R2 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.10, 0.15)",50.5836575875486,257
+"R2 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.15, 0.20)",62.5,232
+"R2 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.20, 0.25)",73.4177215189873,237
+"R2 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.25, 0.30)",79.3577981651376,218
+"R2 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.30, 0.35)",84.1897233201581,253
+"R2 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.35, 0.40)",88.1856540084388,237
+"R2 take-off % by gamma band (alpha <= 0.9, connected, adapting)","EX-P","[0.10, 0.15)",59.2896174863388,366
+"R2 take-off % by gamma band (alpha <= 0.9, connected, adapting)","EX-P","[0.15, 0.20)",62.2222222222222,360
+"R3 % runs not stable at burn-in cap (report only)","EX-A","80",100,300
+"R3 % runs not stable at burn-in cap (report only)","EX-A","160",100,300
+"R3 % runs not stable at burn-in cap (report only)","EX-A","240",100,300
+"R3 % runs not stable at burn-in cap (report only)","EX-A","320",100,300
+"R3 % runs not stable at burn-in cap (report only)","EX-A","400",100,300
+"R3 % runs not stable at burn-in cap (report only)","EX-A","480",100,300
+"R3 % runs not stable at burn-in cap (report only)","EX-B","80",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-B","160",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-B","240",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-B","320",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-B","400",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-B","480",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-P","80",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-P","160",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-P","240",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-P","320",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-P","400",100,150
+"R3 % runs not stable at burn-in cap (report only)","EX-P","480",100,150
+"R4 paired start identical","EX-P","pairs",900,900
+"R5 mean pre-outbreak degree by N","EX-A","80",7.56141665935516,300
+"R5 mean pre-outbreak degree by N","EX-A","160",7.5110416730245,300
+"R5 mean pre-outbreak degree by N","EX-A","240",7.55349999745687,300
+"R5 mean pre-outbreak degree by N","EX-A","320",7.52906250317891,300
+"R5 mean pre-outbreak degree by N","EX-A","400",7.53699999332428,300
+"R5 mean pre-outbreak degree by N","EX-A","480",7.48790276686351,300
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","[0,0.1]",0.047242364287209,177
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.1,0.2]",0.125670792264038,186
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.2,0.3]",0.235211228668818,182
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.3,0.4]",0.33603993149501,176
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.4,0.5]",0.436979103635008,181
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.5,0.6]",0.532580113990041,187
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.6,0.7]",0.628587409916074,174
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.7,0.8]",0.690048581585412,168
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.8,0.9]",0.720780699139183,193
+"R5 mean pre-outbreak clustering by alpha bin","EX-A","(0.9,1]",0.816821072518338,176
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","[0,0.1]",0.0430622878386022,164
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.1,0.2]",0.167453286217863,200
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.2,0.3]",0.355000701693207,179
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.3,0.4]",0.567044642387414,185
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.4,0.5]",0.752405413671091,176
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.5,0.6]",0.829196489364441,175
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.6,0.7]",0.878447375786883,170
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.7,0.8]",0.914782358828204,189
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.8,0.9]",0.935971710832731,183
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-A","(0.9,1]",0.974605995093027,179
+"R5 mean pre-outbreak degree by N","EX-B","80",7.47766663869222,150
+"R5 mean pre-outbreak degree by N","EX-B","160",7.47791668574015,150
+"R5 mean pre-outbreak degree by N","EX-B","240",7.5263888835907,150
+"R5 mean pre-outbreak degree by N","EX-B","320",7.54108331998189,150
+"R5 mean pre-outbreak degree by N","EX-B","400",7.4988999970754,150
+"R5 mean pre-outbreak degree by N","EX-B","480",7.46125000317891,150
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","[0,0.1]",0.0524399615807622,89
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.1,0.2]",0.106871689320684,87
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.2,0.3]",0.22579922367095,105
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.3,0.4]",0.33595404784976,86
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.4,0.5]",0.4284987279978,101
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.5,0.6]",0.527831349206349,95
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.6,0.7]",0.619227456602885,73
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.7,0.8]",0.653469290771864,85
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.8,0.9]",0.61707473155929,85
+"R5 mean pre-outbreak clustering by alpha bin","EX-B","(0.9,1]",0.648718778143645,94
+"R5 pre-outbreak risk-perception assortativity, omega = 0","EX-B","all",-0.00278415784977697,900
+"R5 mean pre-outbreak degree by N","EX-P","80",7.54799999872843,150
+"R5 mean pre-outbreak degree by N","EX-P","160",7.58474999427795,150
+"R5 mean pre-outbreak degree by N","EX-P","240",7.53272223154704,150
+"R5 mean pre-outbreak degree by N","EX-P","320",7.50424999872843,150
+"R5 mean pre-outbreak degree by N","EX-P","400",7.4915000184377,150
+"R5 mean pre-outbreak degree by N","EX-P","480",7.53055553754171,150
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","[0,0.1]",0.0476701722756411,104
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.1,0.2]",0.125706008053714,79
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.2,0.3]",0.232105437859134,93
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.3,0.4]",0.339974629550895,84
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.4,0.5]",0.438742166327913,82
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.5,0.6]",0.530210907720317,93
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.6,0.7]",0.626507635407964,95
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.7,0.8]",0.691669604225387,107
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.8,0.9]",0.722173943721545,86
+"R5 mean pre-outbreak clustering by alpha bin","EX-P","(0.9,1]",0.802518786933965,77
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","[0,0.1]",0.0493047958552921,90
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.1,0.2]",0.172772821275969,83
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.2,0.3]",0.343739837907064,95
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.3,0.4]",0.55960465414473,98
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.4,0.5]",0.728979216095695,98
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.5,0.6]",0.84002041314895,87
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.6,0.7]",0.87748140276105,81
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.7,0.8]",0.912563720445955,87
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.8,0.9]",0.944793761315602,89
+"R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.9,1]",0.979624100086675,92
+"R5 mean pre-outbreak degree by N","old main design","80",7.54845498466492,10000
+"R5 mean pre-outbreak degree by N","old main design","160",7.5381712542057,10000
+"R5 mean pre-outbreak degree by N","old main design","240",7.52817832169533,10000
+"R5 mean pre-outbreak degree by N","old main design","320",7.52259374494553,10000
+"R5 mean pre-outbreak degree by N","old main design","400",7.52856999545097,10000
+"R5 mean pre-outbreak degree by N","old main design","480",7.52821915893555,10000
+"R5 mean pre-outbreak clustering by alpha bin","old main design","[0,0.1]",0.0524793386330957,6042
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.1,0.2]",0.127076985855241,5989
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.2,0.3]",0.234450647973408,6018
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.3,0.4]",0.339209744857301,5949
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.4,0.5]",0.437281645152763,6030
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.5,0.6]",0.532018075689177,5995
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.6,0.7]",0.62785971829834,5992
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.7,0.8]",0.693240735592874,5942
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.8,0.9]",0.726139426827192,6013
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.9,1]",0.824316288459598,6030
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","[0,0.1]",0.0412926413335115,6060
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.1,0.2]",0.15446923057083,5996
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.2,0.3]",0.324952694339493,6045
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.3,0.4]",0.533391047707899,6018
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.4,0.5]",0.712356256017752,5912
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.5,0.6]",0.819550841613104,5993
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.6,0.7]",0.876984742313902,6085
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.7,0.8]",0.913930605601585,6013
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.8,0.9]",0.945922208334109,5869
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.9,1]",0.973152905455651,6009
+"R6 wall time of the arm, hours (batch-info: started to finished)","EX-A","all shards",15.4380555555556,1800
+"R6 shards (batch-info)","EX-A","shards",7,NA
+"R6 wall time of the arm, hours (batch-info: started to finished)","EX-B","all shards",8.14722222222222,900
+"R6 shards (batch-info)","EX-B","shards",7,NA
+"R6 wall time of the arm, hours (batch-info: started to finished)","EX-P","all shards",7.94222222222222,900
+"R6 shards (batch-info)","EX-P","shards",7,NA
+"R7 mean final size % by gamma band (alpha <= 0.6, connected)","EX-A","[0.1, 0.2)",36.2680591818973,383
+"R7 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.1, 0.2)",56.6579634464752,383
+"R7 mean final size % by gamma band (alpha <= 0.6, connected)","EX-A","[0.2, 0.3)",55.2200920245399,326
+"R7 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.2, 0.3)",76.9938650306748,326
+"R7 mean final size % by gamma band (alpha <= 0.6, connected)","EX-A","[0.3, 0.4)",77.2773714539007,376
+"R7 take-off % by gamma band (alpha <= 0.6, connected)","EX-A","[0.3, 0.4)",90.6914893617021,376
+"R7 mean final size % by gamma band (alpha <= 0.9, connected)","EX-A","[0.1, 0.2)",34.8029567143831,489
+"R7 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.1, 0.2)",56.2372188139059,489
+"R7 mean final size % by gamma band (alpha <= 0.9, connected)","EX-A","[0.2, 0.3)",52.0700549450549,455
+"R7 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.2, 0.3)",76.2637362637363,455
+"R7 mean final size % by gamma band (alpha <= 0.9, connected)","EX-A","[0.3, 0.4)",69.3084183673469,490
+"R7 take-off % by gamma band (alpha <= 0.9, connected)","EX-A","[0.3, 0.4)",86.1224489795918,490

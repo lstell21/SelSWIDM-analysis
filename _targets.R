@@ -928,6 +928,19 @@ list(
   ),
 
 
+  # Exploratory diagnostics R1-R7 (A12L; rules fixed 30 Oct) ----
+  # See R/09_exploratory.R. Data: data/exploratory/<arm>/, unpacked from
+  # selcor-handoff/exploratory-data/; the manifest is checked on every run.
+  tar_target(manifest_exploratory, exploratory_manifest(), cue = tar_cue(mode = "always")),
+  tar_target(exploratory_arms,
+             setNames(lapply(EXPLORATORY_ARMS, read_exploratory, manifest = manifest_exploratory), EXPLORATORY_ARMS)),
+  tar_target(exploratory, exploratory_diagnostics(exploratory_arms, ss_data_complete)),
+  tar_target(exploratory_csv, write_exploratory_csv(exploratory, "reports/exploratory_diagnostics.csv"),
+             format = "file"),
+  tar_target(exploratory_md, write_exploratory_md(exploratory, "reports/exploratory_diagnostics.md"),
+             format = "file"),
+
+
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
   
