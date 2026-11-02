@@ -4,7 +4,8 @@
 #      reproduced, the CSV matches, and the band AMEs match Claude Science's
 #      independent Python values (point estimates, within 0.1 pp).
 #   3. A4: the Model 2 rows recomputed as AMEs, the keys, the number format
-#      and the macro file, the pp replication figure.
+#      and the macro file.
+#   4. A13: the earlier (preprint) batch is retired.
 source("tests/setup.R")
 
 
@@ -34,6 +35,10 @@ check("set without at_means: N = 80 for every run, averaged over the sample",
 check("the draws are reproducible (fixed seed)", identical(attr(ame_s(fit, B = 500), "sims"), attr(a, "sims")))
 check("ame_matrix() rebuilds the model matrix from the data",
       isTRUE(all.equal(unname(ame_matrix(fit, toy)), unname(model.matrix(fit)))))
+pc <- predict_draws_ci(fit, toy[1:50, ], B = 500)
+check("predict_draws_ci(): the curve is predict(type = 'response'), the band holds it, reproducible (A13)",
+      isTRUE(all.equal(pc$fit, unname(predict(fit, toy[1:50, ], type = "response")))) &&
+        all(pc$lo < pc$fit & pc$fit < pc$hi) && identical(predict_draws_ci(fit, toy[1:50, ], B = 500), pc))
 
 
 cat("\n## pipeline targets\n")
@@ -78,8 +83,8 @@ a3 <- c("m2-main" = -1.85, "m2-main-om0" = 2.37, "m2-main-om05" = -2.11, "m2-mai
 check("... ame_pp_at_means reproduces the values A3 reported",
       all(abs(round(six$ame_pp_at_means, 2) - a3[six$key]) < 1e-9))
 check("no statement is evaluated at the means any more", !any(grepl("at their means", tab$conditioning)))
-check("44 keys over 55 statements (45 in A4; A5 merged m2-w0-gmean into m2-w0), rows sharing a key share the estimate",
-      length(unique(tab$key)) == 44 && all(tapply(tab$ame_pp, tab$key, function(x) length(unique(x))) == 1))
+check("42 keys over 53 statements (45 in A4; A5 merged m2-w0-gmean into m2-w0; A13 retired pre-pooled, pre-w2), rows sharing a key share the estimate",
+      length(unique(tab$key)) == 42 && all(tapply(tab$ame_pp, tab$key, function(x) length(unique(x))) == 1))
 
 check("number format: -0.002 -> 0.0, -0.04 -> 0.0, 2.449 -> +2.4, -2.86 -> -2.9 (sign)",
       identical(fmt_pp(c(-0.002, -0.04, 2.449, -2.86), sign = TRUE), c("0.0", "0.0", "+2.4", "-2.9")))
@@ -92,7 +97,7 @@ for (form in c("ppe", "ppv", "ppci")) {
   defs <- sub(sprintf("^\\\\expandafter\\\\def\\\\csname %s@([^\\\\]+)\\\\endcsname.*$", form), "\\1",
               grep(sprintf("^\\\\expandafter\\\\def\\\\csname %s@", form), mac, value = TRUE))
   check(sprintf("... \\%s: every key defined exactly once (%d)", form, length(defs)),
-        length(defs) == 44 && !anyDuplicated(defs) && setequal(defs, tab$key))
+        length(defs) == 42 && !anyDuplicated(defs) && setequal(defs, tab$key))
   check(sprintf("... \\%s: an unknown key prints ??key?? and warns", form),
         any(grepl(sprintf("^\\\\providecommand\\{\\\\%s\\}.*\\\\textbf\\{\\?\\?#1\\?\\?\\}\\\\PackageWarning", form), mac)))
 }
@@ -101,9 +106,14 @@ check("... values as in the table, e.g. fs-w1",
       sprintf("\\expandafter\\def\\csname ppe@fs-w1\\endcsname{$%s$~pp [$%s$, $%s$]}",
               fmt_pp(w1$ame_pp, TRUE), fmt_pp(w1$lo), fmt_pp(w1$hi)) %in% mac)
 
-rep_pp <- tar_read(plot_app_omega_gradient_replication_pp)
-check("pp replication figure builds with six bands for each batch", nrow(rep_pp$data) == 12 &&
-        !is.null(ggplot_build(rep_pp)))
+cat("
+## A13: the earlier batch retired
+")
+check("no pre-* key in the table, the CSV or the macro file",
+      !any(grepl("^pre-", tab$key)) && !any(grepl("^pre-", csv$key)) && !any(grepl("@pre-", mac, fixed = TRUE)))
+check("no target reads the earlier batch any more",
+      !any(c("preprint_file", "gradient_preprint", "ame_pp_preprint", "plot_app_omega_gradient_replication_pp",
+             "plot_app_omega_gradient_replication") %in% tar_manifest()$name))
 
 
 cat("\n## A5: no statement at gamma's mean\n")

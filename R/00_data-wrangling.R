@@ -1,11 +1,3 @@
-# CONSTANTS ----
-MERGE_ROOT_DIR        <- "./data/split"
-SS_DATA_COMPLETE_PATH <- "./data/simulation-summary-complete.csv"
-SS_DATA_FILTERED_PATH <- "./data/simulation-summary-filtered.csv"
-RS_DATA_COMPLETE_PATH <- "./data/round-summary-complete.csv"
-RS_DATA_FILTERED_PATH <- "./data/round-summary-filtered.csv"
-
-
 # DESIGNS ----
 # Each simulation batch is a separate design with its own split directory and
 # its own merge cache. The pipeline previously handled one batch at a time,
@@ -22,18 +14,30 @@ RS_DATA_FILTERED_PATH <- "./data/round-summary-filtered.csv"
 # unpacked from m1.tgz / m2.tgz: <root>m1/split/..., <root>m1/batch-info.txt.
 MECHANISM_DATA_ROOT <- "./data/mechanism/"
 
-DESIGNS <- list(
-  main = list(split = "./data/split",        prefix = "./data/",        structure = "dynamic"),
-  w0   = list(split = "./data/runB/merged",  prefix = "./data/runB/",   structure = "dynamic"),
-  p3   = list(split = "./data/phase3/split", prefix = "./data/phase3/", structure = "both"),
-  m1   = list(split = paste0(MECHANISM_DATA_ROOT, "m1/split"), prefix = paste0(MECHANISM_DATA_ROOT, "m1/"),
-              structure = "dynamic"),
-  m2   = list(split = paste0(MECHANISM_DATA_ROOT, "m2/split"), prefix = paste0(MECHANISM_DATA_ROOT, "m2/"),
-              structure = "dynamic")
+# One data root per batch (A13, 30 Oct): DATA_SET switches between the batches
+# the current manuscript reports ("manuscript", their paths unchanged) and the
+# re-run ("rerun"): each batch is run-batch.sh's --out unpacked under
+# data/rerun/<batch>/ (split/<shard>/..., batch-info.txt), batch names as in
+# exclusion_alpha_bins(). Each design keeps its merge cache under its root.
+DATA_SET <- "manuscript"
+DATA_ROOTS <- list(
+  manuscript = list(main = c(root = "./data/",        split = "split"),
+                    w0   = c(root = "./data/runB/",   split = "merged"),
+                    p3   = c(root = "./data/phase3/", split = "split"),
+                    m1   = c(root = paste0(MECHANISM_DATA_ROOT, "m1/"), split = "split"),
+                    m2   = c(root = paste0(MECHANISM_DATA_ROOT, "m2/"), split = "split")),
+  rerun = lapply(c(main = "main", w0 = "w0", p3 = "paired", m1 = "tie1", m2 = "tie2"),
+                 function(b) c(root = paste0("./data/rerun/", b, "/"), split = "split"))
 )
+DESIGN_STRUCTURE <- c(main = "dynamic", w0 = "dynamic", p3 = "both", m1 = "dynamic", m2 = "dynamic")
 
-# Merge-cache path for one design. Deliberately consistent with the constants
-# above, so the "main" design reuses a merge that already exists.
+DESIGNS <- lapply(setNames(nm = names(DESIGN_STRUCTURE)), function(d) {
+  r <- DATA_ROOTS[[DATA_SET]][[d]]
+  list(split = paste0(r[["root"]], r[["split"]]), prefix = r[["root"]], structure = DESIGN_STRUCTURE[[d]])
+})
+
+# Merge-cache path for one design. The main design's constants below are built
+# from it, so the "main" design reuses a merge that already exists.
 design_cache_path <- function(design, type = c("simulation", "round"), filter) {
   type <- match.arg(type)
   d <- DESIGNS[[design]]
@@ -41,6 +45,15 @@ design_cache_path <- function(design, type = c("simulation", "round"), filter) {
   paste0(d$prefix, type, "-summary-",
          if (filter) "filtered" else "complete", ".csv")
 }
+
+
+# CONSTANTS ----
+# The main design (paths of the data set in use)
+MERGE_ROOT_DIR        <- DESIGNS$main$split
+SS_DATA_COMPLETE_PATH <- design_cache_path("main", "simulation", FALSE)
+SS_DATA_FILTERED_PATH <- design_cache_path("main", "simulation", TRUE)
+RS_DATA_COMPLETE_PATH <- design_cache_path("main", "round", FALSE)
+RS_DATA_FILTERED_PATH <- design_cache_path("main", "round", TRUE)
 
 
 # LOCAL HELPER FUNCTIONS ----

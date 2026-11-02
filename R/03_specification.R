@@ -21,12 +21,41 @@
 
 ALPHA_SPLINE <- "ns(nb.alpha, df = 4)"
 
+# Structural interactions (A13, decision of 30 Oct). The regression
+# specifications below take them from the switch `structural_terms`:
+#   "fixed4": d x N, gamma x d, gamma x alpha (spline), gamma x omega -- the
+#             current manuscript;
+#   "screen": the ones structural_screen() admits (Q1 option B, rule fixed
+#             30 Oct), read from STRUCTURAL_SCREEN_FILE, which the target
+#             structural_screen_csv writes. Switch only after a tar_make() has
+#             written the screen of the data in use; check_structural_terms
+#             stops if the file and the screen of the current data differ.
+# Default "fixed4" until the re-run data are in.
+structural_terms <- "fixed4"
+STRUCTURAL_SCREEN_FILE <- "reports/structural_screen.csv"
+STRUCTURAL_FIXED4 <- c(paste0(ALPHA_SPLINE, ":nb.gamma"), "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
+
+structural_from_screen <- function(path = STRUCTURAL_SCREEN_FILE) {
+  if (!file.exists(path)) {
+    stop("structural_terms = \"screen\" needs ", path, ": build it with \"fixed4\" first", call. = FALSE)
+  }
+  s <- read.csv(path)
+  s$term[s$admitted]
+}
+STRUCTURAL <- switch(structural_terms,
+                     fixed4 = STRUCTURAL_FIXED4,
+                     screen = structural_from_screen(),
+                     stop("structural_terms must be \"fixed4\" or \"screen\"", call. = FALSE))
+
+# the terms without those involving `var` (omega in the omega = 0 design and
+# within omega bands, alpha within alpha bands)
+without_var <- function(terms, var) terms[!grepl(var, terms, fixed = TRUE)]
+
 # Final specification, main design. The s interactions are the ones the
 # forward screen admits against this base, in order (see screen_s_main).
 MAIN_TERMS <- c(
   "nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.gamma", "nb.sigma",
-  ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"),
-  "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma",
+  ALPHA_SPLINE, STRUCTURAL,
   "nb.isselective:nb.omega", "nb.isselective:nb.alpha", "nb.isselective:nb.N"
 )
 
@@ -34,8 +63,7 @@ MAIN_TERMS <- c(
 # because omega is constant; s x gamma is the only s interaction admitted.
 W0_TERMS <- c(
   "nb.isselective", "nb.N", "nb.d", "nb.gamma", "nb.sigma",
-  ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"),
-  "nb.N:nb.d", "nb.d:nb.gamma",
+  ALPHA_SPLINE, without_var(STRUCTURAL, "nb.omega"),
   "nb.isselective:nb.gamma"
 )
 
@@ -44,9 +72,13 @@ W0_TERMS <- c(
 # effect of s within the band.
 STRATUM_TERMS <- c(
   "nb.isselective", "nb.N", "nb.d", "nb.gamma", "nb.sigma",
-  ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"),
-  "nb.N:nb.d", "nb.d:nb.gamma"
+  ALPHA_SPLINE, without_var(STRUCTURAL, "nb.omega")
 )
+
+# Inside bands of alpha (alpha_stratified_s(), the pp effects per band): alpha
+# linear, no alpha interactions.
+ALPHA_STRATUM_TERMS <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma",
+                         "nb.sigma", without_var(STRUCTURAL, "nb.alpha"))
 
 CENTER_VARS <- c("nb.isselective", "nb.N", "nb.d", "nb.d1", "nb.alpha",
                  "nb.omega", "nb.gamma", "nb.sigma")
@@ -210,6 +242,68 @@ S_CANDIDATES <- c("nb.isselective:nb.omega", "nb.isselective:nb.alpha",
                   "nb.isselective:nb.gamma", "nb.isselective:nb.N",
                   "nb.isselective:nb.d", "nb.isselective:nb.sigma")
 
+# Structural screen (Q1 option B; A13, rule fixed 30 Oct before the re-run
+# data). Candidates: the 15 pairwise interactions of N, d, sigma, omega, gamma
+# and alpha, alpha entering through the model's spline basis. Each candidate
+# is added on its own to the main-effects model (all main effects including s,
+# alpha as spline; quasi-binomial, predictors centred as in table_model()) and
+# admitted if all three hold: p < 0.001 (F test for the spline terms, t test
+# otherwise), |estimate| > 0.01 per SD of each continuous variable involved
+# (not applied to spline terms), and a gain in pseudo-R2 above 0.01.
+STRUCTURAL_VARS       <- c("nb.N", "nb.d", "nb.omega", "nb.gamma", "nb.sigma")   # as in the formula, so the
+                                                                               # pairs read as R labels them
+STRUCTURAL_CANDIDATES <- c(combn(STRUCTURAL_VARS, 2, paste, collapse = ":"),
+                           paste0(ALPHA_SPLINE, ":", STRUCTURAL_VARS))
+SCREEN_BASE_TERMS     <- c("nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.gamma", "nb.sigma", ALPHA_SPLINE)
+
+structural_screen <- function(data, candidates = STRUCTURAL_CANDIDATES, base_terms = SCREEN_BASE_TERMS) {
+  dc <- center_predictors(data)
+  m0 <- fit_null(dc)
+  base <- fit_quasi(base_terms, dc)
+  r2 <- function(m) 1 - deviance(m) / deviance(m0)
+  out <- do.call(rbind, lapply(candidates, function(tm) {
+    m <- fit_quasi(c(base_terms, tm), dc)
+    spline <- startsWith(tm, ALPHA_SPLINE)
+    if (spline) {
+      bt <- block_test(m, base)
+      res <- data.frame(df = bt$df, F = bt$F, estimate = NA_real_, estimate_per_sd = NA_real_,
+                        p = bt$p, log10_p = bt$log10_p)
+    } else {
+      co <- summary(m)$coefficients[setdiff(names(coef(m)), names(coef(base))), ]
+      res <- data.frame(df = 1, F = unname(co[3]^2), estimate = unname(co[1]),
+                        estimate_per_sd = unname(co[1]) * per_sd(tm, dc), p = unname(co[4]),
+                        log10_p = (log(2) + pt(-abs(co[3]), df.residual(m), log.p = TRUE)) / log(10))
+    }
+    cbind(candidate = gsub("nb.", "", sub(ALPHA_SPLINE, "alpha", tm, fixed = TRUE), fixed = TRUE),
+          term = tm, res, gain_r2 = r2(m) - r2(base))
+  }))
+  out$candidate <- gsub(":", " x ", out$candidate, fixed = TRUE)
+  out$pass_p    <- out$p < 0.001
+  out$pass_size <- is.na(out$estimate_per_sd) | abs(out$estimate_per_sd) > 0.01   # not applied to spline terms
+  out$pass_gain <- out$gain_r2 > 0.01
+  out$admitted  <- out$pass_p & out$pass_size & out$pass_gain
+  out$in_fixed4 <- out$term %in% STRUCTURAL_FIXED4
+  rownames(out) <- NULL
+  out
+}
+
+write_structural_screen <- function(screen, path = STRUCTURAL_SCREEN_FILE) {
+  write.csv(screen, path, row.names = FALSE)
+  path
+}
+
+# With structural_terms = "screen", the terms in use must be the ones the
+# screen of the current data admits (the file is read when the pipeline is
+# defined, the screen computed when it runs).
+check_structural_terms <- function(screen, mode = structural_terms, in_use = STRUCTURAL) {
+  admitted <- screen$term[screen$admitted]
+  if (mode == "screen" && !setequal(admitted, in_use)) {
+    stop("structural terms in use (", paste(in_use, collapse = ", "), ") differ from the screen of the current data (",
+         paste(admitted, collapse = ", "), "): run tar_make() again", call. = FALSE)
+  }
+  data.frame(mode = mode, in_use = paste(in_use, collapse = " + "), admitted = paste(admitted, collapse = " + "))
+}
+
 
 # conjecture 2: the omega gradient ----
 
@@ -283,6 +377,31 @@ exclusion_alpha_bins <- function(batches) {
   out
 }
 
+# Where the alpha bins of the binned analyses (alpha_bins_by_gamma(): Figures
+# S11 and 4) and the shading of Figures 3, 4 and S11 end (A13, 30 Oct): the
+# largest 0.1 multiple not above max(nb.alpha) of the batch, 0.9 for the
+# current batches. A narrower alpha range then needs no code change.
+alpha_bin_end <- function(alpha) floor(max(alpha) * 10 + 1e-9) / 10
+
+# The shaded region of Figures 3, 4 and S11 (rule fixed 1 Nov, before any
+# re-run data): from the lower edge of the first 0.1 bin whose exclusion share
+# in that batch exceeds 5 %, to alpha_bin_end() of the batch. share_from and
+# share_below: the exclusion shares of that bin and of the bin below it.
+SHADE_MIN_PCT <- 5
+
+shading_bounds <- function(tab, ends) {
+  do.call(rbind, lapply(names(ends), function(b) {
+    d <- tab[tab$batch == b, ]
+    i <- which(d$excluded_pct > SHADE_MIN_PCT)[1]
+    if (is.na(i)) stop("shading: no alpha bin of batch ", b, " exceeds ", SHADE_MIN_PCT, " % excluded", call. = FALSE)
+    data.frame(batch = b, from = d$alpha_from[i], to = ends[[b]], share_from = d$excluded_pct[i],
+               share_below = if (i > 1) d$excluded_pct[i - 1] else NA_real_)
+  }))
+}
+
+# c(from, to) of one batch, for the plot functions
+shade_of <- function(shading, batch) unlist(shading[shading$batch == batch, c("from", "to")])
+
 # The 0.1 bins pooled into wider bands (by run counts), e.g. the 0.2-wide
 # bands of Table S4 with `width` = 2 bins.
 exclusion_pool <- function(tab, batch, width = 2) {
@@ -313,7 +432,7 @@ write_exclusion_csv <- function(tab, path = "reports/exclusion_by_alpha.csv") {
 
 # reports/exclusion_macros.tex in the style of mechanism_macros.tex: \excl{key}
 # prints the value; an unknown key prints ??key?? and warns.
-write_exclusion_macros <- function(tab, above, path = "reports/exclusion_macros.tex") {
+write_exclusion_macros <- function(tab, above, shading = NULL, path = "reports/exclusion_macros.tex") {
   vals <- setNames(sprintf("%.1f", tab$excluded_pct), paste(tab$batch, tab$bin, sep = "-"))
   if (!is.null(above)) {
     key <- ifelse(above$figure == "Figure S11", "s11", "fig4")
@@ -321,6 +440,13 @@ write_exclusion_macros <- function(tab, above, path = "reports/exclusion_macros.
               setNames(sprintf("\\num{%d}", above$n_above), paste0("above09-", key, "-", above$gamma_band)),
               setNames(sprintf("\\num{%d}", as.integer(tapply(above$n_above, key, sum)[unique(key)])),
                        paste0("above09-", unique(key))))
+  }
+  if (!is.null(shading)) {
+    vals <- c(vals,
+              setNames(sprintf("%.1f", shading$from), paste0("shade-", shading$batch)),
+              setNames(sprintf("%.1f", shading$to), paste0("shade-end-", shading$batch)),
+              setNames(sprintf("%.1f", shading$share_from), paste0("shade-share-", shading$batch)),
+              setNames(sprintf("%.1f", shading$share_below), paste0("shade-below-", shading$batch)))
   }
   lines <- c(
     "% Generated by target exclusion_macros of SelSWIDM-analysis (R/03_specification.R). Do not edit: rerun the pipeline.",
@@ -330,6 +456,9 @@ write_exclusion_macros <- function(tab, above, path = "reports/exclusion_macros.
     "% bins a0 = alpha [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]. One decimal (sprintf %.1f), no % sign.",
     "% Keys above09-s11-<gamma band>, above09-fig4-<gamma band> and the totals above09-s11, above09-fig4:",
     "% connected runs with alpha > 0.9, which the alpha bins of Figures S11 and 4 leave out, in \\num{}.",
+    "% Keys shade-<batch>, shade-end-<batch> (main, w0, paired): the shaded alpha region of Figures 3, 4 and S11",
+    "% (from the first 0.1 bin with more than 5 % excluded to the end of the alpha bins, one decimal);",
+    "% shade-share-<batch>, shade-below-<batch>: the exclusion share of that bin and of the bin below it.",
     "% \\excl{key}: the value. An unknown key prints ??key?? and warns.",
     paste0("\\providecommand{\\excl}[1]{\\ifcsname excl@#1\\endcsname\\csname excl@#1\\endcsname",
            "\\else\\textbf{??#1??}\\PackageWarning{exclusion_macros}{Unknown exclusion key `#1'}\\fi}"),
@@ -373,8 +502,7 @@ write_exclusion_table <- function(tab, path = "reports/exclusion_by_alpha_table.
 # conjecture 3: the clustering clause ----
 
 alpha_stratified_s <- function(data_filtered, data_complete) {
-  terms <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma",
-             "nb.sigma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
+  terms <- ALPHA_STRATUM_TERMS
   do.call(rbind, lapply(seq_along(ALPHA_BANDS), function(i) {
     b  <- ALPHA_BANDS[[i]]
     d  <- data_filtered %>% filter(nb.alpha >= b[1], nb.alpha < b[2])
@@ -404,13 +532,16 @@ s_alpha_restricted <- function(data, cut = 0.5) {
 # [0.10, 0.20] only and uses bands of 0.025); `response` is the outcome, as a
 # proportion. `covariates` are the linear adjustment terms (drop
 # nb.isselective when the data hold one condition only).
+# The bins end at `alpha_end` (alpha_bin_end(): 0.9 for the current batches).
 alpha_bins_by_gamma <- function(data, gammas = seq(0.10, 0.35, 0.05), width = 0.05,
                                 response = "net.dynamic.pct.rec",
-                                covariates = c("nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma")) {
+                                covariates = c("nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma"),
+                                alpha_end = alpha_bin_end(data$nb.alpha)) {
   f <- make_formula(c("ab", covariates), response)
+  breaks <- seq(0, alpha_end, 0.1)
   do.call(rbind, lapply(gammas, function(g0) {
     d <- data %>% filter(nb.gamma >= g0, nb.gamma < g0 + width) %>%
-      mutate(ab = cut(nb.alpha, seq(0, 0.9, 0.1), include.lowest = TRUE)) %>%
+      mutate(ab = cut(nb.alpha, breaks, include.lowest = TRUE)) %>%
       filter(!is.na(ab)) %>% mutate(ab = droplevels(ab))
     m <- glm(f, family = quasibinomial, data = d)
     nd <- d %>% group_by(ab) %>% summarise(alpha = mean(nb.alpha), n = n(), .groups = "drop") %>%
@@ -452,27 +583,6 @@ plot_omega_gradient <- function(gradient, endpoint) {
     theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
-# Legend labels name each batch with its number of runs, computed from the
-# band fits (A7b: "main design" for the batch reported in the main text).
-batch_label <- function(name, n) sprintf("%s (%s)", name, formatC(n, format = "d", big.mark = ","))
-
-plot_omega_gradient_replication <- function(gradient_main, gradient_preprint) {
-  batches <- c(batch_label("main design", sum(gradient_main$bands$n)),
-               batch_label("earlier batch", sum(gradient_preprint$bands$n)))
-  d <- rbind(cbind(gradient_main$bands, data = batches[1]),
-             cbind(gradient_preprint$bands, data = batches[2]))
-  d$band <- factor(d$band, levels = OMEGA_BAND_LABELS, labels = OMEGA_BAND_DISPLAY)
-  ggplot(d, aes(band, estimate, colour = data, group = data)) +
-    geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
-    geom_line(position = position_dodge(0.3), alpha = 0.6, linewidth = FIG_BAR_LINEWIDTH) +
-    geom_errorbar(aes(ymin = estimate - 1.96 * se, ymax = estimate + 1.96 * se),
-                  width = 0.13, position = position_dodge(0.3), linewidth = FIG_BAR_LINEWIDTH) +
-    geom_point(position = position_dodge(0.3), size = FIG_ESTIMATE_SIZE) +
-    scale_colour_manual(values = setNames(unname(PAL_DESIGN), batches)) +
-    labs(x = FIG_LABELS$omega_baseline, y = FIG_LABELS$effect_logodds, colour = "Batch") +
-    theme_selcor()
-}
-
 # With an `arm` column (Phase 3: static vs dynamic), the arms are drawn as line
 # types within each gamma band; without one the figure is the single-arm
 # version. (The arm mapping is added as a term rather than an argument so that
@@ -481,12 +591,12 @@ plot_omega_gradient_replication <- function(gradient_main, gradient_preprint) {
 # the colour of its midpoint on the main design's gamma scale, FALSE spreads
 # the palette over the bands shown (the 0.10-0.20 batches). Linetypes of the
 # arms fixed by name (LINETYPE_ARM).
-plot_alpha_bins_by_gamma <- function(bins, anchored_gamma = TRUE) {
+plot_alpha_bins_by_gamma <- function(bins, anchored_gamma = TRUE, shade = c(EXCLUSION_ALPHA_FROM, Inf)) {
   bands <- if (is.factor(bins$gamma_band)) levels(droplevels(bins$gamma_band)) else
     sort(unique(as.character(bins$gamma_band)))
   ggplot(bins, aes(alpha, fit, colour = gamma_band, fill = gamma_band)) +
     (if ("arm" %in% names(bins)) aes(linetype = arm, group = interaction(gamma_band, arm))) +
-    exclusion_shade() +
+    exclusion_shade(shade[[1]], shade[[2]]) +
     geom_ribbon(aes(ymin = lo, ymax = hi), alpha = FIG_CI_ALPHA, colour = NA) +
     geom_line(linewidth = FIG_LINEWIDTH) + geom_point(size = FIG_POINT_SIZE) +
     scale_gamma(bands, labels = band_display(bands), anchored = anchored_gamma) +
@@ -644,17 +754,6 @@ screen_table <- function(screen) {
 }
 
 
-# preprint data ----
-
-# The batch reported in the accepted extended abstract. It is the cached,
-# already-wrangled merge, so nb.selective is "selective"/"random" rather than
-# the raw "true"/"false", and it carries the older nb.d1/nb.d2 weights.
-read_preprint_filtered <- function(path = "./data/preprint data/simulation-summary-filtered.csv") {
-  read.csv(path) %>%
-    mutate(nb.isselective = if_else(nb.selective == "selective", 1, 0))
-}
-
-
 # spec checks (A7b, 27 Oct 2026) ----
 #
 # Three numbers the manuscript printed without a scripted source, now targets
@@ -685,7 +784,7 @@ pre_homophily_by_s <- function(data) {
 # gamma x d and gamma x omega: (i) s x alpha as the only interaction with s,
 # (ii) s x alpha together with s x omega and s x N. b, SE and p of s x alpha.
 S_ALPHA_LINEAR_TERMS <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma", "nb.sigma",
-                          "nb.alpha:nb.gamma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
+                          sub(ALPHA_SPLINE, "nb.alpha", STRUCTURAL, fixed = TRUE))
 
 s_alpha_linear_check <- function(data) {
   specs <- list("(i) s x alpha the only interaction with s" = "nb.isselective:nb.alpha",

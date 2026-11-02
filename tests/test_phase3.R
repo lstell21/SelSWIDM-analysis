@@ -172,4 +172,16 @@ pc <- paired_comparison(big)
 check("paired_comparison(): compare_groups() runs once both conditions have >= 8 runs",
       !is.null(pc$compare_groups))
 
+cat("\n## A13: paired start of the re-run's paired batch\n")
+check("check_paired_start(): NULL without data or without the column (the manuscript's batch)",
+      is.null(check_paired_start(NULL)) && is.null(check_paired_start(big)))
+check("... counts the pairs when every one starts identical (true/TRUE)",
+      identical(check_paired_start(data.frame(paired.start.identical = c("true", "true", TRUE))),
+                data.frame(pairs = 3L, identical = 3L)))
+check_error("... stops if one pair does not", check_paired_start(data.frame(paired.start.identical = c("true", "false"))),
+            "not true in 1 of 2")
+check("the manuscript's data set and paths are the default; the re-run reads data/rerun/<batch>/",
+      DATA_SET == "manuscript" && DESIGNS$main$split == "./data/split" && DESIGNS$w0$split == "./data/runB/merged" &&
+        DATA_ROOTS$rerun$p3[["root"]] == "./data/rerun/paired/" && SS_DATA_COMPLETE_PATH == "./data/simulation-summary-complete.csv")
+
 done()

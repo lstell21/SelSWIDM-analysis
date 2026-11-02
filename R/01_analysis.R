@@ -251,10 +251,14 @@ plot_violin <- function(df, x_var, y_var, x_name, y_name, show_p = TRUE, wrap_va
 }
 
 # Creates marginal effects plots for interaction effects of regression models
+#   shade_from, shade_to: the shaded alpha region (exclusion_shade())
+#   ci: "ggpredict" (its own intervals) or "draws": the central 95 % of the
+#       curve over AME_B draws of the coefficients, as for the effects in pp
+#       (predict_draws_ci(); Figure 3, A13). The curves are the same either way.
 plot_marginal_effects <- function(model, pred, mod, mod_bins, labels,
-                                  shade_from = NULL) {
+                                  shade_from = NULL, shade_to = Inf, ci = "ggpredict") {
 
-  # data preparations  
+  # data preparations
   predicted_data <- ggpredict(
     model,
     terms = c(
@@ -262,7 +266,19 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, labels,
       paste0(mod, " [", paste(mod_bins, collapse = ","), "]")   # use custom bin
     )
   )
-  
+  if (ci == "draws") {
+    grid <- data.frame(attr(predicted_data, "constant.values"))
+    grid <- grid[rep(1, nrow(predicted_data)), , drop = FALSE]
+    grid[[pred]] <- predicted_data$x
+    grid[[mod]] <- as.numeric(as.character(predicted_data$group))
+    band <- predict_draws_ci(model, grid)
+    if (max(abs(band$fit - predicted_data$predicted)) > 1e-8) {
+      stop("plot_marginal_effects: the draws' curve differs from ggpredict()'s", call. = FALSE)
+    }
+    predicted_data$conf.low  <- band$lo
+    predicted_data$conf.high <- band$hi
+  }
+
   # colour-blind safe sequential colours anchored on the moderator's values
   # (R/00_theme.R): gamma in plasma and N in viridis, the same value in the same
   # colour in every figure. (Before 27 Oct 2026 the colours came from a
@@ -278,7 +294,7 @@ plot_marginal_effects <- function(model, pred, mod, mod_bins, labels,
   if (!is.null(shade_from)) {
     # above shade_from the connectivity exclusion removes many runs, so the
     # curves there rest on fewer, selected networks
-    p <- p + exclusion_shade(shade_from)
+    p <- p + exclusion_shade(shade_from, shade_to)
   }
   p <- p +
     geom_ribbon(aes(ymin = conf.low, ymax = conf.high, fill = group), alpha = FIG_CI_ALPHA, color = NA) +

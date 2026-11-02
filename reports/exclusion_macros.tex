@@ -4,6 +4,9 @@
 % bins a0 = alpha [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]. One decimal (sprintf %.1f), no % sign.
 % Keys above09-s11-<gamma band>, above09-fig4-<gamma band> and the totals above09-s11, above09-fig4:
 % connected runs with alpha > 0.9, which the alpha bins of Figures S11 and 4 leave out, in \num{}.
+% Keys shade-<batch>, shade-end-<batch> (main, w0, paired): the shaded alpha region of Figures 3, 4 and S11
+% (from the first 0.1 bin with more than 5 % excluded to the end of the alpha bins, one decimal);
+% shade-share-<batch>, shade-below-<batch>: the exclusion share of that bin and of the bin below it.
 % \excl{key}: the value. An unknown key prints ??key?? and warns.
 \providecommand{\excl}[1]{\ifcsname excl@#1\endcsname\csname excl@#1\endcsname\else\textbf{??#1??}\PackageWarning{exclusion_macros}{Unknown exclusion key `#1'}\fi}
 
@@ -69,3 +72,15 @@
 \expandafter\def\csname excl@above09-fig4-0.175-0.200\endcsname{\num{7}}
 \expandafter\def\csname excl@above09-s11\endcsname{\num{49}}
 \expandafter\def\csname excl@above09-fig4\endcsname{\num{42}}
+\expandafter\def\csname excl@shade-main\endcsname{0.6}
+\expandafter\def\csname excl@shade-w0\endcsname{0.6}
+\expandafter\def\csname excl@shade-paired\endcsname{0.6}
+\expandafter\def\csname excl@shade-end-main\endcsname{0.9}
+\expandafter\def\csname excl@shade-end-w0\endcsname{0.9}
+\expandafter\def\csname excl@shade-end-paired\endcsname{0.9}
+\expandafter\def\csname excl@shade-share-main\endcsname{27.2}
+\expandafter\def\csname excl@shade-share-w0\endcsname{11.1}
+\expandafter\def\csname excl@shade-share-paired\endcsname{27.9}
+\expandafter\def\csname excl@shade-below-main\endcsname{2.8}
+\expandafter\def\csname excl@shade-below-w0\endcsname{0.5}
+\expandafter\def\csname excl@shade-below-paired\endcsname{2.5}

@@ -159,7 +159,10 @@ list(
   ### clustering x infectivity ----
   tar_target(
     plot_c3_me_03,
-    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.alpha", shade_from = 0.5, 
+    test_c3$models[["model7"]] %>% plot_marginal_effects(pred = "nb.alpha",
+                                                         shade_from = shade_of(shading, "main")[["from"]],
+                                                         shade_to = shade_of(shading, "main")[["to"]],
+                                                         ci = "draws",   # Figure 3 (A13)
                                                          mod = "nb.gamma",
                                                          mod_bins = seq(0.1, 0.4, 0.05),
                                                          labels = list("x" = FIG_LABELS$alpha_2l,
@@ -550,7 +553,10 @@ list(
   ),
   tar_target(
     plot_w0_c3_me_03,
-    test_c3_w0$models[["model2"]] %>% plot_marginal_effects(pred = "nb.alpha", shade_from = 0.5,
+    test_c3_w0$models[["model2"]] %>% plot_marginal_effects(pred = "nb.alpha",
+                                                            shade_from = shade_of(shading, "w0")[["from"]],
+                                                            shade_to = shade_of(shading, "w0")[["to"]],
+                                                            ci = "draws",   # Figure 3 (A13)
                                                             mod = "nb.gamma",
                                                             mod_bins = seq(0.1, 0.4, 0.05),
                                                             labels = list("x" = FIG_LABELS$alpha_2l,
@@ -607,15 +613,6 @@ list(
     omega_zero_endpoint(ss_data_w0_filtered %>% as_proportion())
   ),
   tar_target(
-    preprint_file,
-    "./data/preprint data/simulation-summary-filtered.csv",
-    format = "file"
-  ),
-  tar_target(
-    gradient_preprint,
-    omega_gradient(read_preprint_filtered(preprint_file) %>% as_proportion(), dvar = "nb.d1")
-  ),
-  tar_target(
     exclusion_by_omega,
     exclusion_balance(ss_data_complete, "nb.omega", OMEGA_BANDS, OMEGA_BAND_LABELS)
   ),
@@ -632,9 +629,19 @@ list(
     rbind(alpha_above_last_bin(ss_data_filtered, seq(0.10, 0.35, 0.05), 0.05, "Figure S11"),
           alpha_above_last_bin(ss_data_p3_filtered, P3_GAMMAS, P3_GAMMA_W, "Figure 4"))
   ),
+  # where the alpha bins and the shading end, per batch (alpha_bin_end()), and
+  # the shaded region of Figures 3, 4 and S11 (shading_bounds(), rule of 1 Nov)
+  tar_target(
+    alpha_ends,
+    unlist(lapply(Filter(Negate(is.null), list(main = ss_data_complete, w0 = ss_data_w0_complete,
+                                               paired = ss_data_p3_complete)),
+                  function(d) alpha_bin_end(d$nb.alpha)))
+  ),
+  tar_target(shading, shading_bounds(exclusion_by_alpha, alpha_ends)),
   tar_target(exclusion_csv, write_exclusion_csv(exclusion_by_alpha, "reports/exclusion_by_alpha.csv"),
              format = "file"),
-  tar_target(exclusion_macros, write_exclusion_macros(exclusion_by_alpha, alpha_above_09, "reports/exclusion_macros.tex"),
+  tar_target(exclusion_macros,
+             write_exclusion_macros(exclusion_by_alpha, alpha_above_09, shading, "reports/exclusion_macros.tex"),
              format = "file"),
   tar_target(exclusion_table, write_exclusion_table(exclusion_by_alpha, "reports/exclusion_by_alpha_table.tex"),
              format = "file"),
@@ -648,7 +655,7 @@ list(
   ),
   tar_target(
     alpha_bins,
-    alpha_bins_by_gamma(ss_data_filtered %>% as_proportion())
+    alpha_bins_by_gamma(ss_data_filtered %>% as_proportion(), alpha_end = alpha_ends[["main"]])
   ),
   tar_target(
     plot_c2_omega_gradient,
@@ -659,18 +666,15 @@ list(
     plot_c2_omega_gradient %>% export_plots("c2_2_omega_gradient", FIG_W_FULL, fig_px(65))
   ),
   tar_target(
-    plot_app_omega_gradient_replication,
-    plot_omega_gradient_replication(gradient_main, gradient_preprint)
-  ),
-  tar_target(
-    export_plot_app_omega_gradient_replication,
-    plot_app_omega_gradient_replication %>%
-      export_plots("b41_omega_gradient_replication", FIG_W_FULL, fig_px(65), is_appendix = TRUE)
-  ),
-  tar_target(
     plot_app_alpha_bins,
-    plot_alpha_bins_by_gamma(alpha_bins)
+    plot_alpha_bins_by_gamma(alpha_bins, shade = shade_of(shading, "main"))
   ),
+  # Q1 option B: the structural screen (rule fixed 30 Oct), reported on every
+  # data set; the specifications use it only with structural_terms = "screen"
+  tar_target(structural_screen_main, structural_screen(ss_data_filtered %>% as_proportion())),
+  tar_target(structural_screen_csv, write_structural_screen(structural_screen_main, STRUCTURAL_SCREEN_FILE),
+             format = "file"),
+  tar_target(check_structural, check_structural_terms(structural_screen_main)),
   tar_target(
     export_plot_app_alpha_bins,
     plot_app_alpha_bins %>% export_plots("b51_alpha_bins_by_gamma", FIG_W_FULL, fig_px(65), is_appendix = TRUE)
@@ -760,6 +764,8 @@ list(
     rs_data_p3_filtered,
     read_rs_data_p3(manifest_p3)
   ),
+  # the re-run's paired batch: both arms start from the identical network in every pair
+  tar_target(check_paired_start_p3, check_paired_start(ss_data_p3_complete)),
   ## the three the Phase 3 subsection depends on ----
   tar_target(
     paired_p3,
@@ -771,11 +777,11 @@ list(
   ),
   tar_target(
     alpha_bins_p3,
-    alpha_bins_both_arms(ss_data_p3_filtered)
+    alpha_bins_both_arms(ss_data_p3_filtered, alpha_ends[["paired"]])
   ),
   tar_target(
     plot_alpha_bins_p3,
-    plot_alpha_bins_both_arms(alpha_bins_p3)
+    plot_alpha_bins_both_arms(alpha_bins_p3, shade_of(shading, "paired"))
   ),
   tar_target(
     export_plot_alpha_bins_p3,
@@ -889,12 +895,8 @@ list(
     ame_phase3(ss_data_p3_filtered, omega_gradient_p3, placebo_p3)
   ),
   tar_target(
-    ame_pp_preprint,
-    ame_preprint(read_preprint_filtered(preprint_file) %>% as_proportion(), gradient_preprint)
-  ),
-  tar_target(
     ame_pp_table,
-    ame_table(AME_INVENTORY, AME_PREVIOUS, ame_pp_main, ame_pp_omega0, ame_pp_phase3, ame_pp_preprint)
+    ame_table(AME_INVENTORY, AME_PREVIOUS, ame_pp_main, ame_pp_omega0, ame_pp_phase3)
   ),
   tar_target(
     ame_pp_csv,
@@ -923,16 +925,6 @@ list(
   tar_target(
     export_plot_c2_twopart_pp,
     plot_c2_twopart_pp %>% export_plots("c2_3_twopart_pp", FIG_W_FULL, fig_px(65))
-  ),
-  # pp version of the Appendix B replication figure, to match the main-text gradient in pp
-  tar_target(
-    plot_app_omega_gradient_replication_pp,
-    plot_omega_gradient_replication_pp(ame_pp_main, ame_pp_preprint)
-  ),
-  tar_target(
-    export_plot_app_omega_gradient_replication_pp,
-    plot_app_omega_gradient_replication_pp %>%
-      export_plots("b41_omega_gradient_replication_pp", FIG_W_FULL, fig_px(65), is_appendix = TRUE)
   ),
 
 

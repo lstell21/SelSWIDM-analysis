@@ -77,6 +77,21 @@ read_rs_data_p3 <- function(manifest) {
   read_rs_data_design("p3", TRUE) %>% add_phase_time()
 }
 
+# The re-run's paired batch records whether the adapting arm started from the
+# network the frozen arm started from (paired.start.identical; simulation
+# 051d8a5, 30 Oct). It must be true in every pair, connected or not; stops
+# otherwise. NULL when the batch has no such column (the manuscript's paired
+# batch predates it).
+check_paired_start <- function(ss_complete) {
+  if (is.null(ss_complete) || !"paired.start.identical" %in% names(ss_complete)) return(NULL)
+  ok <- tolower(as.character(ss_complete$paired.start.identical)) == "true"
+  if (!all(ok)) {
+    stop("paired batch: paired.start.identical is not true in ", sum(!ok), " of ", length(ok), " pairs",
+         call. = FALSE)
+  }
+  data.frame(pairs = length(ok), identical = sum(ok))
+}
+
 
 # layout integrity ----
 
@@ -239,11 +254,11 @@ placebo_static_arm <- function(ss) {
 # contact reduction, in 0.05-wide gamma bands (s is constant within each fit,
 # so it is dropped from the covariates). Shows whether the peak needs
 # selective sorting.
-alpha_bins_both_arms <- function(ss) {
+alpha_bins_both_arms <- function(ss, alpha_end = alpha_bin_end(ss$nb.alpha)) {
   if (!p3_enough(ss, "alpha_bins_p3")) return(NULL)
   d <- ss %>% as_proportion()
   arm <- function(resp, label) {
-    alpha_bins_by_gamma(d, gammas = P3_GAMMAS, width = P3_GAMMA_W, response = resp) %>%
+    alpha_bins_by_gamma(d, gammas = P3_GAMMAS, width = P3_GAMMA_W, response = resp, alpha_end = alpha_end) %>%
       mutate(arm = label)
   }
   bins <- rbind(arm("net.static.pct.rec", "static"), arm("net.dynamic.pct.rec", "dynamic"))
@@ -255,7 +270,8 @@ alpha_bins_both_arms <- function(ss) {
   by_condition <- do.call(rbind, lapply(c("random", "selective"), function(cond) {
     alpha_bins_by_gamma(d %>% filter(nb.selective == cond), gammas = c(0.10, 0.15), width = 0.05,
                         response = "net.dynamic.pct.rec",
-                        covariates = c("nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma")) %>%
+                        covariates = c("nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma"),
+                        alpha_end = alpha_end) %>%
       mutate(nb.selective = cond)
   }))
   list(bins = bins, difference = diff, by_condition = as.data.frame(by_condition))
@@ -425,8 +441,8 @@ export_plots_if <- function(plot, name, width, height, is_appendix = FALSE) {
   export_plots(plot, name, width, height, is_appendix)
 }
 
-plot_alpha_bins_both_arms <- function(alpha_bins) {
+plot_alpha_bins_both_arms <- function(alpha_bins, shade = c(EXCLUSION_ALPHA_FROM, Inf)) {
   if (is.null(alpha_bins)) return(NULL)
   # gamma 0.10-0.20 only: the palette spread over the four bands (R/00_theme.R, scale_gamma())
-  plot_alpha_bins_by_gamma(alpha_bins$bins, anchored_gamma = FALSE)
+  plot_alpha_bins_by_gamma(alpha_bins$bins, anchored_gamma = FALSE, shade = shade)
 }

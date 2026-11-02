@@ -26,9 +26,8 @@ AME_SEED <- 20261022
 AME_PARTS <- c(final = "final size", takeoff = "take-off probability",
                conditional = "final size given take-off")
 
-# alpha_stratified_s()'s specification (alpha linear within the band)
-ALPHA_STRATUM_TERMS <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma",
-                         "nb.sigma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
+# alpha_stratified_s()'s specification (alpha linear within the band):
+# ALPHA_STRATUM_TERMS, R/03_specification.R
 
 
 # core ----
@@ -65,6 +64,18 @@ ame_s <- function(fit, set = list(), at_means = FALSE, seed = AME_SEED, B = AME_
                     lo = ci[1], hi = ci[2], n = nrow(data))
   attr(out, "sims") <- sims
   out
+}
+
+# A predicted curve with its 95 % band from the same B draws of the
+# coefficients as ame_s(): fit = plogis(x'b_hat), lo/hi = central 95 % of
+# plogis(x'b) over the draws (Figure 3, A13). newdata holds every predictor.
+predict_draws_ci <- function(fit, newdata, seed = AME_SEED, B = AME_B) {
+  x <- ame_matrix(fit, newdata)
+  set.seed(seed)
+  draws <- t(MASS::mvrnorm(B, coef(fit), vcov(fit)))
+  p <- plogis(x %*% draws)
+  q <- apply(p, 1, quantile, probs = c(0.025, 0.975), names = FALSE)
+  data.frame(fit = plogis(drop(x %*% coef(fit))), lo = q[1, ], hi = q[2, ])
 }
 
 # One result row, keyed for AME_INVENTORY (the draws stay attached).
@@ -234,15 +245,6 @@ ame_phase3 <- function(ss, gradient_p3, placebo) {
   ame_rows(bands, pl)
 }
 
-# The earlier, independent batch (Appendix B): bands and pooled, with nb.d1.
-ame_preprint <- function(data, gradient) {
-  terms <- gsub("nb.d", "nb.d1", STRATUM_TERMS, fixed = TRUE)
-  out <- ame_omega_bands(data, "preprint", terms = terms, parts = "final")
-  check_same_b(out$b_model[out$scope %in% OMEGA_BAND_LABELS], gradient$bands$estimate, "gradient_preprint")
-  check_same_b(out$b_model[out$scope == "pooled"], gradient$pooled, "gradient_preprint (pooled)")
-  out
-}
-
 
 # the manuscript's statements ----
 
@@ -305,9 +307,7 @@ AME_INVENTORY <- tibble::tribble(
   "60_results.tex:439", "paired batch, adapting runs, omega >= 0.85", "-0.129", "phase3 adapting | > 0.85 | final", "p3-w6", "omega_gradient_p3",
   "60_results.tex:440", "paired batch, adapting runs, omega < 0.05", "-0.085", "phase3 adapting | < 0.05 | final", "p3-w1", "omega_gradient_p3",
   "60_results.tex:440", "paired batch, adapting runs, 0.05 <= omega < 0.15", "0.089", "phase3 adapting | 0.05-0.15 | final", "p3-w2", "omega_gradient_p3",
-  "APP_B_additional-results.tex:162", "pooled estimate, batch reported in the main text", "-0.081", "main | pooled | final", "fs-pooled", "gradient_main",
-  "APP_B_additional-results.tex:162", "pooled estimate, earlier batch", "-0.079", "preprint | pooled | final", "pre-pooled", "gradient_preprint",
-  "APP_B_additional-results.tex:163", "earlier batch, 0.05 <= omega < 0.15", "0.026", "preprint | 0.05-0.15 | final", "pre-w2", "gradient_preprint"
+  "APP_B_additional-results.tex:162", "pooled estimate, batch reported in the main text", "-0.081", "main | pooled | final", "fs-pooled", "gradient_main"
 )
 
 # The values statements had before the one-AME convention, kept for comparison
@@ -448,14 +448,22 @@ TWOPART_TITLES <- c(final       = "Final size (% infected),\nall runs",
                     takeoff     = "Take-off\nprobability (%)",
                     conditional = "Final size (% infected),\noutbreaks that took off")
 TWOPART_Y      <- "Effect of contact selection\n(percentage points)"
+# In each panel a dashed line at the omega = 0 batch's estimate, so that the
+# main design's bands can be read against it (Hendrik, 30 Oct; A13)
+TWOPART_REF_LABEL <- "ω = 0 batch"
 
 plot_twopart_pp <- function(ame_main, ame_w0) {
   d <- ame_band_data(ame_main, ame_w0)
   d$band <- factor(d$scope, levels = c("omega = 0", OMEGA_BAND_LABELS),
                    labels = c("ω = 0", OMEGA_BAND_DISPLAY))   # the same labels as before, now from one constant
   d$part <- factor(d$part, levels = names(TWOPART_TITLES), labels = TWOPART_TITLES)
+  ref <- d[d$scope == "omega = 0", c("part", "ame_pp")]
   ggplot(d, aes(band, ame_pp, colour = design)) +
     geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_hline(data = ref, aes(yintercept = ame_pp), colour = PAL_DESIGN[["comparison"]],
+               linetype = "dashed", linewidth = FIG_BAR_LINEWIDTH) +
+    geom_text(data = ref, aes(x = Inf, y = ame_pp), label = TWOPART_REF_LABEL, inherit.aes = FALSE,
+              hjust = 1.05, vjust = -0.5, size = FIG_LABEL_SIZE, colour = PAL_DESIGN[["comparison"]]) +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = FIG_BAR_LINEWIDTH) +
     geom_point(size = FIG_ESTIMATE_SIZE) +
     facet_wrap(~ part, nrow = 1) +
@@ -464,31 +472,4 @@ plot_twopart_pp <- function(ame_main, ame_w0) {
     # seven band labels per panel collide at the theme size: angled, not shrunk;
     # facet titles at the theme's text size (A7b) are now theme_selcor()'s default
     theme(axis.text.x = element_text(angle = 45, hjust = 1), strip.clip = "off")
-}
-
-# Appendix B replication figure in pp: as plot_omega_gradient_replication(),
-# with the axis and intervals of plot_omega_gradient_pp().
-plot_omega_gradient_replication_pp <- function(ame_main, ame_preprint) {
-  pick <- function(d, label) {
-    d <- d[d$scope %in% OMEGA_BAND_LABELS & d$part == "final", c("scope", "ame_pp", "lo", "hi", "n")]
-    if (!setequal(d$scope, OMEGA_BAND_LABELS) || nrow(d) != length(OMEGA_BAND_LABELS)) {
-      stop("plot_omega_gradient_replication_pp: ", label, " does not hold all six omega bands", call. = FALSE)
-    }
-    cbind(d, data = label)
-  }
-  # legend: each batch with its number of runs, summed over the six band fits (A7b);
-  # on two lines, so that the band labels keep room to stand upright
-  runs <- function(a) sum(a$n[a$scope %in% OMEGA_BAND_LABELS & a$part == "final"])
-  batches <- sub(" (", "\n(", c(batch_label("main design", runs(ame_main)),
-                                batch_label("earlier batch", runs(ame_preprint))), fixed = TRUE)
-  d <- rbind(pick(ame_main, batches[1]), pick(ame_preprint, batches[2]))
-  d$data <- factor(d$data, levels = batches)
-  d$band <- factor(d$scope, levels = OMEGA_BAND_LABELS, labels = OMEGA_BAND_DISPLAY)
-  ggplot(d, aes(band, ame_pp, colour = data, group = data)) +
-    geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
-    geom_line(position = position_dodge(0.3), alpha = 0.6, linewidth = FIG_BAR_LINEWIDTH) +
-    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.13, position = position_dodge(0.3),
-                  linewidth = FIG_BAR_LINEWIDTH) +
-    geom_point(position = position_dodge(0.3), size = FIG_ESTIMATE_SIZE) +
-    pp_figure_look("Batch")
 }
