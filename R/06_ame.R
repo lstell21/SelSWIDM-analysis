@@ -203,7 +203,7 @@ ame_main <- function(data, test_c3, gradient, twopart, s_by_alpha, main_reduced)
   ame_rows(bands, model_rows, alpha_rows, reduced_rows, at_means_rows)
 }
 
-# Design without baseline homophily: the endpoint fitted with the within-band
+# Design without pre-existing homophily: the endpoint fitted with the within-band
 # specification (three parts), Model 1 and Model 2 of Table 4 (test_c3_w0),
 # Model 2 at gamma = 0.10 and 0.40, and at average infectivity (A4's value for
 # lines 56 and 360, kept in AME_PREVIOUS since A5).

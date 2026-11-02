@@ -492,7 +492,7 @@ list(
     read_rs_data_design("w0", TRUE)
   ),
 
-  ## C1 without baseline homophily: is homophily generated at all? ----
+  ## C1 without pre-existing homophily: is homophily generated at all? ----
   tar_target(
     test_c1_w0,
     compare_groups(
@@ -501,7 +501,7 @@ list(
       is_correlation = TRUE
     )
   ),
-  ## C2 without baseline homophily: does it reduce outbreak size? ----
+  ## C2 without pre-existing homophily: does it reduce outbreak size? ----
   tar_target(
     test_c2_w0,
     compare_groups(
