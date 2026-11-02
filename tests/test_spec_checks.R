@@ -83,14 +83,24 @@ check_error("check_structural_terms(): with \"screen\", terms that differ from t
             check_structural_terms(ss, mode = "screen", in_use = STRUCTURAL_FIXED4), "differ from the screen")
 check("... and the screen's own terms pass",
       nrow(check_structural_terms(ss, mode = "screen", in_use = "nb.d:nb.gamma")) == 1)
-check("alpha_bin_end(): the largest 0.1 multiple not above max(alpha)",
-      identical(c(alpha_bin_end(c(0.2, 0.9999986)), alpha_bin_end(0.9), alpha_bin_end(0.89995), alpha_bin_end(1)),
-                c(0.9, 0.9, 0.8, 1)))
+check("alpha_bin_end(): max(alpha) rounded to 0.1, at most 0.9 (option b, 2 Nov)",
+      isTRUE(all.equal(c(alpha_bin_end(c(0.2, 0.9999)), alpha_bin_end(c(0.2, 0.8999)), alpha_bin_end(c(0.2, 0.6999)),
+                         alpha_bin_end(c(0.2, 0.8499))),
+                       c(0.9, 0.9, 0.7, 0.8))))
 tb <- data.frame(batch = "b", alpha_from = head(EXCLUSION_ALPHA_BREAKS, -1), excluded_pct = c(0, 0, 0, 0, 0, 2, 6, 40, 30, 99))
+tb <- rbind(tb, transform(tb, batch = "t", excluded_pct = c(0, 0, 0, 0, 0, 0, 3, 9, 6, 98)))
 sh <- shading_bounds(tb, c(b = 0.9))
-check("shading_bounds(): from the first bin above 5 % to the end, with that bin's share and the one below",
-      sh$from == 0.6 && sh$to == 0.9 && sh$share_from == 6 && sh$share_below == 2 &&
-        identical(unname(shade_of(sh, "b")), c(0.6, 0.9)))
+check("shading_bounds(): from the first bin above 5 % to the panel edge (to = Inf), with that bin's share and the one below",
+      identical(sh$batch, c("b", "t")) && identical(sh$from, c(0.6, 0.7)) && all(sh$to == Inf) &&
+        sh$share_from[1] == 6 && sh$share_below[1] == 2 && identical(unname(shade_of(sh, "b")), c(0.6, Inf)))
+check("... end = alpha_bin_end() for batches with alpha bins, NA otherwise; shade-end keys only for those",
+      identical(sh$end, c(0.9, NA)) &&
+        { f <- tempfile(fileext = ".tex")
+          write_exclusion_macros(transform(tb, bin = EXCLUSION_BINS), NULL, sh, f)
+          m <- readLines(f)
+          has <- function(key, value) any(grepl(sprintf("excl@%s\\endcsname{%s}", key, value), m, fixed = TRUE))
+          has("shade-end-b", "0.9") && !any(grepl("shade-end-t", m, fixed = TRUE)) && has("shade-t", "0.7") &&
+            has("shade-share-t", "9.0") && has("shade-below-t", "3.0") })
 check_error("... stops if no bin exceeds 5 %", shading_bounds(transform(tb, excluded_pct = 1), c(b = 0.9)), "exceeds")
 
 
@@ -126,9 +136,23 @@ if (is.null(got)) {
   check(sprintf("structural screen on the main design: 15 candidates, admitted: %s",
                 paste(got$screen$candidate[got$screen$admitted], collapse = ", ")),
         nrow(got$screen) == 15 && identical(read.csv(STRUCTURAL_SCREEN_FILE)$term, got$screen$term))
-  check(sprintf("alpha bins end at %s; shading from %s", paste(got$ends, collapse = ", "),
-                paste(got$shading$from, collapse = ", ")),
-        all(got$ends == 0.9) && setequal(got$shading$batch, c("main", "w0", "paired")))
+  check(sprintf("alpha bins end at %s; shading from %s (%s), to the panel edge", paste(got$ends, collapse = ", "),
+                paste(got$shading$from, collapse = ", "), paste(got$shading$batch, collapse = ", ")),
+        all(got$ends == 0.9) && setequal(got$shading$batch, names(EXCLUSION_BATCHES)) && all(got$shading$to == Inf) &&
+          identical(got$shading$end, unname(got$ends[got$shading$batch])))
+  # the start of the shading in the mechanism figures: tie1 by the rule, from exclusion_by_alpha
+  ex <- tar_read(exclusion_by_alpha)
+  t1 <- ex[ex$batch == "tie1", ]
+  rect_xmin <- function(p) unname(unlist(lapply(p$layers, function(l) if (class(l$geom)[1] == "GeomRect") l$data$xmin)))
+  h2 <- tryCatch(tar_read(plot_mech_h2), error = function(e) NULL)
+  h3 <- tryCatch(tar_read(plot_mech_h3), error = function(e) NULL)
+  if (!is.null(h2) && !is.null(h3)) {
+    from <- t1$alpha_from[which(t1$excluded_pct > SHADE_MIN_PCT)[1]]
+    check(sprintf("mechanism figures H2 and H3 (both panels) shaded from %.1f, the first tie1 bin above 5 %% in exclusion_by_alpha",
+                  from),
+          identical(c(rect_xmin(h2), rect_xmin(h3[[1]]), rect_xmin(h3[[2]])), rep(from, 3)) &&
+            from == got$shading$from[got$shading$batch == "tie1"])
+  }
 }
 
 done()

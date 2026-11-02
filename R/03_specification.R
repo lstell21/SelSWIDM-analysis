@@ -378,23 +378,28 @@ exclusion_alpha_bins <- function(batches) {
 }
 
 # Where the alpha bins of the binned analyses (alpha_bins_by_gamma(): Figures
-# S11 and 4) and the shading of Figures 3, 4 and S11 end (A13, 30 Oct): the
-# largest 0.1 multiple not above max(nb.alpha) of the batch, 0.9 for the
-# current batches. A narrower alpha range then needs no code change.
-alpha_bin_end <- function(alpha) floor(max(alpha) * 10 + 1e-9) / 10
+# S11 and 4) end (option b, Leonard 2 Nov): max(nb.alpha) of the batch rounded
+# to 0.1, at most 0.9 (above 0.9 too few networks stay connected). 0.9 for the
+# current batches (max about 0.9999) and for alpha ~ U[0, 0.9]; 0.7 for
+# alpha ~ U[0, 0.7]. A narrower alpha range then needs no code change.
+alpha_bin_end <- function(alpha) min(0.9, round(max(alpha), 1))
 
-# The shaded region of Figures 3, 4 and S11 (rule fixed 1 Nov, before any
-# re-run data): from the lower edge of the first 0.1 bin whose exclusion share
-# in that batch exceeds 5 %, to alpha_bin_end() of the batch. share_from and
+# The shaded region of every shaded alpha figure: Figures 3, 4, S11 and the
+# mechanism figures (rule fixed 1 Nov, before any re-run data; to the panel
+# edge, option b of 2 Nov): from the lower edge of the first 0.1 bin whose
+# exclusion share in that batch exceeds 5 %, to the right edge of the panel
+# (to = Inf). end: alpha_bin_end() of the batch, where its alpha bins stop (NA
+# for batches without binned figures, i.e. not in `ends`). share_from and
 # share_below: the exclusion shares of that bin and of the bin below it.
 SHADE_MIN_PCT <- 5
 
-shading_bounds <- function(tab, ends) {
-  do.call(rbind, lapply(names(ends), function(b) {
+shading_bounds <- function(tab, ends, batches = unique(tab$batch)) {
+  do.call(rbind, lapply(batches, function(b) {
     d <- tab[tab$batch == b, ]
     i <- which(d$excluded_pct > SHADE_MIN_PCT)[1]
     if (is.na(i)) stop("shading: no alpha bin of batch ", b, " exceeds ", SHADE_MIN_PCT, " % excluded", call. = FALSE)
-    data.frame(batch = b, from = d$alpha_from[i], to = ends[[b]], share_from = d$excluded_pct[i],
+    data.frame(batch = b, from = d$alpha_from[i], to = Inf,
+               end = if (b %in% names(ends)) ends[[b]] else NA_real_, share_from = d$excluded_pct[i],
                share_below = if (i > 1) d$excluded_pct[i - 1] else NA_real_)
   }))
 }
@@ -442,9 +447,10 @@ write_exclusion_macros <- function(tab, above, shading = NULL, path = "reports/e
                        paste0("above09-", unique(key))))
   }
   if (!is.null(shading)) {
+    ends <- shading[!is.na(shading$end), ]
     vals <- c(vals,
               setNames(sprintf("%.1f", shading$from), paste0("shade-", shading$batch)),
-              setNames(sprintf("%.1f", shading$to), paste0("shade-end-", shading$batch)),
+              setNames(sprintf("%.1f", ends$end), paste0("shade-end-", ends$batch)),
               setNames(sprintf("%.1f", shading$share_from), paste0("shade-share-", shading$batch)),
               setNames(sprintf("%.1f", shading$share_below), paste0("shade-below-", shading$batch)))
   }
@@ -456,8 +462,9 @@ write_exclusion_macros <- function(tab, above, shading = NULL, path = "reports/e
     "% bins a0 = alpha [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]. One decimal (sprintf %.1f), no % sign.",
     "% Keys above09-s11-<gamma band>, above09-fig4-<gamma band> and the totals above09-s11, above09-fig4:",
     "% connected runs with alpha > 0.9, which the alpha bins of Figures S11 and 4 leave out, in \\num{}.",
-    "% Keys shade-<batch>, shade-end-<batch> (main, w0, paired): the shaded alpha region of Figures 3, 4 and S11",
-    "% (from the first 0.1 bin with more than 5 % excluded to the end of the alpha bins, one decimal);",
+    "% Keys shade-<batch> (main, w0, paired, tie1, tie2): where the shaded alpha region of Figures 3, 4, S11 and the",
+    "% mechanism figures (tie1) starts: the first 0.1 bin with more than 5 % excluded; it runs to the panel edge.",
+    "% shade-end-<batch> (main, w0, paired): where the alpha bins of Figures S11 and 4 end. One decimal.",
     "% shade-share-<batch>, shade-below-<batch>: the exclusion share of that bin and of the bin below it.",
     "% \\excl{key}: the value. An unknown key prints ??key?? and warns.",
     paste0("\\providecommand{\\excl}[1]{\\ifcsname excl@#1\\endcsname\\csname excl@#1\\endcsname",
@@ -532,7 +539,8 @@ s_alpha_restricted <- function(data, cut = 0.5) {
 # [0.10, 0.20] only and uses bands of 0.025); `response` is the outcome, as a
 # proportion. `covariates` are the linear adjustment terms (drop
 # nb.isselective when the data hold one condition only).
-# The bins end at `alpha_end` (alpha_bin_end(): 0.9 for the current batches).
+# The bins end at `alpha_end` (alpha_bin_end(): 0.9 for the current batches
+# and for alpha ~ U[0, 0.9]).
 alpha_bins_by_gamma <- function(data, gammas = seq(0.10, 0.35, 0.05), width = 0.05,
                                 response = "net.dynamic.pct.rec",
                                 covariates = c("nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.sigma", "nb.gamma"),
@@ -590,13 +598,14 @@ plot_omega_gradient <- function(gradient, endpoint) {
 # Colours: scale_gamma() (R/00_theme.R); `anchored_gamma = TRUE` gives each band
 # the colour of its midpoint on the main design's gamma scale, FALSE spreads
 # the palette over the bands shown (the 0.10-0.20 batches). Linetypes of the
-# arms fixed by name (LINETYPE_ARM).
-plot_alpha_bins_by_gamma <- function(bins, anchored_gamma = TRUE, shade = c(EXCLUSION_ALPHA_FROM, Inf)) {
+# arms fixed by name (LINETYPE_ARM). `shade`: c(from, to) of the batch
+# (shade_of(shading, batch)); NULL draws no shaded region.
+plot_alpha_bins_by_gamma <- function(bins, anchored_gamma = TRUE, shade = NULL) {
   bands <- if (is.factor(bins$gamma_band)) levels(droplevels(bins$gamma_band)) else
     sort(unique(as.character(bins$gamma_band)))
   ggplot(bins, aes(alpha, fit, colour = gamma_band, fill = gamma_band)) +
     (if ("arm" %in% names(bins)) aes(linetype = arm, group = interaction(gamma_band, arm))) +
-    exclusion_shade(shade[[1]], shade[[2]]) +
+    (if (!is.null(shade)) exclusion_shade(shade[[1]], shade[[2]])) +
     geom_ribbon(aes(ymin = lo, ymax = hi), alpha = FIG_CI_ALPHA, colour = NA) +
     geom_line(linewidth = FIG_LINEWIDTH) + geom_point(size = FIG_POINT_SIZE) +
     scale_gamma(bands, labels = band_display(bands), anchored = anchored_gamma) +

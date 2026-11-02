@@ -431,7 +431,9 @@ plot_mechanism_h1 <- function(h1) {
 # so that colours, alpha axis and the shaded exclusion region are the same and
 # the two figures can be read together. Run-level bootstrap CIs; alpha bins
 # with fewer than `min_runs` connected runs (pooled over gamma) are left out.
-plot_mechanism_h2 <- function(h2, min_runs = 30) {
+# `shade`: the shaded region of the first tie-level batch, by the rule of every
+# shaded figure (shade_of(shading, "tie1"), A13b); NULL draws none.
+plot_mechanism_h2 <- function(h2, shade = NULL, min_runs = 30) {
   if (is.null(h2)) return(NULL)
   keep <- as.character(h2$by_alpha$alpha_bin[h2$by_alpha$runs >= min_runs])
   dropped <- h2$by_alpha[h2$by_alpha$runs < min_runs, ]
@@ -443,7 +445,7 @@ plot_mechanism_h2 <- function(h2, min_runs = 30) {
                    paste(sub("^[\\[(]([^,]+),([^]]+)\\]$", "\\1-\\2", dropped$alpha_bin), collapse = ", "),
                    " (", paste(dropped$runs, collapse = ", "), " connected run",
                    if (sum(dropped$runs) == 1) "" else "s", ")."))
-  plot_alpha_bins_by_gamma(bins, anchored_gamma = FALSE) +   # the colours of Figure 6
+  plot_alpha_bins_by_gamma(bins, anchored_gamma = FALSE, shade = shade) +   # the colours of Figure 6
     labs(y = paste0("P(susceptible endpoint infected\nwithin ", h2$window, " rounds | protective cut)"),
          caption = note) +
     theme(plot.caption = element_text(size = 9, colour = "grey30"))
@@ -589,12 +591,12 @@ mechanism_h3 <- function(m, tx, B = MECH_BOOT, seed = 20261026) {
 # outbreak; new ties at the bottom, with the run-bootstrap CI of that part).
 # B: in take-off runs, the share of transmissions over new ties (all rounds;
 # outbreak rounds 1-10) and the share of new-tie transmissions whose tie had no
-# common neighbour when it formed.
-plot_mechanism_h3 <- function(h3, min_runs = 30) {
+# common neighbour when it formed. `shade`: as in plot_mechanism_h2().
+plot_mechanism_h3 <- function(h3, shade = NULL, min_runs = 30) {
   if (is.null(h3)) return(NULL)
   d <- h3$by_alpha[h3$by_alpha$runs >= min_runs, ]
   pal <- PAL_SHARE                      # viridis(3, begin = 0.2, end = 0.65), R/00_theme.R
-  shade <- exclusion_shade()
+  shade <- if (!is.null(shade)) exclusion_shade(shade[[1]], shade[[2]])
   x_title <- labs(x = FIG_LABELS$alpha)
   x_breaks <- scale_x_continuous(breaks = seq(0, 1, 0.25))   # the same alpha ticks in (a) and (b)
   look <- theme_selcor() + theme(legend.key.height = unit(1.8, "lines"))

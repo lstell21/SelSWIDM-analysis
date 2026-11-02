@@ -101,11 +101,11 @@ theme_selcor_panel_title <- function() {
 }
 
 # The region where the connectivity exclusion removes a growing share of
-# networks (alpha > 0.5), shaded the same way in every alpha figure. Figures
-# 3, 4 and S11 take `from` and `to` from the batch's exclusion shares
-# (shading_bounds(), R/03_specification.R; rule of 1 Nov).
-EXCLUSION_ALPHA_FROM <- 0.5
-exclusion_shade <- function(from = EXCLUSION_ALPHA_FROM, to = Inf) {
+# networks, shaded the same way in every alpha figure. Every shaded figure
+# takes `from` from its batch's exclusion shares and runs to the panel edge
+# (shading_bounds() and shade_of(), R/03_specification.R; rule of 1 Nov,
+# option b of 2 Nov).
+exclusion_shade <- function(from, to = Inf) {
   annotate("rect", xmin = from, xmax = to, ymin = -Inf, ymax = Inf, fill = "grey50", alpha = 0.08)
 }
 

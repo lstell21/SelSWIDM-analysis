@@ -629,8 +629,9 @@ list(
     rbind(alpha_above_last_bin(ss_data_filtered, seq(0.10, 0.35, 0.05), 0.05, "Figure S11"),
           alpha_above_last_bin(ss_data_p3_filtered, P3_GAMMAS, P3_GAMMA_W, "Figure 4"))
   ),
-  # where the alpha bins and the shading end, per batch (alpha_bin_end()), and
-  # the shaded region of Figures 3, 4 and S11 (shading_bounds(), rule of 1 Nov)
+  # where the alpha bins end, per batch (alpha_bin_end(), option b of 2 Nov),
+  # and the shaded region of every shaded figure: Figures 3, 4, S11 and the
+  # mechanism figures (shading_bounds(), rule of 1 Nov; to the panel edge)
   tar_target(
     alpha_ends,
     unlist(lapply(Filter(Negate(is.null), list(main = ss_data_complete, w0 = ss_data_w0_complete,
@@ -842,14 +843,14 @@ list(
   tar_target(mech_h1, mechanism_h1(mech_m2)),
   tar_target(mech_h2, mechanism_h2(mech_m1)),
   tar_target(plot_mech_h1, plot_mechanism_h1(mech_h1)),
-  tar_target(plot_mech_h2, plot_mechanism_h2(mech_h2)),
+  tar_target(plot_mech_h2, plot_mechanism_h2(mech_h2, shade_of(shading, "tie1"))),
   # same size as Figure 9 (p3_b51_alpha_bins_by_gamma), set at 0.8\textwidth in the manuscript
   tar_target(export_plot_mech_h1, plot_mech_h1 %>% export_plots_if("mech_h1_seeding", FIG_W_FULL, fig_px(62))),
   tar_target(export_plot_mech_h2, plot_mech_h2 %>% export_plots_if("mech_h2_protective_cuts", FIG_W_FULL, fig_px(62))),
   ## H3 new ties (A6, 26 Oct): criteria fixed in deck_src/H3_new_ties_criteria.md; see R/05_mechanism.R
   tar_target(mech_h3_tx, read_mechanism_h3("m1", manifest_m1)),
   tar_target(mech_h3, mechanism_h3(mech_m1, mech_h3_tx)),
-  tar_target(plot_mech_h3, plot_mechanism_h3(mech_h3)),
+  tar_target(plot_mech_h3, plot_mechanism_h3(mech_h3, shade_of(shading, "tie1"))),
   tar_target(export_plot_mech_h3, plot_mech_h3 %>% export_plots_if("mech_h3_new_ties", FIG_W_FULL, fig_px(70))),
   tar_target(export_plot_mech_h3_pdf, plot_mech_h3 %>% export_pdf_if("mech_h3_new_ties", FIG_W_FULL, fig_px(70))),
   # the manuscript's \mech{} macros (style of ame_pp_macros.tex)
