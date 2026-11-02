@@ -36,6 +36,21 @@ check("s x alpha: two specifications, b near the simulated -0.5 in both, SE and 
         grepl("only interaction", sa$subset[1]) && grepl("s x omega and s x N", sa$subset[2]))
 
 
+ex <- exclusion_alpha_bins(list(
+  b1 = data.frame(nb.alpha = c(0, 0.1, 0.15, 0.2, 0.95, 0.97), nb.isselective = c(0, 1, 0, 1, 0, 1),
+                  net.pathlength.pre.epidemic.av = c(3, 100, 3, 3, 150, 4)),
+  b2 = data.frame(nb.alpha = c(0.05, 0.99), nb.selective = c("selective", "random"),
+                  net.pathlength.pre.epidemic.av = c(2, 120)),
+  b3 = NULL))
+ex1 <- ex[ex$batch == "b1", ]
+check("exclusion by alpha: ten bins per batch, closed on the right, shares and gap selective - random in pp",
+      nrow(ex) == 20 && identical(unique(ex$batch), c("b1", "b2")) &&
+        identical(ex1$n[1:3], c(2L, 2L, 0L)) && ex1$excluded[1] == 1 && ex1$excluded_pct[1] == 50 &&
+        ex1$gap_pp[1] == 100 && ex1$excluded_pct[10] == 50 && ex1$gap_pp[10] == -100 &&
+        ex$excluded_pct[ex$batch == "b2"][10] == 100 &&
+        isTRUE(all.equal(exclusion_pool(ex, "b1")$excluded_pct[1], 25)))
+
+
 cat("\n## pipeline targets against the printed values\n")
 got <- tryCatch(list(ph = tar_read(w0_pre_homophily), sa = tar_read(s_alpha_spec_check),
                      tb = tar_read(takeoff_by_design)), error = function(e) NULL)
@@ -50,6 +65,15 @@ if (is.null(got)) {
   check("take-off table: both designs and the two differences", nrow(got$tb) == 6)
   csv <- read.csv(tar_read(spec_checks_csv))
   check("reports/spec_checks.csv holds the three tables (2 + 2 + 6 rows)", nrow(csv) == 10)
+}
+ex <- tryCatch(tar_read(exclusion_by_alpha), error = function(e) NULL)
+if (is.null(ex)) {
+  cat("exclusion_by_alpha not built -- skipped\n")
+} else {
+  pooled <- exclusion_pool(ex, "main")$excluded_pct
+  check(sprintf("exclusion, main design pooled into Table S4's bands: %s %%; printed 0.0, 0.0, 1.4, 37.7, 64.1",
+                paste(sprintf("%.2f", pooled), collapse = ", ")),
+        all(abs(pooled - c(0, 0, 1.4, 37.7, 64.1)) <= 0.1))
 }
 
 done()

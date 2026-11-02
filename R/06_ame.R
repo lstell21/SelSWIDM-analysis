@@ -438,21 +438,32 @@ plot_omega_gradient_pp <- function(ame_main, ame_w0) {
     theme(axis.text.x = element_text(angle = 45, hjust = 1))
 }
 
+# Figure 2's panel titles name outcome and unit, and its y axis spells out
+# percentage points (Leonard, 30 Oct). At 140 mm the three panels are about
+# 29 mm wide, narrower than these titles even on two lines at 9 pt: the strips
+# do not clip, so the two final-size titles reach about 2 mm past their panels
+# into the space between them. Kept apart from FIG_LABELS, which every figure
+# target depends on.
+TWOPART_TITLES <- c(final       = "Final size (% infected),\nall runs",
+                    takeoff     = "Take-off\nprobability (%)",
+                    conditional = "Final size (% infected),\noutbreaks that took off")
+TWOPART_Y      <- "Effect of contact selection\n(percentage points)"
+
 plot_twopart_pp <- function(ame_main, ame_w0) {
   d <- ame_band_data(ame_main, ame_w0)
   d$band <- factor(d$scope, levels = c("omega = 0", OMEGA_BAND_LABELS),
                    labels = c("ω = 0", OMEGA_BAND_DISPLAY))   # the same labels as before, now from one constant
-  d$part <- factor(d$part, levels = c("final", "takeoff", "conditional"),
-                   labels = c("final size (all runs)", "P(outbreak takes off)", "size given take-off"))
+  d$part <- factor(d$part, levels = names(TWOPART_TITLES), labels = TWOPART_TITLES)
   ggplot(d, aes(band, ame_pp, colour = design)) +
     geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = FIG_BAR_LINEWIDTH) +
     geom_point(size = FIG_ESTIMATE_SIZE) +
     facet_wrap(~ part, nrow = 1) +
     pp_figure_look("Design") +
+    labs(y = TWOPART_Y) +
     # seven band labels per panel collide at the theme size: angled, not shrunk;
     # facet titles at the theme's text size (A7b) are now theme_selcor()'s default
-    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), strip.clip = "off")
 }
 
 # Appendix B replication figure in pp: as plot_omega_gradient_replication(),

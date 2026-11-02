@@ -619,10 +619,25 @@ list(
     exclusion_by_omega,
     exclusion_balance(ss_data_complete, "nb.omega", OMEGA_BANDS, OMEGA_BAND_LABELS)
   ),
+  # every batch in alpha bins of 0.1 (A11); the 0.2-wide bands of Table S4 are
+  # exclusion_pool(exclusion_by_alpha, "main")
   tar_target(
     exclusion_by_alpha,
-    exclusion_balance(ss_data_complete, "nb.alpha", ALPHA_BANDS, ALPHA_BAND_LABELS)
+    exclusion_alpha_bins(list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
+                              tie1 = mech_m1$runs, tie2 = mech_m2$runs))
   ),
+  # connected runs above the last alpha bin of Figures S11 and 4 (alpha > 0.9)
+  tar_target(
+    alpha_above_09,
+    rbind(alpha_above_last_bin(ss_data_filtered, seq(0.10, 0.35, 0.05), 0.05, "Figure S11"),
+          alpha_above_last_bin(ss_data_p3_filtered, P3_GAMMAS, P3_GAMMA_W, "Figure 4"))
+  ),
+  tar_target(exclusion_csv, write_exclusion_csv(exclusion_by_alpha, "reports/exclusion_by_alpha.csv"),
+             format = "file"),
+  tar_target(exclusion_macros, write_exclusion_macros(exclusion_by_alpha, alpha_above_09, "reports/exclusion_macros.tex"),
+             format = "file"),
+  tar_target(exclusion_table, write_exclusion_table(exclusion_by_alpha, "reports/exclusion_by_alpha_table.tex"),
+             format = "file"),
   tar_target(
     s_by_alpha,
     alpha_stratified_s(ss_data_filtered %>% as_proportion(), ss_data_complete)
