@@ -948,6 +948,19 @@ list(
   tar_target(exploratory_md, write_exploratory_md(exploratory, "reports/exploratory_diagnostics.md"),
              format = "file"),
 
+  ## cluster check: exa80 (AI-Lab cluster) against EX-A at N = 80 (A16) ----
+  # See R/10_cluster_check.R. exa80 is unpacked under data/exploratory/exa80/,
+  # so manifest_exploratory lists its files; the guard stops if they changed.
+  tar_target(cluster_check_guard, exa80_guard(manifest_exploratory)),
+  tar_target(cluster_check_data, read_cluster_check(manifest_exploratory, cluster_check_guard)),
+  tar_target(cluster_check, cluster_check_exa80(cluster_check_data)),
+  tar_target(cluster_check_csv, write_cluster_check_csv(cluster_check, "reports/cluster_check_exa80.csv"),
+             format = "file"),
+  tar_target(cluster_check_md, write_cluster_check_md(cluster_check, "reports/cluster_check_exa80.md"),
+             format = "file"),
+  tar_target(plot_cluster_check, plot_cluster_check_ecdf(cluster_check_data)),
+  tar_target(export_plot_cluster_check, export_plot_check(plot_cluster_check, "cluster_check_exa80_ecdf")),
+
 
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")

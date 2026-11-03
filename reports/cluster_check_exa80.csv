@@ -1,0 +1,73 @@
+"section","item","exa80","ex_a","status","test","value","n_exa80","n_ex_a","difference","ci_lo","ci_hi","statistic","p","p_holm"
+"settings: batch-info","started","2026-11-03T11:41:23+01:00","2026-10-30T22:07:57+01:00","differs (provenance)",,,,,,,,,,
+"settings: batch-info","git commit","3e4e86dc99fbe49c1e0bd8579e8d9dcb43630041","490a1c72d0177d08f91d7301d4523d1e14e201eb","differs (provenance)",,,,,,,,,,
+"settings: batch-info","git branch","rerun-fixes","rerun-fixes","identical",,,,,,,,,,
+"settings: batch-info","git dirty","0 modified files","0 modified files","identical",,,,,,,,,,
+"settings: batch-info","java","openjdk version ""1.8.0_502""","openjdk version ""1.8.0_502""","identical",,,,,,,,,,
+"settings: batch-info","ngrid","80","80,160,240,320,400,480","differs (by design: exa80 has N = 80 only)",,,,,,,,,,
+"settings: batch-info","reps per N","300","300","identical",,,,,,,,,,
+"settings: batch-info","shards","16","7","differs (expected: shards, platform, JVM options)",,,,,,,,,,
+"settings: batch-info","ep structure","config (dynamic)","config (dynamic)","identical",,,,,,,,,,
+"settings: batch-info","omega","random","random","identical",,,,,,,,,,
+"settings: batch-info","gamma range","config..config","config..config","identical",,,,,,,,,,
+"settings: batch-info","alpha range","config..config","config..config","identical",,,,,,,,,,
+"settings: batch-info","encounters","16","16","identical",,,,,,,,,,
+"settings: batch-info","centralities","false","false","identical",,,,,,,,,,
+"settings: batch-info","tie events","config (false)","config (false)","identical",,,,,,,,,,
+"settings: batch-info","shadow check","check.infected.cost=config (false)","check.infected.cost=config (false)","identical",,,,,,,,,,
+"settings: batch-info","platform","Linux (classpath separator ':')","MSYS_NT-10.0-26300 (classpath separator ';')","differs (expected: shards, platform, JVM options)",,,,,,,,,,
+"settings: batch-info","command","/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/893c140f-6885-4c82-8161-eae5fbd12e1e/selcor-final-3e4e86d/batch/run-batch.sh --reps 300 --shards 16 --ngrid 80 --encounters 16 --no-centralities --omega-random --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/893c140f-6885-4c82-8161-eae5fbd12e1e/selcor-final-3e4e86d/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/893c140f-6885-4c82-8161-eae5fbd12e1e/selcor-final-3e4e86d/batch-runs/final/exa80","./batch/run-batch.sh --reps 300 --shards 7 --encounters 16 --no-centralities --omega-random --out /c/Users/leost/java-workspace/nidm-simulation-sel/batch-runs/exploratory/EX-A","differs (provenance)",,,,,,,,,,
+"settings: batch-info","finished","2026-11-03T11:42:06+01:00","2026-10-31T13:34:14+01:00","differs (provenance)",,,,,,,,,,
+"settings: batch-info","exploratory arm",,"EX-A -- main design (exploratory_criteria.md, section 2)","differs (provenance)",,,,,,,,,,
+"settings: batch-info","bundle","selcor-final-3e4e86d (git lines from its BUNDLE-PROVENANCE.txt)",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","jvm options","-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,"differs (expected: shards, platform, JVM options)",,,,,,,,,,
+"settings: batch-info","jar","/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/893c140f-6885-4c82-8161-eae5fbd12e1e/selcor-final-3e4e86d/target/nidm-4.0.1-batch.jar (batch jar)",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","jar built from","3e4e86dc99fbe49c1e0bd8579e8d9dcb43630041 (dirty: false)",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","final batch","exa80 -- cluster check: exploratory arm EX-A's options at N = 80 (alpha ~ U[0, 1]) (exploratory_criteria.md, section 6)",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","bundle jar","sha256 dd533ccd9228355f8fee226611c4bc66803f90c59721ea78f3944fb9a447ec78 (BUNDLE-PROVENANCE.txt: built 2026-11-03T11:18:24+0100 from 3e4e86dc99fbe49c1e0bd8579e8d9dcb43630041, openjdk version ""1.8.0_502"")",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","java runtime","OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","shards from","SLURM_CPUS_PER_TASK",,"differs (provenance)",,,,,,,,,,
+"settings: batch-info","slurm job","24169 (claude-science-893c140f) on BCM-DGX-A100-2, 16 CPUs, 24576 MB",,"differs (provenance)",,,,,,,,,,
+"settings: nb.* keys in config.properties (all shards, except nb.n)","keys compared","124","124","identical",,,,,,,,,,
+"settings: drawn parameters, all runs","alpha configured","U[0.0, 1.0]","U[0.0, 1.0]","identical",,,,,,,,,,
+"settings: drawn parameters, all runs","alpha min","0.000230105163079752","0.00565835211534382","",,,,,,,,,,
+"settings: drawn parameters, all runs","alpha max","0.998885777430641","0.999676858847829","",,,,,,,,,,
+"settings: drawn parameters, all runs","alpha mean","0.468458592281282","0.480488711776361","",,,,,,,,,,
+"settings: drawn parameters, all runs","omega configured","U[0.0, 1.0]","U[0.0, 1.0]","identical",,,,,,,,,,
+"settings: drawn parameters, all runs","omega min","0.00205642733910649","0.00685282363844764","",,,,,,,,,,
+"settings: drawn parameters, all runs","omega max","0.997618667645323","0.985222185082018","",,,,,,,,,,
+"settings: drawn parameters, all runs","omega mean","0.4874589422524","0.508697667872603","",,,,,,,,,,
+"settings: drawn parameters, all runs","gamma configured","U[0.1, 0.4]","U[0.1, 0.4]","identical",,,,,,,,,,
+"settings: drawn parameters, all runs","gamma min","0.103076660543348","0.10038475275326","",,,,,,,,,,
+"settings: drawn parameters, all runs","gamma max","0.398705298804729","0.398680768931557","",,,,,,,,,,
+"settings: drawn parameters, all runs","gamma mean","0.246215770218225","0.250239497787531","",,,,,,,,,,
+"settings: drawn parameters, all runs","sigma configured","U[1.0, 3.0]","U[1.0, 3.0]","identical",,,,,,,,,,
+"settings: drawn parameters, all runs","sigma min","1.00723968116922","1.00409045794531","",,,,,,,,,,
+"settings: drawn parameters, all runs","sigma max","2.99898991684391","2.98918700234531","",,,,,,,,,,
+"settings: drawn parameters, all runs","sigma mean","1.98609552113835","2.01747564619067","",,,,,,,,,,
+"settings: drawn parameters, all runs","d configured","U[0.0, 1.0]","U[0.0, 1.0]","identical",,,,,,,,,,
+"settings: drawn parameters, all runs","d min","0.000262035129556026","0.000460026903151278","",,,,,,,,,,
+"settings: drawn parameters, all runs","d max","0.992508023643318","0.999494811866143","",,,,,,,,,,
+"settings: drawn parameters, all runs","d mean","0.44723573674606","0.492697182511034","",,,,,,,,,,
+"settings: fixed and counted","s share (%)","56","46.3333333333333","differs",,,,,,,,,,
+"settings: fixed and counted","N","80","80","identical",,,,,,,,,,
+"settings: fixed and counted","encounters (nb.phi x (N - 1))","16.000028","16.000028","identical",,,,,,,,,,
+"settings: fixed and counted","burn-in cap (nb.zeta)","10","10","identical",,,,,,,,,,
+"settings: fixed and counted","runs","300","300","identical",,,,,,,,,,
+"settings: fixed and counted","runs in the config files (nb.n)","300","300","identical",,,,,,,,,,
+"settings: fixed and counted","shards at N = 80","16","1","differs",,,,,,,,,,
+"comparison (a)","excluded as disconnected, all runs","12.3333333333333","12","","Fisher exact; Newcombe CI (pp)","%",300,300,0.333333333333334,-4.9512337700671,5.61967690018466,1.03164088048356,1,1
+"comparison (a)","excluded as disconnected, alpha [0, 0.6]","0","0","","Fisher exact; Newcombe CI (pp)","%",199,194,0,-1.94168545035633,1.89382330566349,0,1,1
+"comparison (a)","excluded as disconnected, alpha (0.6, 0.9]","20","17.8571428571429","","Fisher exact; Newcombe CI (pp)","%",80,84,2.14285714285714,-9.86581418704318,14.232748494622,1.14901765755516,0.842316032069184,1
+"comparison (a)","excluded as disconnected, alpha (0.9, 1]","100","95.4545454545455","","Fisher exact; Newcombe CI (pp)","%",21,22,4.54545454545454,-11.363936772081,21.7980458386573,Inf,1,1
+"comparison (b)","final size (%), connected","70","62.5","","Kolmogorov-Smirnov","median",263,264,7.5,,,0.0703998156469639,0.531078971240645,1
+"comparison (b)","final size (%), connected","62.0057034220532","58.9346590909091","","Welch t","mean",263,264,3.07104433114414,-3.35548836000316,9.49757702229143,0.938771513662856,0.348279790887026,1
+"comparison (c)","take-off (> 10 % infected), connected","85.1711026615969","84.469696969697","","Fisher exact; Newcombe CI (pp)","%",263,264,0.701405691899981,-5.46545556544619,6.86311560918908,1.05591448515903,0.903466252201634,1
+"comparison (d)","pre-outbreak mean degree, connected","7.67500019073486","7.65000009536743","","Kolmogorov-Smirnov","median",263,264,0.0250000953674316,,,0.0525406152782579,0.860188135922369,1
+"comparison (d)","pre-outbreak mean degree, connected","7.65712926777597","7.63693180951205","","Welch t","mean",263,264,0.0201974582639153,-0.0261280312826918,0.0665229478105224,0.85650158750148,0.392111554772006,1
+"comparison (d)","pre-outbreak clustering, connected","0.39922619047619","0.399196428571428","","Kolmogorov-Smirnov","median",263,264,2.9761904761838e-05,,,0.0565445327802742,0.793512794290595,1
+"comparison (d)","pre-outbreak clustering, connected","0.392025921902348","0.40077993476431","","Welch t","mean",263,264,-0.00875401286196203,-0.0477908566706965,0.0302828309467724,-0.440538240672318,0.659728774844876,1
+"comparison (d)","pre-outbreak risk-perception assortativity, connected","0.625606415058747","0.677154994297091","","Kolmogorov-Smirnov","median",263,264,-0.0515485792383433,,,0.069262011752506,0.552291166545853,1
+"comparison (d)","pre-outbreak risk-perception assortativity, connected","0.558545318704384","0.590502559984678","","Welch t","mean",263,264,-0.0319572412802943,-0.089023789683911,0.0251093071233223,-1.10012202672228,0.271784504979853,1
+"comparison (e)","rounds to the end of the outbreak, connected","14","13","","Kolmogorov-Smirnov","median",263,264,1,,,0.0819074778200254,0.339736917609853,1
+"verdict","every Holm-adjusted p >= 0.05","consistent",,"smallest Holm-adjusted p: 1",,,,,,,,,,
