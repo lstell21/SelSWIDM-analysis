@@ -961,6 +961,22 @@ list(
   tar_target(plot_cluster_check, plot_cluster_check_ecdf(cluster_check_data)),
   tar_target(export_plot_cluster_check, export_plot_check(plot_cluster_check, "cluster_check_exa80_ecdf")),
 
+  ## robustness batch, part 1: build check, D1 and D2, rule B for the burn-in (A17) ----
+  # See R/11_robustness.R. Data: data/robustness/<arm>-n<N>/ and final-log.txt,
+  # unpacked from robust.tgz; the manifest is checked on every run and the
+  # guard stops if the files changed. P1 also reads EX-A and exa80.
+  tar_target(manifest_robustness, robustness_manifest(), cue = tar_cue(mode = "always")),
+  tar_target(robustness_guard, robust_guard(manifest_robustness)),
+  tar_target(robustness_data, read_robustness(manifest_robustness, robustness_guard)),
+  tar_target(robustness_rounds, read_robust_rounds(manifest_robustness, robustness_guard)),
+  tar_target(robustness_reference, read_robust_reference(manifest_exploratory, cluster_check_guard)),
+  tar_target(robustness, robustness_part1(robustness_data, robustness_rounds, robustness_reference)),
+  tar_target(robustness_csv, write_robustness_csv(robustness, "reports/robustness_part1.csv"), format = "file"),
+  tar_target(robustness_md, write_robustness_md(robustness, "reports/robustness_part1.md"), format = "file"),
+  tar_target(plot_robustness_rule_b, plot_rule_b(robustness)),
+  tar_target(export_plot_robustness_rule_b,
+             export_plot_check(plot_robustness_rule_b, "robustness_rule_b", height = fig_px(150))),
+
 
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")

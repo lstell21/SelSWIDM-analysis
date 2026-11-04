@@ -1,0 +1,868 @@
+"section","comparison","N","alpha_bin","item","n_1","n_2","value_1","value_2","difference","ci_lo","ci_hi","relative","statistic","p","p_holm","result"
+"settings: cell","A-n80",,,"runs (simulation summaries)",,,"20000","20000",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.N (config; every run)",,,"80","80",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"encounters nb.phi x (N - 1) (config)",,,"16","16",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.fix.order (config)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.fix.order (every run)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.fix.d2 (config)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.fix.d2 (every run)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.zeta (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.zeta.post (config)",,,"absent (as nb.zeta = 10)","10",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"burn-in rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n80",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"runs (simulation summaries)",,,"20000","20000",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.N (config; every run)",,,"80","80",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"encounters nb.phi x (N - 1) (config)",,,"16","16",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.fix.order (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.fix.order (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.fix.d2 (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.fix.d2 (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.zeta (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.zeta.post (config)",,,"absent (as nb.zeta = 10)","10",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"burn-in rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n80",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"runs (simulation summaries)",,,"20000","20000",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.N (config; every run)",,,"80","80",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"encounters nb.phi x (N - 1) (config)",,,"16","16",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.fix.order (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.fix.order (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.fix.d2 (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.fix.d2 (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.zeta (config)",,,"30","30",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.zeta.post (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"burn-in rounds per run (round summaries)",,,"30","30",,,,,,,,"as expected"
+"settings: cell","C-n80",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"runs (simulation summaries)",,,"5000","5000",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.N (config; every run)",,,"240","240",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"encounters nb.phi x (N - 1) (config)",,,"16.0001","16",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.fix.order (config)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.fix.order (every run)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.fix.d2 (config)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.fix.d2 (every run)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.zeta (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.zeta.post (config)",,,"absent (as nb.zeta = 10)","10",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"burn-in rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n240",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"runs (simulation summaries)",,,"5000","5000",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.N (config; every run)",,,"240","240",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"encounters nb.phi x (N - 1) (config)",,,"16.0001","16",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.fix.order (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.fix.order (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.fix.d2 (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.fix.d2 (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.zeta (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.zeta.post (config)",,,"absent (as nb.zeta = 10)","10",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"burn-in rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n240",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"runs (simulation summaries)",,,"5000","5000",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.N (config; every run)",,,"240","240",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"encounters nb.phi x (N - 1) (config)",,,"16.0001","16",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.fix.order (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.fix.order (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.fix.d2 (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.fix.d2 (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.zeta (config)",,,"30","30",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.zeta.post (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"burn-in rounds per run (round summaries)",,,"30","30",,,,,,,,"as expected"
+"settings: cell","C-n240",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"runs (simulation summaries)",,,"1000","1000",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.N (config; every run)",,,"480","480",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"encounters nb.phi x (N - 1) (config)",,,"16","16",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.fix.order (config)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.fix.order (every run)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.fix.d2 (config)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.fix.d2 (every run)",,,"false","false",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.zeta (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.zeta.post (config)",,,"absent (as nb.zeta = 10)","10",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"burn-in rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","A-n480",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"runs (simulation summaries)",,,"1000","1000",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.N (config; every run)",,,"480","480",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"encounters nb.phi x (N - 1) (config)",,,"16","16",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.fix.order (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.fix.order (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.fix.d2 (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.fix.d2 (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.zeta (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.zeta.post (config)",,,"absent (as nb.zeta = 10)","10",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"burn-in rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","B-n480",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"runs (simulation summaries)",,,"1000","1000",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"shards whose runs match shard-list.txt",,,"64 of 64","64 of 64",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.N (config; every run)",,,"480","480",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"encounters nb.phi x (N - 1) (config)",,,"16","16",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"alpha range (config)",,,"U[0.0, 0.9]","U[0.0, 0.9]",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.fix.order (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.fix.order (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.fix.d2 (config)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.fix.d2 (every run)",,,"true","true",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.zeta (config)",,,"30","30",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.zeta.post (config)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"nb.zeta.post (every run)",,,"10","10",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"burn-in rounds per run (round summaries)",,,"30","30",,,,,,,,"as expected"
+"settings: cell","C-n480",,,"post-outbreak rounds per run (round summaries)",,,"10","10",,,,,,,,"as expected"
+"settings: batch-info","A-n80",,,"started",,,"2026-11-03T18:44:06+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","A-n80",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"ngrid",,,"80",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"reps per N",,,"20000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"zeta",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"zeta post",,,"config (absent: as zeta)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"fix order",,,"nb.fix.order=config (false)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"fix d2",,,"nb.fix.d2=config (false)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 20000 --shards 64 --ngrid 80 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --zeta 10 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/A-n80",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"finished",,,"2026-11-03T18:53:31+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","A-n80",,,"robust cell",,,"A-n80 -- arm A: switches off (order and second-degree draw as 3e4e86d), zeta 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n80",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","A-n80",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"started",,,"2026-11-03T18:53:31+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","B-n80",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"ngrid",,,"80",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"reps per N",,,"20000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"zeta",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"zeta post",,,"config (absent: as zeta)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"fix order",,,"nb.fix.order=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"fix d2",,,"nb.fix.d2=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 20000 --shards 64 --ngrid 80 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --fix-order --fix-d2 --zeta 10 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/B-n80",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"finished",,,"2026-11-03T19:02:56+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","B-n80",,,"robust cell",,,"B-n80 -- arm B: random agent order, each second-degree neighbour once, zeta 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n80",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","B-n80",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"started",,,"2026-11-03T19:02:56+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","C-n80",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"ngrid",,,"80",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"reps per N",,,"20000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"zeta",,,"30",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"zeta post",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"fix order",,,"nb.fix.order=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"fix d2",,,"nb.fix.d2=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 20000 --shards 64 --ngrid 80 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --fix-order --fix-d2 --zeta-post 10 --zeta 30 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/C-n80",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"finished",,,"2026-11-03T19:13:51+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","C-n80",,,"robust cell",,,"C-n80 -- arm C: random agent order, each second-degree neighbour once, zeta 30 (burn-in), zeta.post 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n80",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","C-n80",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"started",,,"2026-11-03T19:13:52+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","A-n240",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"ngrid",,,"240",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"reps per N",,,"5000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"zeta",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"zeta post",,,"config (absent: as zeta)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"fix order",,,"nb.fix.order=config (false)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"fix d2",,,"nb.fix.d2=config (false)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 5000 --shards 64 --ngrid 240 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --zeta 10 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/A-n240",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"finished",,,"2026-11-03T19:56:13+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","A-n240",,,"robust cell",,,"A-n240 -- arm A: switches off (order and second-degree draw as 3e4e86d), zeta 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n240",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","A-n240",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"started",,,"2026-11-03T19:56:14+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","B-n240",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"ngrid",,,"240",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"reps per N",,,"5000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"zeta",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"zeta post",,,"config (absent: as zeta)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"fix order",,,"nb.fix.order=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"fix d2",,,"nb.fix.d2=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 5000 --shards 64 --ngrid 240 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --fix-order --fix-d2 --zeta 10 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/B-n240",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"finished",,,"2026-11-03T20:38:48+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","B-n240",,,"robust cell",,,"B-n240 -- arm B: random agent order, each second-degree neighbour once, zeta 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n240",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","B-n240",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"started",,,"2026-11-03T20:38:48+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","C-n240",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"ngrid",,,"240",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"reps per N",,,"5000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"zeta",,,"30",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"zeta post",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"fix order",,,"nb.fix.order=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"fix d2",,,"nb.fix.d2=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 5000 --shards 64 --ngrid 240 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --fix-order --fix-d2 --zeta-post 10 --zeta 30 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/C-n240",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"finished",,,"2026-11-03T21:23:58+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","C-n240",,,"robust cell",,,"C-n240 -- arm C: random agent order, each second-degree neighbour once, zeta 30 (burn-in), zeta.post 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n240",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","C-n240",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"started",,,"2026-11-03T21:23:59+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","A-n480",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"ngrid",,,"480",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"reps per N",,,"1000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"zeta",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"zeta post",,,"config (absent: as zeta)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"fix order",,,"nb.fix.order=config (false)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"fix d2",,,"nb.fix.d2=config (false)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 1000 --shards 64 --ngrid 480 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --zeta 10 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/A-n480",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"finished",,,"2026-11-03T22:36:13+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","A-n480",,,"robust cell",,,"A-n480 -- arm A: switches off (order and second-degree draw as 3e4e86d), zeta 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","A-n480",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","A-n480",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"started",,,"2026-11-03T22:36:13+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","B-n480",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"ngrid",,,"480",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"reps per N",,,"1000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"zeta",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"zeta post",,,"config (absent: as zeta)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"fix order",,,"nb.fix.order=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"fix d2",,,"nb.fix.d2=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 1000 --shards 64 --ngrid 480 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --fix-order --fix-d2 --zeta 10 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/B-n480",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"finished",,,"2026-11-03T23:54:45+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","B-n480",,,"robust cell",,,"B-n480 -- arm B: random agent order, each second-degree neighbour once, zeta 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","B-n480",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","B-n480",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"started",,,"2026-11-03T23:54:45+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","C-n480",,,"git commit",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"git branch",,,"rerun-fixes",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"git dirty",,,"0 modified files",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"bundle",,,"selcor-final-70dcf43 (git lines from its BUNDLE-PROVENANCE.txt)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"java",,,"openjdk version ""1.8.0_502""",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"jvm options",,,"-Xmx1g -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"ngrid",,,"480",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"reps per N",,,"1000",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"shards",,,"64",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"ep structure",,,"config (dynamic)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"omega",,,"random",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"gamma range",,,"config..config",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"alpha range",,,"config..0.9",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"encounters",,,"16",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"centralities",,,"false",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"tie events",,,"config (false)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"shadow check",,,"check.infected.cost=config (false)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"zeta",,,"30",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"zeta post",,,"10",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"fix order",,,"nb.fix.order=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"fix d2",,,"nb.fix.d2=true",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"platform",,,"Linux (classpath separator ':')",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"jar",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar (batch jar)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"jar built from",,,"70dcf43185f01100b6f95534fe5fcc8a6d7b71a3 (dirty: false)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"command",,,"/home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch/run-batch.sh --reps 1000 --shards 64 --ngrid 480 --encounters 16 --no-centralities --omega-random --alpha-max 0.9 --fix-order --fix-d2 --zeta-post 10 --zeta 30 --heap 1g --jvm-opts -Xms1g -XX:+UseSerialGC -XX:ActiveProcessorCount=1 --jar /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/target/nidm-4.0.1-batch.jar --out /home/leonardstellbrink/.claude-science-scratch/.claude-science/jobs/d8e76506-2cd2-40d2-a705-e03150867e01/selcor-final-70dcf43/batch-runs/final/robust/C-n480",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"finished",,,"2026-11-04T01:21:27+01:00",,,,,,,,,"differs (provenance)"
+"settings: batch-info","C-n480",,,"robust cell",,,"C-n480 -- arm C: random agent order, each second-degree neighbour once, zeta 30 (burn-in), zeta.post 10 (robustness_criteria.md, section 3)",,,,,,,,,"differs by design, as section 3 asks"
+"settings: batch-info","C-n480",,,"bundle jar",,,"sha256 c4759c0d29a130a8525904567b199f0e8a4a78ca849eee461d09a3bcffca38f5 (BUNDLE-PROVENANCE.txt: built 2026-11-03T18:22:11+0100 from 70dcf43185f01100b6f95534fe5fcc8a6d7b71a3, openjdk version ""1.8.0_502"")",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"java runtime",,,"OpenJDK Runtime Environment (Temurin)(build 1.8.0_502-b07)",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"shards from",,,"SLURM_CPUS_PER_TASK",,,,,,,,,"identical"
+"settings: batch-info","C-n480",,,"slurm job",,,"24252 (claude-science-d8e76506) on BCM-DGX-A100-2, 64 CPUs, 98304 MB",,,,,,,,,"identical"
+"settings: nb.* keys that differ between cells",,,,"keys compared",,,"127",,,,,,,,,"nb.N, nb.phi, nb.fix.order, nb.fix.d2, nb.zeta, nb.zeta.post"
+"settings: uniformity","A-n80",,,"alpha - KS against U[0, 0.9]",20000,,"0.448488597986052",,,,,,0.0052633836089614,0.636676829047123,1,
+"settings: uniformity","A-n80",,,"omega - KS against U[0, 1]",20000,,"0.501233372610522",,,,,,0.00589328058631122,0.490820695246087,1,
+"settings: uniformity","A-n80",,,"gamma - KS against U[0.1, 0.4]",20000,,"0.250346248277129",,,,,,0.00489906972052001,0.72313080325095,1,
+"settings: uniformity","A-n80",,,"sigma - KS against U[1, 3]",20000,,"2.0036867271306",,,,,,0.00674716711953993,0.322377545459053,1,
+"settings: uniformity","A-n80",,,"d - KS against U[0, 1]",20000,,"0.495876746496368",,,,,,0.0117070477365396,0.00832034499165911,0.440978284557933,
+"settings: uniformity","A-n80",,,"s - s = 1 share against 0.5 (binomial)",20000,,"49.44",,,,,,9888,0.114828228146207,1,
+"settings: uniformity","B-n80",,,"alpha - KS against U[0, 0.9]",20000,,"0.448699980694535",,,,,,0.00600891029986673,0.465641595718405,1,
+"settings: uniformity","B-n80",,,"omega - KS against U[0, 1]",20000,,"0.495355381086192",,,,,,0.00770189541889,0.186293665404975,1,
+"settings: uniformity","B-n80",,,"gamma - KS against U[0.1, 0.4]",20000,,"0.250793885290394",,,,,,0.00956626006442751,0.051436713232903,1,
+"settings: uniformity","B-n80",,,"sigma - KS against U[1, 3]",20000,,"2.00056872260961",,,,,,0.00379093451743834,0.936067929122306,1,
+"settings: uniformity","B-n80",,,"d - KS against U[0, 1]",20000,,"0.503607592777532",,,,,,0.00763127534568298,0.194518048048339,1,
+"settings: uniformity","B-n80",,,"s - s = 1 share against 0.5 (binomial)",20000,,"50.27",,,,,,10054,0.449287798750203,1,
+"settings: uniformity","C-n80",,,"alpha - KS against U[0, 0.9]",20000,,"0.447434271485741",,,,,,0.00667175538114185,0.335506178793906,1,
+"settings: uniformity","C-n80",,,"omega - KS against U[0, 1]",20000,,"0.49952016340598",,,,,,0.00439260299856204,0.835018517225832,1,
+"settings: uniformity","C-n80",,,"gamma - KS against U[0.1, 0.4]",20000,,"0.249576976739193",,,,,,0.00484808488141975,0.735017089413174,1,
+"settings: uniformity","C-n80",,,"sigma - KS against U[1, 3]",20000,,"1.99283735271852",,,,,,0.0082629948081322,0.130261319121771,1,
+"settings: uniformity","C-n80",,,"d - KS against U[0, 1]",20000,,"0.501180047088663",,,,,,0.00513803038475047,0.666572832936909,1,
+"settings: uniformity","C-n80",,,"s - s = 1 share against 0.5 (binomial)",20000,,"50.725",,,,,,10145,0.0409964763570629,1,
+"settings: uniformity","A-n240",,,"alpha - KS against U[0, 0.9]",5000,,"0.453527474946015",,,,,,0.012389821850555,0.426573235787951,1,
+"settings: uniformity","A-n240",,,"omega - KS against U[0, 1]",5000,,"0.498454390335882",,,,,,0.01036915941447,0.655472033657627,1,
+"settings: uniformity","A-n240",,,"gamma - KS against U[0.1, 0.4]",5000,,"0.250630434336966",,,,,,0.0100706079767622,0.691010170181882,1,
+"settings: uniformity","A-n240",,,"sigma - KS against U[1, 3]",5000,,"2.00975317935815",,,,,,0.0126986014902027,0.395602610265438,1,
+"settings: uniformity","A-n240",,,"d - KS against U[0, 1]",5000,,"0.503148012814062",,,,,,0.0137910173646719,0.297591642284127,1,
+"settings: uniformity","A-n240",,,"s - s = 1 share against 0.5 (binomial)",5000,,"50.32",,,,,,2516,0.661096129167228,1,
+"settings: uniformity","B-n240",,,"alpha - KS against U[0, 0.9]",5000,,"0.451356921743345",,,,,,0.00923191568733506,0.787671257976796,1,
+"settings: uniformity","B-n240",,,"omega - KS against U[0, 1]",5000,,"0.496487595421461",,,,,,0.0105115482313872,0.638490895493272,1,
+"settings: uniformity","B-n240",,,"gamma - KS against U[0.1, 0.4]",5000,,"0.250442650728766",,,,,,0.00779799072046827,0.921402585808387,1,
+"settings: uniformity","B-n240",,,"sigma - KS against U[1, 3]",5000,,"1.99781379470239",,,,,,0.00901191888631316,0.811484072436283,1,
+"settings: uniformity","B-n240",,,"d - KS against U[0, 1]",5000,,"0.500042637188631",,,,,,0.00698672634071609,0.967631801042817,1,
+"settings: uniformity","B-n240",,,"s - s = 1 share against 0.5 (binomial)",5000,,"50.32",,,,,,2516,0.661096129167228,1,
+"settings: uniformity","C-n240",,,"alpha - KS against U[0, 0.9]",5000,,"0.450191615427209",,,,,,0.00514062191699218,0.999392464420659,1,
+"settings: uniformity","C-n240",,,"omega - KS against U[0, 1]",5000,,"0.502041607783309",,,,,,0.00865731088106148,0.847777545308061,1,
+"settings: uniformity","C-n240",,,"gamma - KS against U[0.1, 0.4]",5000,,"0.249590523707995",,,,,,0.00964077955883604,0.741434116717705,1,
+"settings: uniformity","C-n240",,,"sigma - KS against U[1, 3]",5000,,"2.00010730062334",,,,,,0.00661463912889983,0.980946741923678,1,
+"settings: uniformity","C-n240",,,"d - KS against U[0, 1]",5000,,"0.500230306560052",,,,,,0.00828350104254783,0.8825924401994,1,
+"settings: uniformity","C-n240",,,"s - s = 1 share against 0.5 (binomial)",5000,,"50.36",,,,,,2518,0.620622344753429,1,
+"settings: uniformity","A-n480",,,"alpha - KS against U[0, 0.9]",1000,,"0.442231647814347",,,,,,0.0244776600156785,0.586876724817625,1,
+"settings: uniformity","A-n480",,,"omega - KS against U[0, 1]",1000,,"0.50625819588859",,,,,,0.0213894977979379,0.750085026273026,1,
+"settings: uniformity","A-n480",,,"gamma - KS against U[0.1, 0.4]",1000,,"0.251053526198462",,,,,,0.0206621136236166,0.786738370204152,1,
+"settings: uniformity","A-n480",,,"sigma - KS against U[1, 3]",1000,,"2.01717991391957",,,,,,0.0212808179258539,0.755649877949062,1,
+"settings: uniformity","A-n480",,,"d - KS against U[0, 1]",1000,,"0.505093924521636",,,,,,0.0234440404834878,0.641716431241539,1,
+"settings: uniformity","A-n480",,,"s - s = 1 share against 0.5 (binomial)",1000,,"51.8",,,,,,518,0.268372699859109,1,
+"settings: uniformity","B-n480",,,"alpha - KS against U[0, 0.9]",1000,,"0.429215422073367",,,,,,0.055395883327707,0.00432103376094105,0.233335823090817,
+"settings: uniformity","B-n480",,,"omega - KS against U[0, 1]",1000,,"0.493990986627983",,,,,,0.0195642169873074,0.83863202580793,1,
+"settings: uniformity","B-n480",,,"gamma - KS against U[0.1, 0.4]",1000,,"0.24744664542391",,,,,,0.0303070365671911,0.317305951992614,1,
+"settings: uniformity","B-n480",,,"sigma - KS against U[1, 3]",1000,,"1.99468197875235",,,,,,0.0146500912107375,0.982747422687707,1,
+"settings: uniformity","B-n480",,,"d - KS against U[0, 1]",1000,,"0.516701690331575",,,,,,0.041885311322947,0.059866496670308,1,
+"settings: uniformity","B-n480",,,"s - s = 1 share against 0.5 (binomial)",1000,,"51.5",,,,,,515,0.359117348690753,1,
+"settings: uniformity","C-n480",,,"alpha - KS against U[0, 0.9]",1000,,"0.451755719966647",,,,,,0.01765418341138,0.914266301613293,1,
+"settings: uniformity","C-n480",,,"omega - KS against U[0, 1]",1000,,"0.486799646964272",,,,,,0.0378666073918934,0.113631303704188,1,
+"settings: uniformity","C-n480",,,"gamma - KS against U[0.1, 0.4]",1000,,"0.248262991115734",,,,,,0.0279357548469965,0.416047097346531,1,
+"settings: uniformity","C-n480",,,"sigma - KS against U[1, 3]",1000,,"1.99229092646766",,,,,,0.0125089458848231,0.997613725958154,1,
+"settings: uniformity","C-n480",,,"d - KS against U[0, 1]",1000,,"0.501327982810141",,,,,,0.015403088622388,0.971607821017872,1,
+"settings: uniformity","C-n480",,,"s - s = 1 share against 0.5 (binomial)",1000,,"50.6",,,,,,506,0.72797159784336,1,
+"settings: verdict",,,,"settings as section 3 asks",,,,,,,,,,,,"yes"
+"P1 build check","A against EX-A, N = 80",,,"(a) excluded as disconnected, all runs [Fisher exact; Newcombe CI (pp); %]",20000,278,"6.825","5.39568345323741",1.42931654676259,-1.90300340889304,3.55850151067267,,1.28431302583355,0.401790118669315,1,
+"P1 build check","A against EX-A, N = 80",,,"(a) excluded as disconnected, alpha [0, 0.6] [Fisher exact; Newcombe CI (pp); %]",13385,194,"0.231602540156892","0",0.231602540156892,-1.71128680734886,0.328547014593504,,Inf,1,1,
+"P1 build check","A against EX-A, N = 80",,,"(a) excluded as disconnected, alpha (0.6, 0.9] [Fisher exact; Newcombe CI (pp); %]",6615,84,"20.1662887377173","17.8571428571429",2.30914588057445,-7.27527940989584,9.10671351724058,,1.16195092056726,0.682371266362047,1,
+"P1 build check","A against EX-A, N = 80",,,"(b) final size (%), connected [Kolmogorov-Smirnov; median]",18635,263,"62.5","62.5",0,,,,0.0294282499201694,0.978232911476834,1,
+"P1 build check","A against EX-A, N = 80",,,"(b) final size (%), connected [Welch t; mean]",18635,263,"58.3600751274483","59.0304182509506",-0.670343123502221,-5.2954409784127,3.95475473140826,,-0.28535121163053,0.77559433798262,1,
+"P1 build check","A against EX-A, N = 80",,,"(c) take-off (> 10 % infected), connected [Fisher exact; Newcombe CI (pp); %]",18635,263,"83.8636973437081","84.4106463878327",-0.546949044124623,-4.46880698364332,4.35675604385891,,0.959839236218233,0.866147810143204,1,
+"P1 build check","A against EX-A, N = 80",,,"(d) pre-outbreak mean degree, connected [Kolmogorov-Smirnov; median]",18635,263,"7.65000009536743","7.65000009536743",0,,,,0.0400224035682478,0.800444449926495,1,
+"P1 build check","A against EX-A, N = 80",,,"(d) pre-outbreak mean degree, connected [Welch t; mean]",18635,263,"7.63841828516926","7.64011405901311",-0.00169577384384478,-0.0348495981089045,0.0314580504212149,,-0.100701153842561,0.919862467864797,1,
+"P1 build check","A against EX-A, N = 80",,,"(d) pre-outbreak clustering, connected [Kolmogorov-Smirnov; median]",18635,263,"0.404255952380952","0.398918650793651",0.00533730158730167,,,,0.0344574225082407,0.917807412316144,1,
+"P1 build check","A against EX-A, N = 80",,,"(d) pre-outbreak clustering, connected [Welch t; mean]",18635,263,"0.402864916461174","0.399709208461585",0.00315570799958864,-0.0251167481771713,0.0314281641763486,,0.219753653925137,0.826229376318897,1,
+"P1 build check","A against EX-A, N = 80",,,"(d) pre-outbreak risk-perception assortativity, connected [Kolmogorov-Smirnov; median]",18635,263,"0.670671400672921","0.678366609184571",-0.00769520851165051,,,,0.0423680449213987,0.740468855406205,1,
+"P1 build check","A against EX-A, N = 80",,,"(d) pre-outbreak risk-perception assortativity, connected [Welch t; mean]",18635,263,"0.582405755750228","0.590890148254804",-0.00848439250457578,-0.0483175623964194,0.0313487773872678,,-0.419352115846761,0.675292906435373,1,
+"P1 build check","A against EX-A, N = 80",,,"(e) rounds to the end of the outbreak, connected [Kolmogorov-Smirnov; median]",18635,263,"13","13",0,,,,0.0292405333191865,0.979589603858867,1,
+"P1 build check","A against EX-A, N = 240",,,"(a) excluded as disconnected, all runs [Fisher exact; Newcombe CI (pp); %]",5000,275,"12.58","13.4545454545455",-0.874545454545456,-5.50126911684591,2.7836959181941,,0.925642094777652,0.641677141327191,1,
+"P1 build check","A against EX-A, N = 240",,,"(a) excluded as disconnected, alpha [0, 0.6] [Fisher exact; Newcombe CI (pp); %]",3293,178,"0.455511691466748","0",0.455511691466748,-1.66461270813231,0.750235965889305,,Inf,1,1,
+"P1 build check","A against EX-A, N = 240",,,"(a) excluded as disconnected, alpha (0.6, 0.9] [Fisher exact; Newcombe CI (pp); %]",1707,97,"35.9695371997657","38.1443298969072",-2.17479269714154,-12.367528689767,7.1543138056254,,0.911006179642119,0.665023853736777,1,
+"P1 build check","A against EX-A, N = 240",,,"(b) final size (%), connected [Kolmogorov-Smirnov; median]",4371,238,"55.4166666666667","54.5833333333333",0.833333333333336,,,,0.044121011479403,0.771833242290245,1,
+"P1 build check","A against EX-A, N = 240",,,"(b) final size (%), connected [Welch t; mean]",4371,238,"52.1805650880805","53.828781512605",-1.64821642452451,-6.80802324286073,3.51159039381172,,-0.62895696932319,0.529920111989601,1,
+"P1 build check","A against EX-A, N = 240",,,"(c) take-off (> 10 % infected), connected [Fisher exact; Newcombe CI (pp); %]",4371,238,"71.3566689544727","74.3697478991597",-3.01307894468701,-8.31892382842618,3.0360889364652,,0.858588110720883,0.338229138333913,1,
+"P1 build check","A against EX-A, N = 240",,,"(d) pre-outbreak mean degree, connected [Kolmogorov-Smirnov; median]",4371,238,"7.66666650772095","7.71666669845581",-0.0500001907348633,,,,0.0623206042883866,0.344628007981376,1,
+"P1 build check","A against EX-A, N = 240",,,"(d) pre-outbreak mean degree, connected [Welch t; mean]",4371,238,"7.63476892555095","7.65035012990487",-0.0155812043539125,-0.0540230437732031,0.022860635065378,,-0.798085623565254,0.425541333394267,1,
+"P1 build check","A against EX-A, N = 240",,,"(d) pre-outbreak clustering, connected [Kolmogorov-Smirnov; median]",4371,238,"0.383002645502646","0.353144841269841",0.0298578042328048,,,,0.0545862820076555,0.511836349586988,1,
+"P1 build check","A against EX-A, N = 240",,,"(d) pre-outbreak clustering, connected [Welch t; mean]",4371,238,"0.378480434568143","0.364712690631808",0.0137677439363351,-0.0155787271480942,0.0431142150207643,,0.923765955279075,0.35645654039914,1,
+"P1 build check","A against EX-A, N = 240",,,"(d) pre-outbreak risk-perception assortativity, connected [Kolmogorov-Smirnov; median]",4371,238,"0.689722833441879","0.704397502262513",-0.0146746688206342,,,,0.0343814945332971,0.952373150780288,1,
+"P1 build check","A against EX-A, N = 240",,,"(d) pre-outbreak risk-perception assortativity, connected [Welch t; mean]",4371,238,"0.603187082832884","0.596677737982545",0.00650934485033849,-0.0383287638303038,0.0513474535309808,,0.285850875611088,0.775217165195576,1,
+"P1 build check","A against EX-A, N = 240",,,"(e) rounds to the end of the outbreak, connected [Kolmogorov-Smirnov; median]",4371,238,"17","18",-1,,,,0.0333788972006099,0.962995330155298,1,
+"P1 build check","A against exa80, N = 80",,,"(a) excluded as disconnected, all runs [Fisher exact; Newcombe CI (pp); %]",20000,279,"6.825","5.73476702508961",1.09023297491039,-2.30368847528192,3.29381210448193,,1.20403819976515,0.549923066182988,1,
+"P1 build check","A against exa80, N = 80",,,"(a) excluded as disconnected, alpha [0, 0.6] [Fisher exact; Newcombe CI (pp); %]",13385,199,"0.231602540156892","0",0.231602540156892,-1.6634550688883,0.328547014593504,,Inf,1,1,
+"P1 build check","A against exa80, N = 80",,,"(a) excluded as disconnected, alpha (0.6, 0.9] [Fisher exact; Newcombe CI (pp); %]",6615,80,"20.1662887377173","20",0.166288737717307,-9.92472306148335,7.52950481292134,,1.01041408699416,1,1,
+"P1 build check","A against exa80, N = 80",,,"(b) final size (%), connected [Kolmogorov-Smirnov; median]",18635,263,"62.5","70",-7.5,,,,0.0585096322080879,0.337115324785171,1,
+"P1 build check","A against exa80, N = 80",,,"(b) final size (%), connected [Welch t; mean]",18635,263,"58.3600751274483","62.0057034220532",-3.64562829460488,-8.20707481634019,0.915818227130419,,-1.5735180951649,0.116771584131194,1,
+"P1 build check","A against exa80, N = 80",,,"(c) take-off (> 10 % infected), connected [Fisher exact; Newcombe CI (pp); %]",18635,263,"83.8636973437081","85.1711026615969",-1.30740531788888,-5.13270063060081,3.52113211809067,,0.904899154353382,0.61297303039075,1,
+"P1 build check","A against exa80, N = 80",,,"(d) pre-outbreak mean degree, connected [Kolmogorov-Smirnov; median]",18635,263,"7.65000009536743","7.67500019073486",-0.0250000953674316,,,,0.0606338903959494,0.2961263059016,1,
+"P1 build check","A against exa80, N = 80",,,"(d) pre-outbreak mean degree, connected [Welch t; mean]",18635,263,"7.63841828516926","7.65712926777597",-0.0187109826067058,-0.0512301060301828,0.0138081408167712,,-1.1328061907942,0.258299912915356,1,
+"P1 build check","A against exa80, N = 80",,,"(d) pre-outbreak clustering, connected [Kolmogorov-Smirnov; median]",18635,263,"0.404255952380952","0.39922619047619",0.00502976190476218,,,,0.0630768587259144,0.25345508758765,1,
+"P1 build check","A against exa80, N = 80",,,"(d) pre-outbreak clustering, connected [Welch t; mean]",18635,263,"0.402864916461174","0.392025921902348",0.0108389945588258,-0.0166409163086706,0.0383189054263223,,0.776556856130493,0.438100161602453,1,
+"P1 build check","A against exa80, N = 80",,,"(d) pre-outbreak risk-perception assortativity, connected [Kolmogorov-Smirnov; median]",18635,263,"0.670671400672921","0.625606415058747",0.0450649856141732,,,,0.0609197501328809,0.290890305140126,1,
+"P1 build check","A against exa80, N = 80",,,"(d) pre-outbreak risk-perception assortativity, connected [Welch t; mean]",18635,263,"0.582405755750228","0.558545318704384",0.0238604370458443,-0.017851037797471,0.0655719118891596,,1.12623934234453,0.261068672575851,1,
+"P1 build check","A against exa80, N = 80",,,"(e) rounds to the end of the outbreak, connected [Kolmogorov-Smirnov; median]",18635,263,"13","14",-1,,,,0.0771292826675345,0.0913976152825036,1,
+"P1 verdict",,,,"every Holm-adjusted p >= 0.05",,,"1",,,,,,,,,"pass"
+"P2 B - A","B - A","80","[0,0.1]","excluded as disconnected (%), all runs",2198,2224,"0","0",0,-0.172429631627719,0.174465732094608,,,,,
+"P2 B - A","B - A","80","[0,0.1]","final size (%), connected",2198,2224,"60.6500227479527","62.1706384892086",-1.52061574125595,-3.93750860120755,0.896277118695643,,,,,
+"P2 B - A","B - A","80","[0,0.1]","take-off (%), connected",2198,2224,"77.9799818016378","78.2374100719424",-0.257428270304594,-2.69531558162504,2.17958543045132,,,,,
+"P2 B - A","B - A","80","[0,0.1]","mean degree at onset, connected",2198,2224,"7.96056636102206","7.96017304277249",0.000393318249575003,-0.00194069907171771,0.00272733557086771,,,,,
+"P2 B - A","B - A","80","[0,0.1]","clustering at onset, connected",2198,2224,"0.0527802872741453","0.0529674028634235",-0.000187115589278218,-0.00149173182789552,0.00111750064933908,,,,,
+"P2 B - A","B - A","80","[0,0.1]","risk-perception assortativity at onset, connected",2198,2224,"0.44144149142287","0.444893596491468",-0.00345210506859744,-0.0187983475597575,0.0118941374225626,,,,,
+"P2 B - A","B - A","80","[0,0.1]","rounds to the end of the outbreak, connected",2198,2224,"12.4281164695177","12.3259892086331",0.10212726088465,-0.192960233517388,0.397214755286689,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","excluded as disconnected (%), all runs",2235,2214,"0","0",0,-0.173207097622603,0.171582440800324,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","final size (%), connected",2235,2214,"62.9306487695749","63.5873983739837",-0.656749604408795,-3.02642923439362,1.71293002557604,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","take-off (%), connected",2235,2214,"78.6129753914989","80.2619692863595",-1.64899389486065,-4.02221931917772,0.727136259208152,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","mean degree at onset, connected",2235,2214,"7.95416101630635","7.95539740969064",-0.00123639338428916,-0.00389535582817994,0.00142256905960162,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","clustering at onset, connected",2235,2214,"0.133358461169703","0.13434355329003",-0.000985092120327463,-0.00248819077761112,0.000518006536956197,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","risk-perception assortativity at onset, connected",2235,2214,"0.494520929765177","0.498076033499478",-0.00355510373430079,-0.0190031005906092,0.0118928931220076,,,,,
+"P2 B - A","B - A","80","(0.1,0.2]","rounds to the end of the outbreak, connected",2235,2214,"12.7020134228188","12.9114724480578",-0.209459025239022,-0.527121292950316,0.108203242472271,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","excluded as disconnected (%), all runs",2277,2283,"0","0",0,-0.167980985558795,0.168422877698845,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","final size (%), connected",2277,2283,"65.8805445761968","65.4692290845379",0.411315491658868,-1.79029529716148,2.61292628047921,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","take-off (%), connected",2277,2283,"85.2437417654809","84.0998685939553",1.14387317152558,-0.948856712667314,3.23607078224746,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","mean degree at onset, connected",2277,2283,"7.86282390306328","7.86308586414686",-0.000261961083585227,-0.00534859621941187,0.00482467405224141,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","clustering at onset, connected",2277,2283,"0.236301794689476","0.240323387494872",-0.00402159280539655,-0.0058598383721394,-0.00218334723865369,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","risk-perception assortativity at onset, connected",2277,2283,"0.553777424497725","0.575767179285975",-0.0219897547882503,-0.0387804364260518,-0.00519907315044876,,,,,
+"P2 B - A","B - A","80","(0.2,0.3]","rounds to the end of the outbreak, connected",2277,2283,"13.5832235397453","13.6868155935173",-0.103592053772024,-0.420120748555367,0.212936641011319,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","excluded as disconnected (%), all runs",2213,2211,"0","0",0,-0.173441706420808,0.173285230001864,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","final size (%), connected",2213,2211,"66.7035698147311","66.4201718679331",0.283397946798075,-1.87736524402475,2.4441611376209,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","take-off (%), connected",2213,2211,"86.0370537731586","86.7480777928539",-0.711024019695305,-2.73381658588142,1.31167558200986,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","mean degree at onset, connected",2213,2211,"7.722232266567","7.74183627417162",-0.0196040076046158,-0.025106392828297,-0.0141016223809345,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","clustering at onset, connected",2213,2211,"0.33969979432502","0.342564656874358",-0.0028648625493381,-0.00459544286702693,-0.00113428223164927,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","risk-perception assortativity at onset, connected",2213,2211,"0.614036820738302","0.627754071232566",-0.0137172504942642,-0.0320000587494115,0.00456555776088314,,,,,
+"P2 B - A","B - A","80","(0.3,0.4]","rounds to the end of the outbreak, connected",2213,2211,"14.5305015815635","14.4654002713704",0.065101310193068,-0.287178054819995,0.41738067520613,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","excluded as disconnected (%), all runs",2220,2212,"0","0",0,-0.173363432902759,0.172739778973779,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","final size (%), connected",2220,2212,"67.4262387387387","65.9290235081374",1.4972152306013,-0.59155393415614,3.58598439535874,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","take-off (%), connected",2220,2212,"88.0630630630631","88.3363471971067",-0.273284134043628,-2.17567077230916,1.62934294092174,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","mean degree at onset, connected",2220,2212,"7.53045044933353","7.56658001963527",-0.0361295703017399,-0.0451688227975645,-0.0270903178059153,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","clustering at onset, connected",2220,2212,"0.433369592807093","0.437819007613594",-0.00444941480650118,-0.00628111091864188,-0.00261771869436049,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","risk-perception assortativity at onset, connected",2220,2212,"0.6573413534148","0.654283919257273",0.00305743415752646,-0.0166004180247918,0.0227152863398447,,,,,
+"P2 B - A","B - A","80","(0.4,0.5]","rounds to the end of the outbreak, connected",2220,2212,"15.8400900900901","15.6401446654611",0.199945424628968,-0.193732957828408,0.593623807086344,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","excluded as disconnected (%), all runs",2221,2241,"1.35074290859973","1.38331102186524",-0.0325681132655088,-0.733451251034203,0.668646023239396,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","final size (%), connected",2191,2210,"63.9108854404382","63.1498868778281",0.760998562610105,-1.32233685166143,2.84433397688164,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","take-off (%), connected",2191,2210,"89.0917389319945","88.9140271493213",0.177711782673262,-1.67475987087314,2.02918059650935,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","mean degree at onset, connected",2191,2210,"7.40062756497041","7.45288461171664",-0.0522570467462318,-0.061049358679378,-0.0434647348130855,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","clustering at onset, connected",2191,2210,"0.52895106152152","0.533309303849745",-0.00435824232822479,-0.0060717167764814,-0.00264476787996819,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","risk-perception assortativity at onset, connected",2191,2210,"0.667428246984916","0.657233489753591",0.0101947572313252,-0.0100268832137984,0.0304163976764489,,,,,
+"P2 B - A","B - A","80","(0.5,0.6]","rounds to the end of the outbreak, connected",2191,2210,"16.5029666818804","16.1515837104072",0.351382971473178,-0.0634472363207823,0.766213179267139,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","excluded as disconnected (%), all runs",2279,2205,"12.4616059675296","14.0589569160998",-1.59735094857016,-3.58802278775162,0.388276102473884,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","final size (%), connected",1995,1895,"53.4505012531328","54.4320580474934",-0.981556794360571,-3.1364743767686,1.17336078804745,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","take-off (%), connected",1995,1895,"86.7167919799499","87.9683377308707",-1.25154575092085,-3.34003930985647,0.844065806593049,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","mean degree at onset, connected",1995,1895,"7.32796992562468","7.38428760216544",-0.0563176765407585,-0.0648202680671793,-0.0478150850143377,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","clustering at onset, connected",1995,1895,"0.615240775549986","0.625029248858734",-0.00978847330874821,-0.0117908362514261,-0.00778611036607034,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","risk-perception assortativity at onset, connected",1995,1895,"0.639643016572918","0.613862193625497",0.0257808229474206,0.0033842491340828,0.0481773967607583,,,,,
+"P2 B - A","B - A","80","(0.6,0.7]","rounds to the end of the outbreak, connected",1995,1895,"15.8070175438596","15.8511873350923",-0.044169791232699,-0.490202285869122,0.401862703403724,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","excluded as disconnected (%), all runs",2172,2252,"25.5985267034991","30.9058614564831",-5.30733475298404,-7.94754702588036,-2.65427094721952,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","final size (%), connected",1616,1556,"42.7158106435644","44.7099935732648",-1.99418292970043,-4.22511295584937,0.236747096448512,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","take-off (%), connected",1616,1556,"82.7351485148515","84.8329048843188",-2.09775636946727,-4.65963400545929,0.471815978080894,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","mean degree at onset, connected",1616,1556,"7.24518874228591","7.32707262161765",-0.0818838793317402,-0.0933141673765537,-0.0704535912869268,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","clustering at onset, connected",1616,1556,"0.669373489804338","0.696085780338271",-0.0267122905339332,-0.0290920579060425,-0.0243325231618239,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","risk-perception assortativity at onset, connected",1616,1556,"0.584841579459812","0.565287010630252",0.0195545688295603,-0.00539287627159734,0.0445020139307179,,,,,
+"P2 B - A","B - A","80","(0.7,0.8]","rounds to the end of the outbreak, connected",1616,1556,"14.1256188118812","14.5424164524422",-0.416797640560972,-0.878625055760081,0.0450297746381366,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","excluded as disconnected (%), all runs",2185,2158,"14.1418764302059","15.1992585727525",-1.0573821425466,-3.16456970596375,1.0481796902685,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","final size (%), connected",1876,1830,"29.5415778251599","29.5382513661202",0.00332645903969819,-1.69802749750746,1.70468041558685,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","take-off (%), connected",1876,1830,"74.680170575693","74.6994535519126",-0.0192829762196034,-2.81674991287669,2.7809066146392,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","mean degree at onset, connected",1876,1830,"7.2112206853529","7.29744535586873",-0.0862246705158274,-0.100824561037863,-0.0716247799937922,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","clustering at onset, connected",1876,1830,"0.710486322638508","0.749439196808049",-0.0389528741695412,-0.0424364661435857,-0.0354692821954967,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","risk-perception assortativity at onset, connected",1876,1830,"0.631746841691911","0.609775602525698",0.0219712391662128,-0.000460696609237695,0.0444031749416633,,,,,
+"P2 B - A","B - A","80","(0.8,0.9]","rounds to the end of the outbreak, connected",1876,1830,"12.0362473347548","12.0464480874317",-0.0102007526768961,-0.389978020049637,0.369576514695845,,,,,
+"P2 B - A","B - A","80","all","excluded as disconnected (%), all runs",20000,20000,"5.895","6.825",-0.93,-1.40874612489826,-0.451809059248532,,,,,
+"P2 B - A","B - A","80","all","final size (%), connected",18821,18635,"58.0405531055736","58.3600751274483",-0.319522021874789,-1.0854260688578,0.446382025108224,,,,,
+"P2 B - A","B - A","80","all","take-off (%), connected",18821,18635,"83.3696402954147","83.8636973437081",-0.494057048293384,-1.24365283850286,0.255709070430145,,,,,
+"P2 B - A","B - A","80","all","mean degree at onset, connected",18821,18635,"7.60087002674709","7.63841828516926",-0.0375482584221709,-0.04355088530964,-0.0315456315347019,,,,,
+"P2 B - A","B - A","80","all","clustering at onset, connected",18821,18635,"0.396731288631493","0.402864916461174",-0.00613362782968035,-0.0107561955612513,-0.00151106009810939,,,,,
+"P2 B - A","B - A","80","all","risk-perception assortativity at onset, connected",18821,18635,"0.585693604763651","0.582405755750228",0.00328784901342349,-0.00330150913434892,0.0098772071611959,,,,,
+"P2 B - A","B - A","80","all","rounds to the end of the outbreak, connected",18821,18635,"14.1892566813666","14.1792862892407",0.00997039212588113,-0.118040934985484,0.137981719237246,,,,,
+"P2 B - A","B - A","240","[0,0.1]","excluded as disconnected (%), all runs",544,516,"0","0",0,-0.738967382364771,0.701198998148735,,,,,
+"P2 B - A","B - A","240","[0,0.1]","final size (%), connected",544,516,"54.1230085784314","56.7239987080103",-2.60099012957896,-7.74419340831745,2.54221314915953,,,,,
+"P2 B - A","B - A","240","[0,0.1]","take-off (%), connected",544,516,"68.5661764705882","72.0930232558139",-3.52684678522571,-8.98761968903124,1.97903700409062,,,,,
+"P2 B - A","B - A","240","[0,0.1]","mean degree at onset, connected",544,516,"7.96985289717422","7.97105939720952",-0.00120650003530454,-0.00396308412759513,0.00155008405698606,,,,,
+"P2 B - A","B - A","240","[0,0.1]","clustering at onset, connected",544,516,"0.0499702928046219","0.0512781981871129",-0.00130790538249106,-0.00376992547654731,0.00115411471156519,,,,,
+"P2 B - A","B - A","240","[0,0.1]","risk-perception assortativity at onset, connected",544,516,"0.50172512072455","0.507274944525973",-0.00554982380142299,-0.0400364688758802,0.0289368212730343,,,,,
+"P2 B - A","B - A","240","[0,0.1]","rounds to the end of the outbreak, connected",544,516,"15.3841911764706","16.5426356589147",-1.15844448244414,-2.15431985077614,-0.162569114112146,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","excluded as disconnected (%), all runs",570,590,"0","0",0,-0.646882895027715,0.669428595938107,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","final size (%), connected",570,590,"57.0928362573099","57.236581920904",-0.143745663594018,-4.97477917303361,4.68728784584557,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","take-off (%), connected",570,590,"73.3333333333333","69.8305084745763",3.50282485875706,-1.69184860275019,8.66202088707032,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","mean degree at onset, connected",570,590,"7.96378650497972","7.96112990460153",0.00265660037818538,-0.00126115244541012,0.00657435320178088,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","clustering at onset, connected",570,590,"0.121879832683561","0.123922260335396",-0.00204242765183517,-0.00499118020918353,0.000906324905513198,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","risk-perception assortativity at onset, connected",570,590,"0.554279242464046","0.553316673396808",0.000962569067237351,-0.0334440889630335,0.0353692270975082,,,,,
+"P2 B - A","B - A","240","(0.1,0.2]","rounds to the end of the outbreak, connected",570,590,"17.3754385964912","16.1220338983051",1.25340469818615,0.252200387563969,2.25460900880832,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","excluded as disconnected (%), all runs",568,522,"0","0",0,-0.730535555205056,0.671769904304656,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","final size (%), connected",568,522,"57.6569835680751","54.1770434227331",3.47994014534204,-1.3891309087744,8.34901119945848,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","take-off (%), connected",568,522,"77.112676056338","72.2222222222222",4.8904538341158,-0.271220537837372,10.0498154387027,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","mean degree at onset, connected",568,522,"7.85425471168169","7.86194125993955",-0.00768654825786275,-0.0178264166232788,0.00245332010755332,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","clustering at onset, connected",568,522,"0.23036014699307","0.23182850731821",-0.00146836032514083,-0.00589786275691093,0.00296114210662927,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","risk-perception assortativity at onset, connected",568,522,"0.62701103466943","0.621664054897775",0.0053469797716551,-0.0318899766793786,0.0425839362226888,,,,,
+"P2 B - A","B - A","240","(0.2,0.3]","rounds to the end of the outbreak, connected",568,522,"17.7429577464789","16.6992337164751",1.04372403000378,-0.0452001205913027,2.13264818059886,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","excluded as disconnected (%), all runs",499,591,"0.200400801603206","0",0.200400801603206,-0.466144104711747,1.12630554987392,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","final size (%), connected",498,591,"59.7757697456493","60.1395939086294",-0.36382416298018,-5.02801157930518,4.30036325334482,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","take-off (%), connected",498,591,"77.5100401606426","80.7106598984772",-3.20061973783459,-8.08385633869144,1.62476285279203,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","mean degree at onset, connected",498,591,"7.70088688053759","7.72388607192967",-0.0229991913920813,-0.0345591018652082,-0.0114392809189544,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","clustering at onset, connected",498,591,"0.334726910286649","0.340621625976956",-0.0058947156903067,-0.00939053382846945,-0.00239889755214394,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","risk-perception assortativity at onset, connected",498,591,"0.65373291737567","0.657603158917112",-0.00387024154144266,-0.0437951318162455,0.0360546487333601,,,,,
+"P2 B - A","B - A","240","(0.3,0.4]","rounds to the end of the outbreak, connected",498,591,"19.5020080321285","19.3739424703892",0.128065561739344,-1.11117645785825,1.36730758133693,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","excluded as disconnected (%), all runs",573,518,"0","0.193050193050193",-0.193050193050193,-1.08530716300803,0.491606689867231,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","final size (%), connected",573,517,"57.7537812681792","58.1262088974855",-0.372427629306323,-4.98155400068056,4.23669874206792,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","take-off (%), connected",573,517,"77.4869109947644","78.7234042553192",-1.23649326055475,-6.12376270293571,3.70010589516549,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","mean degree at onset, connected",573,517,"7.51711751195565","7.5535138700179",-0.0363963580622544,-0.0541368156625483,-0.0186559004619605,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","clustering at onset, connected",573,517,"0.43280513310618","0.437065199871051",-0.00426006676487067,-0.00798122219986361,-0.00053891132987774,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","risk-perception assortativity at onset, connected",573,517,"0.724209669489794","0.690439095731621",0.0337705737581725,-0.00656465788149413,0.0741058053978391,,,,,
+"P2 B - A","B - A","240","(0.4,0.5]","rounds to the end of the outbreak, connected",573,517,"22.1465968586387","22.8588007736944",-0.712203915055646,-2.27732515103136,0.852917320920065,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","excluded as disconnected (%), all runs",573,556,"2.79232111692845","2.51798561151079",0.274335505417656,-1.70192097509658,2.2486938439154,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","final size (%), connected",557,542,"54.8421603830042","56.0747232472325",-1.23256286422829,-5.70892609424608,3.24380036578951,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","take-off (%), connected",557,542,"78.2764811490126","78.0442804428044",0.232200706208141,-4.64738287360355,5.12179225846053,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","mean degree at onset, connected",557,542,"7.37594255039893","7.43308733134252",-0.0571447809435899,-0.0736192375165084,-0.0406703243706713,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","clustering at onset, connected",557,542,"0.525289996010373","0.529496976219762",-0.00420698020938914,-0.00761604440549472,-0.000797916013283566,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","risk-perception assortativity at onset, connected",557,542,"0.697343148665405","0.677635598401089",0.0197075502643159,-0.0215477918178862,0.060962892346518,,,,,
+"P2 B - A","B - A","240","(0.5,0.6]","rounds to the end of the outbreak, connected",557,542,"22.9066427289048","22.8505535055351",0.0560892233697921,-1.41418866306171,1.52636710980129,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","excluded as disconnected (%), all runs",571,575,"22.5919439579685","26.0869565217391",-3.49501256377065,-8.4430103692452,1.47669041140522,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","final size (%), connected",442,425,"45.1197209653092","46.9950980392157",-1.87537707390648,-6.762281565066,3.01152741725303,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","take-off (%), connected",442,425,"70.814479638009","69.1764705882353",1.63800904977376,-4.44833446117109,7.72232450596379,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","mean degree at onset, connected",442,425,"7.29185520685636","7.36147058823529",-0.0696153813789335,-0.0852773110604998,-0.0539534516973673,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","clustering at onset, connected",442,425,"0.602585320452967","0.618920673825085",-0.016335353372118,-0.0202448053377282,-0.0124259014065078,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","risk-perception assortativity at onset, connected",442,425,"0.650061867911943","0.576478242105721",0.0735836258062224,0.0243901705069653,0.122777081105479,,,,,
+"P2 B - A","B - A","240","(0.6,0.7]","rounds to the end of the outbreak, connected",442,425,"21.5361990950226","21.5176470588235",0.0185520361990932,-1.59521480835173,1.63231888074992,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","excluded as disconnected (%), all runs",524,594,"42.5572519083969","47.4747474747475",-4.91749556635053,-10.7048319085559,0.926082639346577,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","final size (%), connected",301,312,"39.7314507198228","38.1583867521368",1.57306396768606,-3.91635665809097,7.06248459346309,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","take-off (%), connected",301,312,"66.1129568106312","63.4615384615385",2.65141834909277,-4.89776306533703,10.1448245603661,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","mean degree at onset, connected",301,312,"7.20667219478823","7.24658120442659",-0.0399090096383681,-0.0607228750117185,-0.0190951442650176,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","clustering at onset, connected",301,312,"0.593443130482167","0.66723971052096",-0.0737965800387933,-0.0848080331766694,-0.0627851269009172,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","risk-perception assortativity at onset, connected",301,312,"0.528775661791856","0.47691576969264",0.0518598920992164,-0.00438078042753604,0.108100564625969,,,,,
+"P2 B - A","B - A","240","(0.7,0.8]","rounds to the end of the outbreak, connected",301,312,"19.9966777408638","20.2724358974359",-0.27575815657211,-2.11805355676439,1.56653724362017,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","excluded as disconnected (%), all runs",578,538,"21.6262975778547","33.8289962825279",-12.2026987046732,-17.3810689076199,-6.95880420915345,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","final size (%), connected",453,356,"21.7135761589404","24.9918071161049",-3.27823095716447,-7.34109501452903,0.784633100200089,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","take-off (%), connected",453,356,"44.3708609271523","44.6629213483146",-0.292060421162288,-7.16991421984912,6.56335980460922,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","mean degree at onset, connected",453,356,"7.24267845280123","7.21694756893629",0.0257308838649362,0.00215504360104549,0.0493067241288268,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","clustering at onset, connected",453,356,"0.618433539775979","0.697394068426372",-0.0789605286503927,-0.094784059932738,-0.0631369973680474,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","risk-perception assortativity at onset, connected",453,356,"0.625204561211427","0.609919794777222",0.0152847664342048,-0.0343571793471448,0.0649267122155545,,,,,
+"P2 B - A","B - A","240","(0.8,0.9]","rounds to the end of the outbreak, connected",453,356,"14.9116997792494","16.3455056179775",-1.43380583872808,-2.94677573603659,0.0791640585804217,,,,,
+"P2 B - A","B - A","240","all","excluded as disconnected (%), all runs",5000,5000,"9.88","12.58",-2.7,-3.93823541955413,-1.46326202182699,,,,,
+"P2 B - A","B - A","240","all","final size (%), connected",4506,4371,"51.0167924249149","52.1805650880805",-1.1637726631656,-2.82820506443493,0.500659738103723,,,,,
+"P2 B - A","B - A","240","all","take-off (%), connected",4506,4371,"71.1939636040835","71.3566689544727",-0.162705350389214,-2.04430170255383,1.72023231576648,,,,,
+"P2 B - A","B - A","240","all","mean degree at onset, connected",4506,4371,"7.60321052657516","7.63476892555095",-0.0315583989757986,-0.044035526410964,-0.0190812715406332,,,,,
+"P2 B - A","B - A","240","all","clustering at onset, connected",4506,4371,"0.368374892412703","0.378480434568143",-0.0101055421554402,-0.0190879131855331,-0.00112317112534733,,,,,
+"P2 B - A","B - A","240","all","risk-perception assortativity at onset, connected",4506,4371,"0.622209865710934","0.603187082832884",0.0190227828780498,0.0049360183300283,0.0331095474260713,,,,,
+"P2 B - A","B - A","240","all","rounds to the end of the outbreak, connected",4506,4371,"19.0423879272082","19.1505376344086",-0.108149707200436,-0.569730600989981,0.353431186589109,,,,,
+"P2 B - A","B - A","480","[0,0.1]","excluded as disconnected (%), all runs",135,126,"0","0",0,-2.95857644821984,2.76679520175249,,,,,
+"P2 B - A","B - A","480","[0,0.1]","final size (%), connected",135,126,"55.9305555555556","53.1994047619048",2.73115079365079,-7.9296502007522,13.3919517880538,,,,,
+"P2 B - A","B - A","480","[0,0.1]","take-off (%), connected",135,126,"68.1481481481482","64.2857142857143",3.86243386243386,-7.52476168055171,15.1771330161702,,,,,
+"P2 B - A","B - A","480","[0,0.1]","mean degree at onset, connected",135,126,"7.96864192397506","7.97172615263197",-0.00308422865690972,-0.00801337379204411,0.00184491647822468,,,,,
+"P2 B - A","B - A","480","[0,0.1]","clustering at onset, connected",135,126,"0.0520003674309231","0.0520850523851517",-8.46849542285935e-05,-0.00500884519383428,0.00483947528537709,,,,,
+"P2 B - A","B - A","480","[0,0.1]","risk-perception assortativity at onset, connected",135,126,"0.51637930356861","0.520617199732523",-0.00423789616391346,-0.0751142611223606,0.0666384687945337,,,,,
+"P2 B - A","B - A","480","[0,0.1]","rounds to the end of the outbreak, connected",135,126,"19.637037037037","17.8571428571429",1.77989417989418,-0.908025083305275,4.46781344309363,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","excluded as disconnected (%), all runs",134,104,"0","0",0,-3.56213543724519,2.78686750238993,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","final size (%), connected",134,104,"58.7095771144279","52.7564102564103",5.95316685801761,-4.99768762342563,16.9040213394609,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","take-off (%), connected",134,104,"70.1492537313433","66.3461538461538",3.80309988518944,-7.91850603546723,15.6777274740352,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","mean degree at onset, connected",134,104,"7.96595146051094","7.96294067456172",0.00301078594921655,-0.00445314691664962,0.0104747188150827,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","clustering at onset, connected",134,104,"0.114759708402432","0.11742266992267",-0.00266296152023761,-0.00950201423942394,0.00417609119894872,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","risk-perception assortativity at onset, connected",134,104,"0.523951332053298","0.51241618604894",0.0115351460043588,-0.071299574915264,0.0943698669239815,,,,,
+"P2 B - A","B - A","480","(0.1,0.2]","rounds to the end of the outbreak, connected",134,104,"20.1417910447761","18.8461538461538",1.29563719862227,-1.633820667877,4.22509506512155,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","excluded as disconnected (%), all runs",119,117,"0","0",0,-3.17892456627334,3.12716802419395,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","final size (%), connected",119,117,"49.84418767507","49.5334757834758",0.310711891594245,-10.6833778278172,11.3048016110057,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","take-off (%), connected",119,117,"68.9075630252101","63.2478632478632",5.65969977734684,-6.35708915711299,17.4703668929767,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","mean degree at onset, connected",119,117,"7.84513306016682","7.86071938327235",-0.0155863231055342,-0.0366161902298366,0.00544354401876814,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","clustering at onset, connected",119,117,"0.230550720288115","0.228720082643694",0.00183063764442154,-0.00826078224380523,0.0119220575326483,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","risk-perception assortativity at onset, connected",119,117,"0.632532988100855","0.589388599864051",0.0431443882368043,-0.0423229175885048,0.128611694062113,,,,,
+"P2 B - A","B - A","480","(0.2,0.3]","rounds to the end of the outbreak, connected",119,117,"20.4957983193277","19.2991452991453",1.19665302018243,-2.18673941438863,4.58004545475349,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","excluded as disconnected (%), all runs",93,100,"0","0",0,-3.69934982069857,3.96675026117351,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","final size (%), connected",93,100,"59.820788530466","54.55625",5.26453853046596,-6.09737740157719,16.6264544625091,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","take-off (%), connected",93,100,"78.494623655914","75",3.49462365591398,-8.49555122210563,15.2170378650459,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","mean degree at onset, connected",93,100,"7.69677415458105","7.72741666793823",-0.0306425133571828,-0.0555762412350931,-0.0057087854792725,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","clustering at onset, connected",93,100,"0.339017057091654","0.33596572420635",0.00305133288530457,-0.00497743405843194,0.0110800998290411,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","risk-perception assortativity at onset, connected",93,100,"0.706365932661493","0.69069745097044",0.0156684816910527,-0.0775798647139403,0.108916828096046,,,,,
+"P2 B - A","B - A","480","(0.3,0.4]","rounds to the end of the outbreak, connected",93,100,"25.6129032258065","26.42",-0.80709677419355,-5.64841294182669,4.03421939343959,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","excluded as disconnected (%), all runs",104,104,"0","0",0,-3.56213543724519,3.56213543724519,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","final size (%), connected",104,104,"54.5392628205128","58.7700320512821",-4.23076923076923,-14.900042164561,6.43850370302254,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","take-off (%), connected",104,104,"75","78.8461538461538",-3.84615384615384,-15.1846722713536,7.60981834939748,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","mean degree at onset, connected",104,104,"7.50873398322326","7.54230770239463",-0.0335737191713772,-0.0772831058371441,0.0101356674943897,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","clustering at onset, connected",104,104,"0.433162917811355","0.437287405881155",-0.00412448806980048,-0.0129136443477241,0.00466466820812318,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","risk-perception assortativity at onset, connected",104,104,"0.718723235700865","0.680708810317702",0.038014425383163,-0.0538962527664738,0.1299251035328,,,,,
+"P2 B - A","B - A","480","(0.4,0.5]","rounds to the end of the outbreak, connected",104,104,"29.6538461538462","29.2019230769231",0.451923076923077,-5.11229097772803,6.01613713157419,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","excluded as disconnected (%), all runs",111,117,"4.5045045045045","1.70940170940171",2.79510279510279,-2.22023581289913,8.53938284007664,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","final size (%), connected",106,115,"45.3518081761006","46.7644927536232",-1.41268457752255,-11.7246713322161,8.89930217717103,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","take-off (%), connected",106,115,"66.0377358490566","70.4347826086957",-4.39704675963906,-16.4938244973488,7.77546263118335,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","mean degree at onset, connected",106,115,"7.36002357500904","7.46971014271612",-0.109686567707077,-0.146914208589177,-0.0724589268249763,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","clustering at onset, connected",106,115,"0.526670581885795","0.526960791925466",-0.000290210039671557,-0.00781742998345813,0.00723700990411501,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","risk-perception assortativity at onset, connected",106,115,"0.691323845769152","0.77085068408956",-0.0795268383204081,-0.168291698183393,0.00923802154257731,,,,,
+"P2 B - A","B - A","480","(0.5,0.6]","rounds to the end of the outbreak, connected",106,115,"25.9716981132075","29.0521739130435",-3.08047579983593,-7.93818431560721,1.77723271593535,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","excluded as disconnected (%), all runs",92,120,"29.3478260869565","35",-5.65217391304347,-17.8240667090823,7.10735340712439,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","final size (%), connected",65,78,"43.9711538461538","41.1939102564103",2.77724358974359,-9.84903235051185,15.403519529999,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","take-off (%), connected",65,78,"69.2307692307692","55.1282051282051",14.1025641025641,-1.88868265427606,28.9036658030985,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","mean degree at onset, connected",65,78,"7.27493587640616","7.35683763332856",-0.0819017569224041,-0.124951904352268,-0.0388516094925406,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","clustering at onset, connected",65,78,"0.591993945868946","0.613636018688102",-0.0216420728191562,-0.0308410016567959,-0.0124431439815165,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","risk-perception assortativity at onset, connected",65,78,"0.608603740550562","0.568759550458343",0.0398441900922194,-0.088052537740922,0.167740917925361,,,,,
+"P2 B - A","B - A","480","(0.6,0.7]","rounds to the end of the outbreak, connected",65,78,"25.8923076923077","23.0769230769231",2.81538461538462,-2.0198278233487,7.65059705411793,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","excluded as disconnected (%), all runs",98,119,"60.2040816326531","61.3445378151261",-1.14045618247299,-14.0355685810707,11.6605649700296,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","final size (%), connected",39,46,"37.9647435897436","38.0253623188406",-0.0606187290969942,-15.2751104101705,15.1538729519765,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","take-off (%), connected",39,46,"61.5384615384615","63.0434782608696",-1.50501672240803,-21.4841191515459,18.3131733291907,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","mean degree at onset, connected",39,46,"7.16559830690042","7.19519929263903",-0.0296009857386119,-0.0717109173950775,0.0125089459178537,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","clustering at onset, connected",39,46,"0.558893976393976","0.623380132850242",-0.0644861564562652,-0.0966023226383703,-0.0323699902741602,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","risk-perception assortativity at onset, connected",39,46,"0.437012346535855","0.343150203316739",0.0938621432191156,-0.0363918472645057,0.224116133702737,,,,,
+"P2 B - A","B - A","480","(0.7,0.8]","rounds to the end of the outbreak, connected",39,46,"24.9487179487179","25.6739130434783",-0.725195094760313,-7.16797869524419,5.71758850572357,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","excluded as disconnected (%), all runs",114,93,"41.2280701754386","38.7096774193548",2.51839275608376,-10.7961958348993,15.5587782403295,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","final size (%), connected",67,57,"22.5279850746269","15.6615497076023",6.86643536702453,-2.71287763153033,16.4457483655794,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","take-off (%), connected",67,57,"40.2985074626866","31.5789473684211",8.71956009426552,-8.17470313640575,24.6841754382003,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","mean degree at onset, connected",67,57,"7.29247513102062","7.21578946029931",0.0766856707213091,0.0281038403815186,0.1252675010611,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","clustering at onset, connected",67,57,"0.566755409460633","0.665952061867632",-0.0991966524069987,-0.150601408483892,-0.0477918963301059,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","risk-perception assortativity at onset, connected",67,57,"0.573888678563055","0.632303971449942",-0.058415292886887,-0.183626993884631,0.0667964081108573,,,,,
+"P2 B - A","B - A","480","(0.8,0.9]","rounds to the end of the outbreak, connected",67,57,"17.1194029850746","16.6315789473684",0.487824037706204,-3.97740834952615,4.95305642493855,,,,,
+"P2 B - A","B - A","480","all","excluded as disconnected (%), all runs",1000,1000,"13.8","15.3",-1.5,-4.59597127127947,1.59593937806028,,,,,
+"P2 B - A","B - A","480","all","final size (%), connected",862,847,"50.1624129930394","48.1532861078316",2.00912688520788,-1.88831162250301,5.90656539291878,,,,,
+"P2 B - A","B - A","480","all","take-off (%), connected",862,847,"67.8654292343387","65.1711924439197",2.69423679041904,-1.77792732169899,7.15417149485206,,,,,
+"P2 B - A","B - A","480","all","mean degree at onset, connected",862,847,"7.65031417505924","7.65591302193886",-0.00559884687962331,-0.0335756094291996,0.022377915669953,,,,,
+"P2 B - A","B - A","480","all","clustering at onset, connected",862,847,"0.32539104603236","0.353846801346801",-0.0284557553144416,-0.048383439227451,-0.00852807140143208,,,,,
+"P2 B - A","B - A","480","all","risk-perception assortativity at onset, connected",862,847,"0.607847972247395","0.605133751358717",0.00271422088867779,-0.0298070745920954,0.0352355163694509,,,,,
+"P2 B - A","B - A","480","all","rounds to the end of the outbreak, connected",862,847,"22.9825986078886","22.9244391971665",0.0581594107221584,-1.42888998834363,1.54520880978795,,,,,
+"rule B C - B","C - B","80","[0,0.1]","(a) clustering at onset, connected",2224,2198,"0.0527453885106201","0.0527802872741453",-3.48987635252554e-05,-0.00134424218107674,0.00127444465402623,-0.000661208290587511,,,,"not triggered"
+"rule B C - B","C - B","80","[0,0.1]","(b) mean degree at onset, connected",2224,2198,"7.97503366637573","7.96056636102206",0.0144673053536692,0.012382156169578,0.0165524545377605,0.00181737136499567,,,,"not triggered"
+"rule B C - B","C - B","80","[0,0.1]","(c) risk-perception assortativity at onset, connected",2224,2198,"0.443587478779869","0.44144149142287",0.00214598735699867,-0.0129570669261102,0.0172490416401076,0.00486131774809306,,,,"not triggered"
+"rule B C - B","C - B","80","[0,0.1]","(d) excluded as disconnected (%), all runs",2224,2198,"0","0",0,-0.174465732094608,0.172429631627719,,,,,"not triggered"
+"rule B C - B","C - B","80","(0.1,0.2]","(a) clustering at onset, connected",2303,2235,"0.135582078069323","0.133358461169703",0.0022236168996202,0.000714931628401392,0.003732302170839,0.0166739843885164,,,,"not triggered"
+"rule B C - B","C - B","80","(0.1,0.2]","(b) mean degree at onset, connected",2303,2235,"7.97584667549514","7.95416101630635",0.0216856591887886,0.019359200273983,0.0240121181035943,0.00272632891694449,,,,"not triggered"
+"rule B C - B","C - B","80","(0.1,0.2]","(c) risk-perception assortativity at onset, connected",2303,2235,"0.488534700857824","0.494520929765177",-0.00598622890735251,-0.0210086347341505,0.00903617691944551,-0.0121051072806869,,,,"not triggered"
+"rule B C - B","C - B","80","(0.1,0.2]","(d) excluded as disconnected (%), all runs",2303,2235,"0","0",0,-0.171582440800324,0.166524613384483,,,,,"not triggered"
+"rule B C - B","C - B","80","(0.2,0.3]","(a) clustering at onset, connected",2198,2277,"0.23916339890521","0.236301794689476",0.00286160421573381,0.00102633637932436,0.00469687205214326,0.0121099554893108,,,,"not triggered"
+"rule B C - B","C - B","80","(0.2,0.3]","(b) mean degree at onset, connected",2198,2277,"7.91428567085405","7.86282390306328",0.0514617677907703,0.0464752072318927,0.0564483283496479,0.00654494726388585,,,,"not triggered"
+"rule B C - B","C - B","80","(0.2,0.3]","(c) risk-perception assortativity at onset, connected",2198,2277,"0.566902039544787","0.553777424497725",0.0131246150470617,-0.00364757131866791,0.0298968014127914,0.0237001626763058,,,,"not triggered"
+"rule B C - B","C - B","80","(0.2,0.3]","(d) excluded as disconnected (%), all runs",2198,2277,"0","0",0,-0.168422877698845,0.174465732094608,,,,,"not triggered"
+"rule B C - B","C - B","80","(0.3,0.4]","(a) clustering at onset, connected",2169,2213,"0.343074985180794","0.33969979432502",0.00337519085577409,0.00164412449499963,0.00510625721654855,0.00993580482578907,,,,"not triggered"
+"rule B C - B","C - B","80","(0.3,0.4]","(b) mean degree at onset, connected",2169,2213,"7.7902835465181","7.722232266567",0.0680512799510993,0.0622559264720772,0.0738466334301214,0.00881238450256459,,,,"not triggered"
+"rule B C - B","C - B","80","(0.3,0.4]","(c) risk-perception assortativity at onset, connected",2169,2213,"0.641885750554048","0.614036820738302",0.0278489298157462,0.00934856820726287,0.0463492914242294,0.0453538434100114,,,,"triggered"
+"rule B C - B","C - B","80","(0.3,0.4]","(d) excluded as disconnected (%), all runs",2169,2213,"0","0",0,-0.173285230001864,0.176794252755977,,,,,"not triggered"
+"rule B C - B","C - B","80","(0.4,0.5]","(a) clustering at onset, connected",2298,2220,"0.438937589795129","0.433369592807093",0.00556799698803617,0.00372750698725975,0.0074084869888126,0.012848148740594,,,,"not triggered"
+"rule B C - B","C - B","80","(0.4,0.5]","(b) mean degree at onset, connected",2298,2220,"7.59093777151913","7.53045044933353",0.0604873221855939,0.0511941219912038,0.0697805223799841,0.00803236441067708,,,,"not triggered"
+"rule B C - B","C - B","80","(0.4,0.5]","(c) risk-perception assortativity at onset, connected",2298,2220,"0.683825542647417","0.6573413534148",0.0264841892326171,0.00729166992217904,0.0456767085430551,0.0402898571572217,,,,"triggered"
+"rule B C - B","C - B","80","(0.4,0.5]","(d) excluded as disconnected (%), all runs",2301,2220,"0.130378096479791","0",0.130378096479791,-0.0625982332339448,0.382640701536505,,,,,"not triggered"
+"rule B C - B","C - B","80","(0.5,0.6]","(a) clustering at onset, connected",2033,2191,"0.535180118325408","0.52895106152152",0.0062290568038883,0.00449228110769343,0.00796583250008317,0.011776244074396,,,,"not triggered"
+"rule B C - B","C - B","80","(0.5,0.6]","(b) mean degree at onset, connected",2033,2191,"7.48231677661901","7.40062756497041",0.0816892116486079,0.0723929654470586,0.0909854578501571,0.0110381465533098,,,,"triggered"
+"rule B C - B","C - B","80","(0.5,0.6]","(c) risk-perception assortativity at onset, connected",2033,2191,"0.667551949189502","0.667428246984916",0.000123702204585796,-0.0203885377840877,0.0206359421932593,0.000185341578131607,,,,"not triggered"
+"rule B C - B","C - B","80","(0.5,0.6]","(d) excluded as disconnected (%), all runs",2213,2221,"8.13375508359693","1.35074290859973",6.7830121749972,5.57227055324878,8.06096362829371,5.02169001355626,,,,"triggered"
+"rule B C - B","C - B","80","(0.6,0.7]","(a) clustering at onset, connected",1371,1995,"0.626839579498223","0.615240775549986",0.0115988039482368,0.00945875746599231,0.0137388504304812,0.0188524629855168,,,,"not triggered"
+"rule B C - B","C - B","80","(0.6,0.7]","(b) mean degree at onset, connected",1371,1995,"7.43947848223318","7.32796992562468",0.111508556608498,0.101875215352384,0.121141897864612,0.0152168414636325,,,,"triggered"
+"rule B C - B","C - B","80","(0.6,0.7]","(c) risk-perception assortativity at onset, connected",1371,1995,"0.623578333911963","0.639643016572918",-0.0160646826609545,-0.0403956923029836,0.00826632698107458,-0.0251150755104401,,,,"not triggered"
+"rule B C - B","C - B","80","(0.6,0.7]","(d) excluded as disconnected (%), all runs",2245,2279,"38.9309576837416","12.4616059675296",26.469351716212,24.0197205605764,28.8798306859304,2.12407227328335,,,,"triggered"
+"rule B C - B","C - B","80","(0.7,0.8]","(a) clustering at onset, connected",1097,1616,"0.705244859718424","0.669373489804338",0.0358713699140865,0.0334545042038387,0.0382882356243342,0.0535894690489937,,,,"triggered"
+"rule B C - B","C - B","80","(0.7,0.8]","(b) mean degree at onset, connected",1097,1616,"7.38896991343746","7.24518874228591",0.143781171151552,0.131736018831901,0.155826323471203,0.019845055286467,,,,"triggered"
+"rule B C - B","C - B","80","(0.7,0.8]","(c) risk-perception assortativity at onset, connected",1097,1616,"0.597108334716571","0.584841579459812",0.0122667552567592,-0.0150594870105978,0.0395929975241162,0.0209744923883309,,,,"not triggered"
+"rule B C - B","C - B","80","(0.7,0.8]","(d) excluded as disconnected (%), all runs",2205,2172,"50.249433106576","25.5985267034991",24.6509064030769,21.8448774322039,27.3993787347017,0.962981451573435,,,,"triggered"
+"rule B C - B","C - B","80","(0.8,0.9]","(a) clustering at onset, connected",1697,1876,"0.760346672699722","0.710486322638508",0.0498603500612141,0.0464689754174761,0.0532517247049522,0.0701777760844847,,,,"triggered"
+"rule B C - B","C - B","80","(0.8,0.9]","(b) mean degree at onset, connected",1697,1876,"7.39665586441211","7.2112206853529",0.185435179059206,0.17086771661734,0.200002641501071,0.0257148112851203,,,,"triggered"
+"rule B C - B","C - B","80","(0.8,0.9]","(c) risk-perception assortativity at onset, connected",1697,1876,"0.629428986018248","0.631746841691911",-0.00231785567366305,-0.0248192865336354,0.0201835751863093,-0.00366896281975149,,,,"not triggered"
+"rule B C - B","C - B","80","(0.8,0.9]","(d) excluded as disconnected (%), all runs",2142,2185,"20.7749766573296","14.1418764302059",6.63310022712365,4.37588853756027,8.88844705344714,0.469039611529617,,,,"triggered"
+"rule B C - B","C - B","240","[0,0.1]","(a) clustering at onset, connected",547,544,"0.0500986683013649","0.0499702928046219",0.00012837549674298,-0.00233126329534771,0.00258801428883367,0.00256903631213276,,,,"not triggered"
+"rule B C - B","C - B","240","[0,0.1]","(b) mean degree at onset, connected",547,544,"7.98421694635255","7.96985289717422",0.0143640491783348,0.011720404733507,0.0170076936231626,0.00180229790482428,,,,"not triggered"
+"rule B C - B","C - B","240","[0,0.1]","(c) risk-perception assortativity at onset, connected",547,544,"0.521235947666599","0.50172512072455",0.0195108269420488,-0.0144705656274252,0.0534922195115227,0.0388874826795055,,,,"not triggered"
+"rule B C - B","C - B","240","[0,0.1]","(d) excluded as disconnected (%), all runs",547,544,"0","0",0,-0.701198998148735,0.697380118939916,,,,,"not triggered"
+"rule B C - B","C - B","240","(0.1,0.2]","(a) clustering at onset, connected",551,570,"0.123521345269304","0.121879832683561",0.00164151258574279,-0.00136764709122019,0.00465067226270576,0.013468287161213,,,,"not triggered"
+"rule B C - B","C - B","240","(0.1,0.2]","(b) mean degree at onset, connected",551,570,"7.98182093815881","7.96378650497972",0.0180344331790954,0.0148439605915515,0.0212249057666392,0.00226455507914715,,,,"not triggered"
+"rule B C - B","C - B","240","(0.1,0.2]","(c) risk-perception assortativity at onset, connected",551,570,"0.5424912206052","0.554279242464046",-0.0117880218588452,-0.0464800236465897,0.0229039799288993,-0.0212672980616081,,,,"not triggered"
+"rule B C - B","C - B","240","(0.1,0.2]","(d) excluded as disconnected (%), all runs",551,570,"0","0",0,-0.669428595938107,0.692352519737634,,,,,"not triggered"
+"rule B C - B","C - B","240","(0.2,0.3]","(a) clustering at onset, connected",560,568,"0.233782808956916","0.23036014699307",0.00342266196384658,-0.00082874220648218,0.00767406613417534,0.0148578736753001,,,,"not triggered"
+"rule B C - B","C - B","240","(0.2,0.3]","(b) mean degree at onset, connected",560,568,"7.91247023429189","7.85425471168169",0.0582155226102055,0.0480901243934756,0.0683409208269353,0.00741197284111771,,,,"not triggered"
+"rule B C - B","C - B","240","(0.2,0.3]","(c) risk-perception assortativity at onset, connected",560,568,"0.637884709940389","0.62701103466943",0.0108736752709593,-0.0253409480067634,0.047088298548682,0.017342079596242,,,,"not triggered"
+"rule B C - B","C - B","240","(0.2,0.3]","(d) excluded as disconnected (%), all runs",560,568,"0","0",0,-0.671769904304656,0.681301234699688,,,,,"not triggered"
+"rule B C - B","C - B","240","(0.3,0.4]","(a) clustering at onset, connected",558,498,"0.341336909265896","0.334726910286649",0.00660999897924741,0.00301780649134928,0.0102021914671455,0.0197474382133986,,,,"not triggered"
+"rule B C - B","C - B","240","(0.3,0.4]","(b) mean degree at onset, connected",558,498,"7.78291517432018","7.70088688053759",0.0820282937825878,0.0704074532986829,0.0936491342664927,0.0106517982999981,,,,"triggered"
+"rule B C - B","C - B","240","(0.3,0.4]","(c) risk-perception assortativity at onset, connected",558,498,"0.707152488585362","0.65373291737567",0.0534195712096918,0.0136511669072174,0.0931879755121661,0.0817146724447318,,,,"triggered"
+"rule B C - B","C - B","240","(0.3,0.4]","(d) excluded as disconnected (%), all runs",558,499,"0","0.200400801603206",-0.200400801603206,-1.12630554987392,0.502957074283668,-1,,,,"not triggered"
+"rule B C - B","C - B","240","(0.4,0.5]","(a) clustering at onset, connected",575,573,"0.439830871865655","0.43280513310618",0.00702573875947426,0.00340564860741249,0.010645828911536,0.0162330301146189,,,,"not triggered"
+"rule B C - B","C - B","240","(0.4,0.5]","(b) mean degree at onset, connected",575,573,"7.57710145286892","7.51711751195565",0.0599839409132699,0.0419470641869056,0.0780208176396341,0.0079796465623782,,,,"not triggered"
+"rule B C - B","C - B","240","(0.4,0.5]","(c) risk-perception assortativity at onset, connected",575,573,"0.70134645667753","0.724209669489794",-0.0228632128122634,-0.06223191543002,0.0165054898054931,-0.0315698806236191,,,,"not triggered"
+"rule B C - B","C - B","240","(0.4,0.5]","(d) excluded as disconnected (%), all runs",575,573,"0","0",0,-0.665947074703624,0.663646109337182,,,,,"not triggered"
+"rule B C - B","C - B","240","(0.5,0.6]","(a) clustering at onset, connected",482,557,"0.533391416386748","0.525289996010373",0.0081014203763754,0.00460710162712925,0.0115957391256215,0.015422757786949,,,,"not triggered"
+"rule B C - B","C - B","240","(0.5,0.6]","(b) mean degree at onset, connected",482,557,"7.46817080509613","7.37594255039893",0.0922282546972006,0.0750277346656094,0.109428774728792,0.0125039280155744,,,,"triggered"
+"rule B C - B","C - B","240","(0.5,0.6]","(c) risk-perception assortativity at onset, connected",482,557,"0.68701616318791","0.697343148665405",-0.0103269854774949,-0.0528763851356856,0.0322224141806958,-0.0148090441517336,,,,"not triggered"
+"rule B C - B","C - B","240","(0.5,0.6]","(d) excluded as disconnected (%), all runs",559,573,"13.7745974955277","2.79232111692845",10.9822763785993,7.8695861256974,14.2653992859867,3.93302772808587,,,,"triggered"
+"rule B C - B","C - B","240","(0.6,0.7]","(a) clustering at onset, connected",200,442,"0.620882291666667","0.602585320452967",0.0182969712136992,0.0135616174715324,0.023032324955866,0.0303641170680117,,,,"triggered"
+"rule B C - B","C - B","240","(0.6,0.7]","(b) mean degree at onset, connected",200,442,"7.44079166889191","7.29185520685636",0.148936462035547,0.129563783317843,0.16830914075325,0.0204250438071652,,,,"triggered"
+"rule B C - B","C - B","240","(0.6,0.7]","(c) risk-perception assortativity at onset, connected",200,442,"0.640688738892745","0.650061867911943",-0.00937312901919785,-0.070586168431787,0.0518399103933913,-0.0144188260869772,,,,"not triggered"
+"rule B C - B","C - B","240","(0.6,0.7]","(d) excluded as disconnected (%), all runs",531,571,"62.3352165725047","22.5919439579685",39.7432726145362,34.2102380757815,44.9057044720178,1.75917896611629,,,,"triggered"
+"rule B C - B","C - B","240","(0.7,0.8]","(a) clustering at onset, connected",123,301,"0.7011006527724","0.593443130482167",0.107657522290234,0.0969163413846318,0.118398703195835,0.181411691804003,,,,"triggered"
+"rule B C - B","C - B","240","(0.7,0.8]","(b) mean degree at onset, connected",123,301,"7.38163956587877","7.20667219478823",0.174967371090541,0.152431284952987,0.197503457228095,0.0242785250059071,,,,"triggered"
+"rule B C - B","C - B","240","(0.7,0.8]","(c) risk-perception assortativity at onset, connected",123,301,"0.507255584175296","0.528775661791856",-0.0215200776165601,-0.0979617500347445,0.0549215948016244,-0.0406979351954952,,,,"not triggered"
+"rule B C - B","C - B","240","(0.7,0.8]","(d) excluded as disconnected (%), all runs",565,524,"78.2300884955752","42.5572519083969",35.6728365871783,30.0940677128078,40.9281702191828,0.838231675860153,,,,"triggered"
+"rule B C - B","C - B","240","(0.8,0.9]","(a) clustering at onset, connected",341,453,"0.754803585005198","0.618433539775979",0.136370045229219,0.122222658002657,0.150517432455781,0.220508812116849,,,,"triggered"
+"rule B C - B","C - B","240","(0.8,0.9]","(b) mean degree at onset, connected",341,453,"7.35901759027386","7.24267845280123",0.116339137472629,0.0970556845651788,0.135622590380079,0.0160629991005099,,,,"triggered"
+"rule B C - B","C - B","240","(0.8,0.9]","(c) risk-perception assortativity at onset, connected",341,453,"0.65110839146608","0.625204561211427",0.0259038302546525,-0.02348975289507,0.075297413404375,0.0414325676134863,,,,"not triggered"
+"rule B C - B","C - B","240","(0.8,0.9]","(d) excluded as disconnected (%), all runs",554,578,"38.4476534296029","21.6262975778547",16.8213558517482,11.5126116968346,22.0133741006669,0.777819494584838,,,,"triggered"
+"rule B C - B","C - B","480","[0,0.1]","(a) clustering at onset, connected",119,135,"0.0518234932862035","0.0520003674309231",-0.000176874144719612,-0.00511882375920511,0.00476507546976589,-0.00340140182575768,,,,"not triggered"
+"rule B C - B","C - B","480","[0,0.1]","(b) mean degree at onset, connected",119,135,"7.98606447011483","7.96864192397506",0.0174225461397661,0.0128277239423698,0.0220173683371625,0.00218638838411691,,,,"not triggered"
+"rule B C - B","C - B","480","[0,0.1]","(c) risk-perception assortativity at onset, connected",119,135,"0.500187452672646","0.51637930356861",-0.016191850895964,-0.0917876190005908,0.0594039172086629,-0.0313565063201892,,,,"not triggered"
+"rule B C - B","C - B","480","[0,0.1]","(d) excluded as disconnected (%), all runs",119,135,"0","0",0,-2.76679520175249,3.12716802419395,,,,,"not triggered"
+"rule B C - B","C - B","480","(0.1,0.2]","(a) clustering at onset, connected",108,134,"0.122998573143249","0.114759708402432",0.0082388647408168,0.00121436481206584,0.0152633646695677,0.0717923115657043,,,,"triggered"
+"rule B C - B","C - B","480","(0.1,0.2]","(b) mean degree at onset, connected",108,134,"7.98256176047855","7.96595146051094",0.0166102999676125,0.010896989845153,0.0223236100900721,0.00208516208640658,,,,"not triggered"
+"rule B C - B","C - B","480","(0.1,0.2]","(c) risk-perception assortativity at onset, connected",108,134,"0.582396314577871","0.523951332053298",0.0584449825245729,-0.0191959806559139,0.13608594570506,0.111546586389111,,,,"not triggered"
+"rule B C - B","C - B","480","(0.1,0.2]","(d) excluded as disconnected (%), all runs",108,134,"0","0",0,-2.78686750238993,3.4347359746557,,,,,"not triggered"
+"rule B C - B","C - B","480","(0.2,0.3]","(a) clustering at onset, connected",113,119,"0.232208555742848","0.230550720288115",0.00165783545473241,-0.0079702668368366,0.0112859377463014,0.00719076241731384,,,,"not triggered"
+"rule B C - B","C - B","480","(0.2,0.3]","(b) mean degree at onset, connected",113,119,"7.91769913023552","7.84513306016682",0.0725660700687039,0.0514957406724938,0.0936363994649139,0.00924982017668427,,,,"not triggered"
+"rule B C - B","C - B","480","(0.2,0.3]","(c) risk-perception assortativity at onset, connected",113,119,"0.617859581753743","0.632532988100855",-0.0146734063471128,-0.0978730181786714,0.0685262054844459,-0.0231978515320898,,,,"not triggered"
+"rule B C - B","C - B","480","(0.2,0.3]","(d) excluded as disconnected (%), all runs",113,119,"0","0",0,-3.12716802419395,3.2877532165952,,,,,"not triggered"
+"rule B C - B","C - B","480","(0.3,0.4]","(a) clustering at onset, connected",103,93,"0.336099922304413","0.339017057091654",-0.00291713478724115,-0.0109921528198625,0.00515788324538023,-0.0086046844140131,,,,"not evaluated (connected runs C 103, B 93)"
+"rule B C - B","C - B","480","(0.3,0.4]","(b) mean degree at onset, connected",103,93,"7.76901293263852","7.69677415458105",0.0722387780574705,0.0473018169155805,0.0971757391993604,0.00938559149672784,,,,"not evaluated (connected runs C 103, B 93)"
+"rule B C - B","C - B","480","(0.3,0.4]","(c) risk-perception assortativity at onset, connected",103,93,"0.707527799393676","0.706365932661493",0.00116186673218333,-0.0883252083939682,0.0906489418583348,0.00164485103040794,,,,"not evaluated (connected runs C 103, B 93)"
+"rule B C - B","C - B","480","(0.3,0.4]","(d) excluded as disconnected (%), all runs",103,93,"0","0",0,-3.96675026117351,3.59547582286481,,,,,"not evaluated (connected runs C 103, B 93)"
+"rule B C - B","C - B","480","(0.4,0.5]","(a) clustering at onset, connected",110,104,"0.445832431457431","0.433162917811355",0.012669513646076,0.0040251943555865,0.0213138329365656,0.029248841775495,,,,"triggered"
+"rule B C - B","C - B","480","(0.4,0.5]","(b) mean degree at onset, connected",110,104,"7.56598483432423","7.50873398322326",0.0572508511009744,0.0140007214444742,0.100500980757475,0.00762456776720148,,,,"not triggered"
+"rule B C - B","C - B","480","(0.4,0.5]","(c) risk-perception assortativity at onset, connected",110,104,"0.68676031019915","0.718723235700865",-0.0319629255017151,-0.12684260513867,0.0629167541352399,-0.0444718132293947,,,,"not triggered"
+"rule B C - B","C - B","480","(0.4,0.5]","(d) excluded as disconnected (%), all runs",111,104,"0.900900900900901","0",0.900900900900901,-2.73763127823141,4.9273332635273,,,,,"not triggered"
+"rule B C - B","C - B","480","(0.5,0.6]","(a) clustering at onset, connected",79,106,"0.533342081910121","0.526670581885795",0.00667150002432593,-0.00183900946228372,0.0151820095109356,0.0126673109411921,,,,"not evaluated (connected runs C 79, B 106)"
+"rule B C - B","C - B","480","(0.5,0.6]","(b) mean degree at onset, connected",79,106,"7.46635021740877","7.36002357500904",0.106326642399732,0.0644652135350757,0.148188071264388,0.0144465083998866,,,,"not evaluated (connected runs C 79, B 106)"
+"rule B C - B","C - B","480","(0.5,0.6]","(c) risk-perception assortativity at onset, connected",79,106,"0.662086426167535","0.691323845769152",-0.0292374196016173,-0.133529894191279,0.0750550549880439,-0.0422919298683938,,,,"not evaluated (connected runs C 79, B 106)"
+"rule B C - B","C - B","480","(0.5,0.6]","(d) excluded as disconnected (%), all runs",100,111,"21","4.5045045045045",16.4954954954955,7.6541711672106,25.8347005234998,3.662,,,,"not evaluated (connected runs C 79, B 106)"
+"rule B C - B","C - B","480","(0.6,0.7]","(a) clustering at onset, connected",20,65,"0.610914434523809","0.591993945868946",0.0189204886548635,0.00740453769008125,0.0304364396196458,0.0319606117374925,,,,"not evaluated (connected runs C 20, B 65)"
+"rule B C - B","C - B","480","(0.6,0.7]","(b) mean degree at onset, connected",20,65,"7.46041665077209","7.27493587640616",0.185480774365939,0.134448914370862,0.236512634361015,0.0254958638147566,,,,"not evaluated (connected runs C 20, B 65)"
+"rule B C - B","C - B","480","(0.6,0.7]","(c) risk-perception assortativity at onset, connected",20,65,"0.779948592094026","0.608603740550562",0.171344851543464,-0.00583422331806184,0.348523926404989,0.281537624774471,,,,"not evaluated (connected runs C 20, B 65)"
+"rule B C - B","C - B","480","(0.6,0.7]","(d) excluded as disconnected (%), all runs",115,92,"82.6086956521739","29.3478260869565",53.2608695652174,40.5003277819738,63.4318430371423,1.81481481481481,,,,"not evaluated (connected runs C 20, B 65)"
+"rule B C - B","C - B","480","(0.7,0.8]","(a) clustering at onset, connected",9,39,"0.699473287771899","0.558893976393976",0.140579311377923,0.110203420829639,0.170955201926207,0.251531269463577,,,,"not evaluated (connected runs C 9, B 39)"
+"rule B C - B","C - B","480","(0.7,0.8]","(b) mean degree at onset, connected",9,39,"7.3458333545261","7.16559830690042",0.180235047625681,0.114479281293521,0.245990813957841,0.0251528260315843,,,,"not evaluated (connected runs C 9, B 39)"
+"rule B C - B","C - B","480","(0.7,0.8]","(c) risk-perception assortativity at onset, connected",9,39,"0.226906485681166","0.437012346535855",-0.210105860854689,-0.465539995923837,0.0453282742144583,-0.480777860214187,,,,"not evaluated (connected runs C 9, B 39)"
+"rule B C - B","C - B","480","(0.7,0.8]","(d) excluded as disconnected (%), all runs",119,98,"92.436974789916","60.2040816326531",32.2328931572629,21.2043262741616,42.7436956689174,0.535393818544367,,,,"not evaluated (connected runs C 9, B 39)"
+"rule B C - B","C - B","480","(0.8,0.9]","(a) clustering at onset, connected",51,67,"0.746511275806619","0.566755409460633",0.179755866345986,0.133621687324999,0.225890045366972,0.31716656488035,,,,"not evaluated (connected runs C 51, B 67)"
+"rule B C - B","C - B","480","(0.8,0.9]","(b) mean degree at onset, connected",51,67,"7.30016341863894","7.29247513102062",0.00768828761832285,-0.0389281510224639,0.0543047262591096,0.00105427683745105,,,,"not evaluated (connected runs C 51, B 67)"
+"rule B C - B","C - B","480","(0.8,0.9]","(c) risk-perception assortativity at onset, connected",51,67,"0.501223834100437","0.573888678563055",-0.0726648444626175,-0.209228149193295,0.0638984602680606,-0.126618362021988,,,,"not evaluated (connected runs C 51, B 67)"
+"rule B C - B","C - B","480","(0.8,0.9]","(d) excluded as disconnected (%), all runs",112,114,"54.4642857142857","41.2280701754386",13.2362155388471,0.228190015648405,25.6324615025889,0.321048632218845,,,,"not evaluated (connected runs C 51, B 67)"
+"rule B verdict",,,,"zeta for the final batches",,,"30",,,,,,,,,"triggered in N = 80, alpha (0.3,0.4]; N = 80, alpha (0.4,0.5]; N = 80, alpha (0.5,0.6]; N = 80, alpha (0.6,0.7]; N = 80, alpha (0.7,0.8]; N = 80, alpha (0.8,0.9]; N = 240, alpha (0.3,0.4]; N = 240, alpha (0.5,0.6]; N = 240, alpha (0.6,0.7]; N = 240, alpha (0.7,0.8]; N = 240, alpha (0.8,0.9]; N = 480, alpha (0.1,0.2]; N = 480, alpha (0.4,0.5]"
+"P4","arm C","pooled",,"take-off (%) in gamma [0.10, 0.15), connected",3735,,"61.3119143239625",,,59.7391130866763,62.8614707922275,,,,,"gamma_min stays 0.1"
+"P4","arm C","80",,"take-off (%) in gamma [0.10, 0.15), connected",2943,,"63.438668025824",,,61.6822288758042,65.1600702791884,,,,,"report only"
+"P4","arm C","240",,"take-off (%) in gamma [0.10, 0.15), connected",689,,"54.2815674891147",,,50.5483579689148,57.9672987154334,,,,,"report only"
+"P4","arm C","480",,"take-off (%) in gamma [0.10, 0.15), connected",103,,"47.5728155339806",,,38.1899896517854,57.1301790774799,,,,,"report only"
+"P5 measured","A-n80","80",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",20000,,"0.156944444444444","0.2",1.59780729038666,1.46645367412141,1.76602564102564,0.784722222222222,,,,
+"P5 measured","B-n80","80",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",20000,,"0.156944444444444","0.2",1.6116198057467,1.50641025641026,1.75399361022364,0.784722222222222,,,,
+"P5 measured","C-n80","80",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",20000,,"0.181944444444444","0.3",1.86941006568977,1.79233226837061,2.04807692307692,0.606481481481482,,,,
+"P5 measured","A-n240","240",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",5000,,"0.706388888888889","1",31.040703099643,28.7564102564103,32.4230769230769,0.706388888888889,,,,
+"P5 measured","B-n240","240",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",5000,,"0.709444444444444","1",31.6245308950016,30.0253164556962,32.5384615384615,0.709444444444444,,,,
+"P5 measured","C-n240","240",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",5000,,"0.753055555555556","1.5",32.6843531929568,30.4177215189873,34.525641025641,0.502037037037037,,,,
+"P5 measured","A-n480","480",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",1000,,"1.20388888888889","2",259.304427083333,223.266666666667,285.6,0.601944444444444,,,,
+"P5 measured","B-n480","480",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",1000,,"1.30888888888889","2",276.674934895833,232.866666666667,306.533333333333,0.654444444444444,,,,
+"P5 measured","C-n480","480",,"wall h (log) / shard-seconds per run, mean (min, max) / S11b projection h",1000,,"1.445","3",303.430598958333,270.8125,329.533333333333,0.481666666666667,,,,
+"P5 measured","job",,,"job wall h (log) / S11b projection h",,,"6.63305555555556","11.1",,,,0.597572572572573,,,,
+"P5 ratio, zeta 10","arm B","80",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.784722222222222,,,,
+"P5 ratio, zeta 10","arm B","160",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.737227232439482,,,,
+"P5 ratio, zeta 10","arm B","240",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.709444444444444,,,,
+"P5 ratio, zeta 10","arm B","320",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.686617381984108,,,,
+"P5 ratio, zeta 10","arm B","400",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.668911336765303,,,,
+"P5 ratio, zeta 10","arm B","480",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.654444444444444,,,,
+"P5 projection, zeta 10","main","160",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",2400,1601.61791435448,"40","26.6504234064273",,,,0.666260585160684,,,,"for comparison"
+"P5 projection, zeta 10","w0","480",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",2510,1673.30130919009,"43","28.1411111111111",,,,0.654444444444444,,,,"for comparison"
+"P5 projection, zeta 10","paired","480",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",2470,1646.48256674776,"42","27.4866666666667",,,,0.654444444444444,,,,"for comparison"
+"P5 projection, zeta 10","tie1","240",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",,,"1","0.709444444444444",,,,0.709444444444444,,,,"for comparison"
+"P5 projection, zeta 10","tie2","240",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",,,"0.9","0.6385",,,,0.709444444444444,,,,"for comparison"
+"P5 projection, zeta 10","all five, one after another",,,"wall h",,,,"83.6261456286496",,,,,,,,""
+"P5 ratio, zeta 30","arm C","80",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.606481481481482,,,,
+"P5 ratio, zeta 30","arm C","160",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.54058437388624,,,,
+"P5 ratio, zeta 30","arm C","240",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.502037037037037,,,,
+"P5 ratio, zeta 30","arm C","320",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.493582569459135,,,,
+"P5 ratio, zeta 30","arm C","400",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.487024774933651,,,,
+"P5 ratio, zeta 30","arm C","480",,"measured / projected wall time (80, 240, 480 measured; others linear in log N)",,,,,,,,0.481666666666667,,,,
+"P5 projection, zeta 30","main","160",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",3570,1738.77431975988,"60","29.3128125570484",,,,0.488546875950807,,,,"rule B selects this zeta"
+"P5 projection, zeta 30","w0","480",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",3730,1815.60847077863,"64","30.8266666666667",,,,0.481666666666667,,,,"rule B selects this zeta"
+"P5 projection, zeta 30","paired","480",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",3120,1518.72711096824,"53","25.5283333333333",,,,0.481666666666667,,,,"rule B selects this zeta"
+"P5 projection, zeta 30","tie1","240",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",,,"1.5","0.753055555555556",,,,0.502037037037037,,,,"rule B selects this zeta"
+"P5 projection, zeta 30","tie2","240",,"wall h at 64 CPUs (value_1: S11b, value_2: scaled; N: slowest level); CPU-hours (n_1: S11b, n_2: scaled)",,,"1.4","0.702851851851852",,,,0.502037037037037,,,,"rule B selects this zeta"
+"P5 projection, zeta 30","all five, one after another",,,"wall h",,,,"87.1237199644558",,,,,,,,"range 85.3 to 91.1 h with every S11b cell projection -0.05 / +0.05 h"

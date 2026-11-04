@@ -85,18 +85,19 @@ read_batch_info <- function(path) {
   setNames(trimws(sub("^[^:]+: ", "", l)), trimws(sub(" *:.*$", "", l)))
 }
 
-# nb.* settings of every shard at N = CC_N; stops if the shards of one batch
-# differ in anything but nb.n (their share of the runs).
-read_nb_config <- function(batch, root = EXPLORATORY_ROOT) {
+# nb.* settings of every shard at N (CC_N here; R/11_robustness.R passes its
+# own); stops if the shards of one batch differ in anything but nb.n (their
+# share of the runs).
+read_nb_config <- function(batch, root = EXPLORATORY_ROOT, N = CC_N) {
   files <- list.files(paste0(root, batch, "/split"), pattern = "^config\\.properties$", recursive = TRUE,
                       full.names = TRUE)
-  files <- files[grepl(sprintf("/n%d-s[0-9]+/", CC_N), files)]
+  files <- files[grepl(sprintf("/n%d-s[0-9]+/", N), files)]
   kv <- lapply(files, function(f) {
     l <- trimws(grep("^nb\\.", readLines(f), value = TRUE))
     setNames(trimws(sub("^[^=]+=", "", l)), sub("=.*$", "", l))
   })
   rest <- lapply(kv, function(x) x[names(x) != "nb.n"])
-  if (!all(vapply(rest, identical, logical(1), rest[[1]]))) stop("cluster check: the shards of ", batch,
+  if (!all(vapply(rest, identical, logical(1), rest[[1]]))) stop("the shards of ", batch,
                                                                      " differ in their nb.* settings", call. = FALSE)
   list(settings = rest[[1]], runs = sum(as.integer(vapply(kv, `[[`, "", "nb.n"))), shards = length(files))
 }
@@ -178,13 +179,15 @@ cc_ks <- function(comparison, quantity, x1, x2) {
          median(x1) - median(x2), statistic = unname(ks$statistic), p = ks$p.value)
 }
 
-cluster_check_tests <- function(data) {
+# `bands`: the alpha bands of (a); R/11_robustness.R drops (0.9, 1], empty at
+# alpha <= 0.9.
+cluster_check_tests <- function(data, bands = CC_ALPHA_BANDS) {
   a <- data$exa80; b <- data$ex_a
   ca <- a[!a$excluded, ]; cb <- b[!b$excluded, ]
   fin <- function(x) x[is.finite(x)]
   rows <- list(cc_share("a", "excluded as disconnected, all runs", a$excluded, b$excluded))
-  for (band in names(CC_ALPHA_BANDS)) {
-    r <- CC_ALPHA_BANDS[[band]]
+  for (band in names(bands)) {
+    r <- bands[[band]]
     ka <- a$nb.alpha > r[1] & a$nb.alpha <= r[2]; kb <- b$nb.alpha > r[1] & b$nb.alpha <= r[2]
     rows <- c(rows, list(cc_share("a", paste0("excluded as disconnected, alpha ", band), a$excluded[ka], b$excluded[kb])))
   }
