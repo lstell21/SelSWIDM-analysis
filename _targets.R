@@ -977,6 +977,24 @@ list(
   tar_target(export_plot_robustness_rule_b,
              export_plot_check(plot_robustness_rule_b, "robustness_rule_b", height = fig_px(150))),
 
+  ## robustness batch, part 2: effects of s in arms A, B, C (A18; report only) ----
+  # See R/12_robustness_part2.R. Per arm the data as ss_data_filtered and
+  # rs_data_filtered are built, then the main design's analyses unchanged.
+  tar_target(robustness2_data_A, read_robust_arm("A", robustness_guard)),
+  tar_target(robustness2_data_B, read_robust_arm("B", robustness_guard)),
+  tar_target(robustness2_data_C, read_robust_arm("C", robustness_guard)),
+  tar_target(robustness2_A, robust_arm_effects(robustness2_data_A)),
+  tar_target(robustness2_B, robust_arm_effects(robustness2_data_B)),
+  tar_target(robustness2_C, robust_arm_effects(robustness2_data_C)),
+  tar_target(robustness2, robust2_table(list(A = robustness2_A, B = robustness2_B, C = robustness2_C))),
+  tar_target(robustness2_csv, write_robust2_csv(robustness2, "reports/robustness_part2.csv"), format = "file"),
+  tar_target(robustness2_md, write_robust2_md(robustness2, "reports/robustness_part2.md"), format = "file"),
+  tar_target(robustness_macros, write_robust2_macros(robustness2, "reports/robustness_macros.tex"), format = "file"),
+  tar_target(plot_robustness2_gradient, plot_robust2_gradient(robustness2)),
+  tar_target(export_plot_robustness2_gradient,
+             plot_robustness2_gradient %>% export_plots_if("robust_omega_gradient_pp", FIG_W_FULL, fig_px(70),
+                                                           is_appendix = TRUE)),
+
 
   # render the report ----
   tar_render(report_analysis, "reports/01_analysis.qmd")
