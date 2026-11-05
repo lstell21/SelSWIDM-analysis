@@ -650,9 +650,10 @@ list(
     s_by_alpha,
     alpha_stratified_s(ss_data_filtered %>% as_proportion(), ss_data_complete)
   ),
+  # refit of Model 2 below the shading boundary (D5; was alpha < 0.5, s_alpha_below_05)
   tar_target(
-    s_alpha_below_05,
-    s_alpha_restricted(ss_data_filtered %>% as_proportion())
+    s_alpha_below_cut,
+    s_alpha_restricted(ss_data_filtered %>% as_proportion(), cut = shade_of(shading, "main")[["from"]])
   ),
   tar_target(
     alpha_bins,
@@ -735,6 +736,45 @@ list(
     write_spec_checks(list(w0_pre_homophily, s_alpha_spec_check, takeoff_by_design), "reports/spec_checks.csv"),
     format = "file"
   ),
+
+  # pipeline for the final batches (A19: analysis plan items 6-10) ----
+  # data checks of plan A11 (R/13_checks_precision.R): stops the pipeline when
+  # one fails; priority 1, so that it runs as early as its inputs allow (on new
+  # data, run tar_make(names = data_checks) first)
+  tar_target(
+    data_check_results,
+    data_checks(batches = list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
+                               tie1 = mech_m1$runs, tie2 = mech_m2$runs),
+                rs_list = list(main = rs_data_filtered, w0 = rs_data_w0_filtered, paired = rs_data_p3_filtered),
+                mech = list(tie1 = mech_m1, tie2 = mech_m2),
+                paired_start = check_paired_start_p3, frozen = check_p3,
+                check2 = list(tie1 = mech_check2_m1, tie2 = mech_check2_m2), check3 = mech_check3),
+    priority = 1
+  ),
+  tar_target(data_checks_csv, write_data_checks(data_check_results, "reports/data_checks.csv"), format = "file"),
+  # burn-in descriptive (plan A11, C8): change from round 25 to round 30
+  tar_target(burn_in_changes,
+             burn_in_change(list(main = rs_data_filtered, w0 = rs_data_w0_filtered, paired = rs_data_p3_filtered))),
+  tar_target(burn_in_change_csv, write_burn_in_change(burn_in_changes, "reports/burn_in_change.csv"), format = "file"),
+  # take-off at 5 % and 20 % (plan A5, D4), with the 10 % AMEs for comparison
+  tar_target(takeoff_sensitivity_pp,
+             takeoff_sensitivity(ss_data_filtered %>% as_proportion(), ss_data_w0_filtered %>% as_proportion(),
+                                 ame_pp_main, ame_pp_omega0)),
+  tar_target(takeoff_sensitivity_csv, write_takeoff_sensitivity(takeoff_sensitivity_pp, "reports/takeoff_sensitivity.csv"),
+             format = "file"),
+  # precision of every reported interval (plan D6)
+  tar_target(precision,
+             precision_table(ame_pp_table, paired_p3, test_takeoff_w0,
+                             test_c1, test_c1_w0, mech_h1, mech_h3)),
+  tar_target(precision_csv, write_precision_csv(precision, "reports/precision.csv"), format = "file"),
+  tar_target(precision_macros, write_precision_macros(precision, "reports/precision_macros.tex"), format = "file"),
+  tar_target(precision_table_tex, write_precision_table(precision, "reports/precision_table.tex"), format = "file"),
+  # run counts for the text (plan, "Batch sizes and run counts in the text")
+  tar_target(batch_macros,
+             write_batch_macros(list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
+                                     tie1 = mech_m1$runs, tie2 = mech_m2$runs),
+                                ss_data_filtered, gradient_main, s_alpha_below_cut, "reports/batch_macros.tex"),
+             format = "file"),
 
 
   # Phase 3 design (BOTH) ----

@@ -33,7 +33,9 @@
 # switch (development data ./data/mechanism-dev/, real batches ./data/mechanism/);
 # DESIGNS$m1 / DESIGNS$m2 are built from it.
 
-MECH_ZETA         <- 10   # burn-in rounds; the active epidemic starts at zeta + 1
+# The burn-in (zeta rounds; the active epidemic starts at zeta + 1) is the
+# batch's nb.zeta, read with the data (read_mechanism(), m$zeta): 10 in the
+# current tie-level batches, 30 in the final ones (A19, plan item 1).
 EARLY_ROUNDS      <- 5    # brief: "first 5 rounds of the active epidemic"
 CUT_WINDOW        <- 5    # brief: "infected within 5 rounds after the cut"
 MECH_BOOT         <- 2000 # bootstrap replicates (over runs) for H1
@@ -76,14 +78,22 @@ read_mechanism <- function(design, manifest, ties = TRUE) {
     x <- one(d, "simulation-summary.csv", ss_cols)
     cfg <- readLines(file.path(d, "config.properties"))
     x$nb.N <- as.numeric(sub("^nb\\.N=", "", grep("^nb\\.N=", cfg, value = TRUE)[1]))
+    x$nb.zeta <- as.numeric(sub("^nb\\.zeta=", "", grep("^nb\\.zeta=", cfg, value = TRUE)[1]))
     x
   }))
   assert_structure(runs, DESIGNS[[design]]$structure, design, type = "simulation")
+  zeta <- unique(runs$nb.zeta)
+  if (length(zeta) != 1 || is.na(zeta)) stop("mechanism ", design, ": no single burn-in (nb.zeta) in the configs: ",
+                                             paste(zeta, collapse = ", "), call. = FALSE)
   runs$nb.selective <- factor(ifelse(runs$nb.selective %in% c("true", TRUE), "selective", "random"),
                               levels = c("random", "selective"))
   runs$connected <- runs$net.pathlength.pre.epidemic.av < 100
   runs$takeoff   <- runs$net.dynamic.pct.rec > TAKEOFF_PCT
-  out <- list(design = design, runs = runs, tx = stack("transmissions.csv", tx_cols))
+  tx <- stack("transmissions.csv", tx_cols)
+  if (any(tx$sim.round <= zeta)) stop("mechanism ", design, ": ", sum(tx$sim.round <= zeta),
+                                      " transmissions in a round at or before the burn-in (zeta = ", zeta, ")",
+                                      call. = FALSE)
+  out <- list(design = design, zeta = zeta, runs = runs, tx = tx)
   if (ties) {
     te <- stack("tie-events.csv", tie_cols)
     # per-run event counts (check 2); keep only the protective cuts' rows (H2)
@@ -126,7 +136,7 @@ mechanism_check2 <- function(m) {
 # many of them ran over a tie formed during the outbreak (tie.formed.round >= 0),
 # and the r.sigma of the early infector-infectee pairs.
 h1_per_run <- function(m) {
-  early <- m$tx[m$tx$sim.round > MECH_ZETA & m$tx$sim.round <= MECH_ZETA + EARLY_ROUNDS, ]
+  early <- m$tx[m$tx$sim.round > m$zeta & m$tx$sim.round <= m$zeta + EARLY_ROUNDS, ]
   early$pair_r_sigma <- (early$infector.r.sigma + early$infectee.r.sigma) / 2
   agg <- function(v, f) tapply(v, factor(early$run, levels = m$runs$run), f)
   r <- m$runs[m$runs$connected, c("run", "nb.selective", "takeoff", "net.dynamic.pct.rec")]
@@ -189,7 +199,7 @@ mechanism_h1 <- function(m, B = MECH_BOOT, seed = 20261020) {
                     estimate = unname(diff_draws$takeoff$est - diff_draws$no_takeoff$est),
                     lo = ci[1, ], hi = ci[2, ], row.names = NULL)
   list(design = m$design, N = unique(m$runs$nb.N), runs_connected = nrow(r),
-       early_rounds = (MECH_ZETA + 1):(MECH_ZETA + EARLY_ROUNDS), B = B, seed = seed,
+       early_rounds = (m$zeta + 1):(m$zeta + EARLY_ROUNDS), B = B, seed = seed,
        per_run = r, results = res,
        takeoff_minus_no_takeoff = did)
 }
@@ -466,7 +476,7 @@ plot_mechanism_h2 <- function(h2, shade = NULL, min_runs = 30) {
 
 H3_ALPHA_BREAKS  <- round(seq(0, 1, 0.1), 1)
 H3_ALPHA_LABELS  <- sprintf("%.1f-%.1f", head(H3_ALPHA_BREAKS, -1), H3_ALPHA_BREAKS[-1])
-H3_EARLY_ROUNDS  <- 10                                  # outbreak rounds 1-10 = rounds 11-20
+H3_EARLY_ROUNDS  <- 10                                  # outbreak rounds 1-10 = rounds zeta + 1 ... zeta + 10
 H3_MODERATE_BINS <- c("0.3-0.4", "0.4-0.5", "0.5-0.6")  # criterion (a)
 H3_LOW_BIN       <- "0.0-0.1"                           # criteria (b) and (c)
 H3_HIGH_BIN      <- "0.8-0.9"                           # criterion (b)
@@ -507,11 +517,11 @@ read_mechanism_h3 <- function(design, manifest) {
 # rounds 1-10, new-tie transmissions without a common neighbour at formation,
 # and the robustness counts (infectee with exactly one infected neighbour, so
 # the infector is unambiguous).
-h3_per_run <- function(runs, tx) {
+h3_per_run <- function(runs, tx, zeta) {
   r <- runs[c("run", "nb.alpha", "connected", "takeoff", "net.dynamic.pct.rec")]
   r$alpha_bin <- cut(r$nb.alpha, H3_ALPHA_BREAKS, labels = H3_ALPHA_LABELS, include.lowest = TRUE)
   new    <- tx$tie.formed.round >= 0
-  early  <- tx$sim.round > MECH_ZETA & tx$sim.round <= MECH_ZETA + H3_EARLY_ROUNDS
+  early  <- tx$sim.round > zeta & tx$sim.round <= zeta + H3_EARLY_ROUNDS
   bridge <- new & !is.na(tx$cn_at_formation) & tx$cn_at_formation == 0
   unamb  <- tx$infectee.infected.neighbours == 1
   f <- factor(tx$run, levels = r$run)
@@ -531,7 +541,7 @@ h3_per_run <- function(runs, tx) {
 # Python reference writes 0 there; only the 3-run bin 0.9-1.0 is affected).
 mechanism_h3 <- function(m, tx, B = MECH_BOOT, seed = 20261026) {
   if (is.null(m) || is.null(tx)) return(NULL)
-  r  <- h3_per_run(m$runs, tx)
+  r  <- h3_per_run(m$runs, tx, m$zeta)
   rc <- r[r$connected, ]
   bins <- levels(droplevels(rc$alpha_bin))
   set.seed(seed)
@@ -575,7 +585,7 @@ mechanism_h3 <- function(m, tx, B = MECH_BOOT, seed = 20261026) {
   crit$supported <- crit$a_peak_new_moderate && crit$b_both_ci_exclude_0 && crit$c_more_than_half
   new_tx <- tx$tie.formed.round >= 0
   list(design = m$design, N = unique(m$runs$nb.N), runs_connected = nrow(rc),
-       early_rounds = MECH_ZETA + c(1, H3_EARLY_ROUNDS), B = B, seed = seed,
+       early_rounds = m$zeta + c(1, H3_EARLY_ROUNDS), B = B, seed = seed,
        by_alpha = by_alpha, criteria = crit,
        form_match_rate = mean(!is.na(tx$cn_at_formation[new_tx])), new_tie_transmissions = sum(new_tx))
 }

@@ -104,6 +104,13 @@ overdisp_fun <- function(model) {
 # TARGETS ----
 ## Visualizations ----
 
+# Time axis of Figure 1 and its clustering version (A19, plan item 2): the
+# burn-in, read from the data (the last pre-epidemic round), and the first
+# FIG_OUTBREAK_ROUNDS rounds of the outbreak -- 1 to 40 with the current
+# 10-round burn-in, 1 to 60 with the final 30-round one.
+FIG_OUTBREAK_ROUNDS <- 30
+burn_in_rounds <- function(rs_data) max(rs_data$sim.round[rs_data$sim.stage == "pre-epidemic"])
+
 # Visualization of change of homophily over time
 # phase - for a BOTH design (round summary passed through add_phase_time()):
 #         "static" or "dynamic"; the pre-epidemic rounds plus that arm are
@@ -111,6 +118,7 @@ overdisp_fun <- function(model) {
 plot_change_homophily <- function(rs_data, phase = NULL) {
   rs_data <- select_phase(rs_data, phase)   # dynamic-only data: checked, unchanged
   rm(phase)   # this frame is the plot's plot_env; keep it as it was before `phase`
+  x_max <- burn_in_rounds(rs_data) + FIG_OUTBREAK_ROUNDS
 
   # create a complete grid for all rounds and fill missing values with last entry for homophily
   rs_data <- rs_data %>%
@@ -142,7 +150,7 @@ plot_change_homophily <- function(rs_data, phase = NULL) {
       fill = FIG_LABELS$condition
     ) +
     theme_selcor() +
-    xlim(1, 40) +
+    xlim(1, x_max) +
     scale_color_manual(values = color_palette) +
     scale_fill_manual(values = color_palette)
 
@@ -153,6 +161,7 @@ plot_change_homophily <- function(rs_data, phase = NULL) {
 plot_change_clustering <- function(rs_data, phase = NULL) {
   rs_data <- select_phase(rs_data, phase)   # dynamic-only data: checked, unchanged
   rm(phase)   # this frame is the plot's plot_env; keep it as it was before `phase`
+  x_max <- burn_in_rounds(rs_data) + FIG_OUTBREAK_ROUNDS
 
   # create a complete grid for all rounds and fill missing values with last entry for clustering
   rs_data <- rs_data %>%
@@ -183,7 +192,7 @@ plot_change_clustering <- function(rs_data, phase = NULL) {
       fill = FIG_LABELS$condition
     ) +
     theme_selcor() +
-    xlim(1, 40) +
+    xlim(1, x_max) +
     scale_color_manual(values = color_palette) +
     scale_fill_manual(values = color_palette)
   
@@ -343,68 +352,78 @@ export_plots <- function(plot, name, width, height, is_appendix = FALSE) {
 
 
 ## Numerical analyses ----
-# Function to compare whether two groups are significantly different
+# Compares group1 with group2 (the callers pass selective first), with one
+# test each and no pre-tests (A19, plan item 3; the Anderson-Darling and
+# Bartlett pre-tests always chose Welch and Mann-Whitney at these sizes):
+# - correlations (C1, is_correlation = TRUE): Welch's t on Fisher-z values,
+#   Cohen's d on the same values with its 95 % interval (cohen_d_ci()).
+#   desc_group1/2 describe the raw assortativity, desc_group1/2_z the z values,
+#   so the text can say which scale a number is on.
+# - outcomes (C2): Mann-Whitney (wilcox.test(), with its continuity
+#   correction). U is group1's statistic: the (group1, group2) pairs in which
+#   group1's value is larger, a tie counting 1/2. z comes from U
+#   (mann_whitney_z()). Sign convention: z > 0 when group1 tends to be larger,
+#   so for final size a negative z means smaller outbreaks under selective
+#   contact reduction. r = z / sqrt(n) keeps that sign.
 compare_groups <- function(group1, group2, is_correlation = FALSE) {
-  
   desc_group1 <- get_descriptives(group1)
   desc_group2 <- get_descriptives(group2)
-  
-  # For correlations the test and Cohen's d are computed on the Fisher-z
-  # scale, while desc_group1/2 above describe the raw assortativity. Both
-  # scales are returned so that the text can say which one a number is on.
-  desc_group1_z <- NULL
-  desc_group2_z <- NULL
   if (is_correlation) {
-    group1 <- fisher_r_to_z(group1)
-    group2 <- fisher_r_to_z(group2)
-    desc_group1_z <- get_descriptives(group1)
-    desc_group2_z <- get_descriptives(group2)
-  }
-  
-  is_normal <- ((norm_test(group1)$p.value > 0.05) && (norm_test(group2)$p.value > 0.05))
-  
-  # wilcox only necessary, when not comparing correlations (Fisher's r-to-z transformation converts the correlation coefficients into values that are 
-  # approximately normally distributed, even if the original correlations are not) and when the data is not normally distributed
-  if (!is_correlation && !is_normal) {
-    test <- wilcox.test(group1, group2)
-    
-    Z <- ifelse(test$p.value == 0, 8, qnorm(test$p.value / 2))    # set to 8 (corresponding to p.value < 0.0001)
-    N <- length(group1) + length(group2)
-    
-    return(list(
-      "desc_group1"        = desc_group1,
-      "desc_group2"        = desc_group2,
-      "is_normal"          = is_normal,
-      "test"               = test,
-      "method"             = test$method,
-      "U"                  = test$statistic,
-      "Z"                  = Z,
-      "p-value"            = test$p.value,
-      "N"                  = N,
-      "effect size (r)"    = abs(Z) / sqrt(N)
-    ))
-  } else {
-    has_equal_variance <- (bartlett.test(list(group1, group2))$p.value > 0.05)
-    if (has_equal_variance) {
-      test <- t.test(group1, group2, var.equal = TRUE)
-    } else {
-      test <- t.test(group1, group2, var.equal = FALSE)
-    }
+    z1 <- fisher_r_to_z(group1)
+    z2 <- fisher_r_to_z(group2)
+    test <- t.test(z1, z2, var.equal = FALSE)
+    d <- cohen_d(z1, z2)
     return(list(
       "desc_group1"           = desc_group1,
       "desc_group2"           = desc_group2,
-      "desc_group1_z"         = desc_group1_z,   # Fisher-z scale (correlations only)
-      "desc_group2_z"         = desc_group2_z,
-      "is_normal"             = is_normal,
+      "desc_group1_z"         = get_descriptives(z1),   # Fisher-z scale
+      "desc_group2_z"         = get_descriptives(z2),
       "test"                  = test,
       "method"                = test$method,
       "t"                     = test$statistic,
       "df"                    = test$parameter,
       "p-value"               = test$p.value,
-      "effect size (cohen_d)" = cohen_d(group1, group2),   # on the Fisher-z scale when is_correlation
-      "effect size scale"     = ifelse(is_correlation, "Fisher z", "raw")
+      "effect size (cohen_d)" = d,                      # on the Fisher-z scale
+      "cohen_d_ci"            = cohen_d_ci(d, length(z1), length(z2)),
+      "effect size scale"     = "Fisher z"
     ))
   }
+  test <- wilcox.test(group1, group2)
+  z <- mann_whitney_z(group1, group2)
+  N <- length(group1) + length(group2)
+  list(
+    "desc_group1"     = desc_group1,
+    "desc_group2"     = desc_group2,
+    "test"            = test,
+    "method"          = test$method,
+    "U"               = test$statistic,
+    "Z"               = z,
+    "p-value"         = test$p.value,
+    "N"               = N,
+    "effect size (r)" = z / sqrt(N)
+  )
+}
+
+# z of the Mann-Whitney test from U = sum of x's ranks - n_x (n_x + 1) / 2:
+# normal approximation with the tie-corrected variance and the continuity
+# correction of wilcox.test(), so that 2 * pnorm(-|z|) is its p. Positive when
+# x tends to be larger than y. (The earlier qnorm(p / 2) was negative whatever
+# the direction, and 8 when p underflowed.)
+mann_whitney_z <- function(x, y) {
+  n1 <- length(x); n2 <- length(y); n <- n1 + n2
+  r <- rank(c(x, y))
+  u <- sum(r[seq_len(n1)]) - n1 * (n1 + 1) / 2
+  ties <- as.numeric(table(r))
+  sigma <- sqrt(n1 * n2 / 12 * ((n + 1) - sum(ties^3 - ties) / (n * (n - 1))))
+  dev <- u - n1 * n2 / 2
+  (dev - sign(dev) * 0.5) / sigma
+}
+
+# 95 % interval of Cohen's d, large-sample normal approximation (Hedges and
+# Olkin, 1985): se = sqrt((n1 + n2) / (n1 n2) + d^2 / (2 (n1 + n2))).
+cohen_d_ci <- function(d, n1, n2, level = 0.95) {
+  se <- sqrt((n1 + n2) / (n1 * n2) + d^2 / (2 * (n1 + n2)))
+  d + c(lo = -1, hi = 1) * qnorm(1 - (1 - level) / 2) * se
 }
 
 

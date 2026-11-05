@@ -38,8 +38,8 @@ with_synth_design(root, {
         nrow(ssc) == 12 && nrow(ss) == 9 && all(c("delta.pct.rec", "takeoff.static", "takeoff.dynamic") %in% names(ss)))
   check("rs_data_p3_filtered: phases added", all(c("phase", "t.phase") %in% names(rs)))
   pc <- quiet(paired_comparison(ss))
-  check("paired_comparison() works on the small batch",
-        nrow(pc$by_condition) == 2 && nrow(pc$signed_rank) == 2 && is.null(pc$compare_groups) &&
+  check("paired_comparison() works on the small batch: Welch row and Mann-Whitney row, no signed-rank rows",
+        nrow(pc$by_condition) == 2 && nrow(pc$welch) == 1 && nrow(pc$mann_whitney) == 1 && is.null(pc$signed_rank) &&
           isTRUE(all.equal(sum(pc$by_condition$n), nrow(ss))))
   check("... shares reduced / unchanged / increased sum to 1",
         isTRUE(all.equal(rowSums(pc$by_condition[, c("share_reduced", "share_unchanged", "share_increased")]), c(1, 1),
@@ -169,8 +169,23 @@ tp <- twopart_both_arms(big)
 check("twopart_both_arms(): both arms and the take-off test",
       nrow(tp$dynamic) == 1 && nrow(tp$static) == 1 && !is.null(tp$takeoff_dynamic$chisq))
 pc <- paired_comparison(big)
-check("paired_comparison(): compare_groups() runs once both conditions have >= 8 runs",
-      !is.null(pc$compare_groups))
+sel <- big$delta.pct.rec[big$nb.isselective == 1]; rand <- big$delta.pct.rec[big$nb.isselective == 0]
+tt <- t.test(sel, rand)
+check("paired_comparison() (A19 item 4): main row = difference in mean delta with its 95 % Welch interval and p",
+      isTRUE(all.equal(c(pc$welch$delta_mean_diff, pc$welch$ci_lo, pc$welch$ci_hi, pc$welch$p),
+                       c(mean(sel) - mean(rand), tt$conf.int[1:2], tt$p.value))))
+check("... supplement row = Mann-Whitney with the signed z of compare_groups()",
+      isTRUE(all.equal(pc$mann_whitney$p, wilcox.test(sel, rand)$p.value)) &&
+        isTRUE(all.equal(pc$mann_whitney$z, mann_whitney_z(sel, rand))))
+d <- big %>% filter(nb.omega >= OMEGA_BANDS[[4]][1], nb.omega < OMEGA_BANDS[[4]][2])
+hc <- ols_hc1(make_formula(STRATUM_TERMS, "delta.pct.rec"), d)
+fit <- lm(make_formula(STRATUM_TERMS, "delta.pct.rec"), data = d)
+check("omega_gradient_lm() (A19 item 4): OLS estimate, HC1 standard error (not the classical one), p on n - k df",
+      isTRUE(all.equal(og$delta_pp$bands$estimate[4], unname(coef(fit)["nb.isselective"]))) &&
+        isTRUE(all.equal(og$delta_pp$bands$se[4], unname(hc$se["nb.isselective"]))) &&
+        !isTRUE(all.equal(og$delta_pp$bands$se[4], summary(fit)$coefficients["nb.isselective", 2])) &&
+        isTRUE(all.equal(og$delta_pp$bands$p[4], 2 * pt(-abs(og$delta_pp$bands$estimate[4] / og$delta_pp$bands$se[4]),
+                                                          hc$n - hc$k))))
 
 cat("\n## A13: paired start of the re-run's paired batch\n")
 check("check_paired_start(): NULL without data or without the column (the manuscript's batch)",

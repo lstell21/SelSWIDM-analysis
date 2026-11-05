@@ -170,10 +170,14 @@ check_layout <- function(design, manifest) {
 
 # Per condition: the two arms and their difference, how often adapting
 # contacts reduced / did not change / increased the outbreak, take-off in both
-# arms, and a Wilcoxon signed-rank test of delta.pct.rec against 0. Between
-# conditions: is the change from adapting larger under selective than under
-# random contact reduction (Mann-Whitney on delta.pct.rec; compare_groups()
-# as well once each condition has the 8 runs its normality test needs)?
+# arms. Between conditions (A19, plan item 4, decision D2): is the change from
+# adapting larger under selective than under random contact reduction?
+#   welch:        main row. Difference in mean delta.pct.rec, selective -
+#                 random (pp), with its 95 % Welch interval and p.
+#   mann_whitney: supplement row. Mann-Whitney on delta.pct.rec
+#                 (compare_groups(): U, signed z, r).
+# The signed-rank tests of delta against 0 are no longer reported (the size of
+# the reduction itself is not a result, decision of 30 Oct).
 paired_comparison <- function(ss) {
   if (!p3_enough(ss, "paired_p3", min_n = 2)) return(NULL)
   by_cond <- ss %>%
@@ -189,19 +193,20 @@ paired_comparison <- function(ss) {
               takeoff_dynamic = mean(takeoff.dynamic),
               .groups = "drop") %>%
     as.data.frame()
-  signed_rank <- do.call(rbind, lapply(split(ss, ss$nb.selective), function(d) {
-    w <- suppressWarnings(wilcox.test(d$delta.pct.rec, mu = 0, exact = FALSE))
-    data.frame(nb.selective = d$nb.selective[1], V = unname(w$statistic), p = w$p.value)
-  }))
   sel  <- ss$delta.pct.rec[ss$nb.isselective == 1]
   rand <- ss$delta.pct.rec[ss$nb.isselective == 0]
-  mw <- suppressWarnings(wilcox.test(sel, rand, exact = FALSE))
+  if (min(length(sel), length(rand)) < 2) {
+    message("paired_p3: fewer than 2 runs in a condition -- between-condition rows skipped")
+    return(list(by_condition = by_cond, welch = NULL, mann_whitney = NULL))
+  }
+  tt <- t.test(sel, rand, var.equal = FALSE)
+  mw <- compare_groups(sel, rand)
   list(by_condition = by_cond,
-       signed_rank  = signed_rank,
-       selective_vs_random = data.frame(W = unname(mw$statistic), p = mw$p.value,
-                                        delta_mean_diff = mean(sel) - mean(rand),
-                                        delta_median_diff = median(sel) - median(rand)),
-       compare_groups = if (min(length(sel), length(rand)) >= 8) compare_groups(sel, rand) else NULL)
+       welch = data.frame(delta_mean_diff = mean(sel) - mean(rand), ci_lo = tt$conf.int[1], ci_hi = tt$conf.int[2],
+                          t = unname(tt$statistic), df = unname(tt$parameter), p = tt$p.value,
+                          n_selective = length(sel), n_random = length(rand)),
+       mann_whitney = data.frame(U = unname(mw$U), z = mw$Z, p = mw$`p-value`, r = mw$`effect size (r)`,
+                                 delta_median_diff = median(sel) - median(rand)))
 }
 
 
@@ -304,17 +309,25 @@ empirical_logit <- function(pct, n) {
 
 # s coefficient within OMEGA_BANDS from a Gaussian lm on `response`, with the
 # within-band specification (STRATUM_TERMS), plus the pooled estimate.
+# Standard errors HC1 (ols_hc1(), R/07_bugcheck.R; A19, plan item 4): delta is
+# bounded and bimodal, so its spread differs between kinds of networks; p from
+# t on n - k df.
 omega_gradient_lm <- function(data, response) {
+  s_coef <- function(d) {
+    fit <- ols_hc1(make_formula(STRATUM_TERMS, response), d)
+    est <- unname(fit$coef["nb.isselective"]); se <- unname(fit$se["nb.isselective"])
+    c(estimate = est, se = se, p = 2 * pt(-abs(est / se), fit$n - fit$k))
+  }
   rows <- do.call(rbind, lapply(seq_along(OMEGA_BANDS), function(i) {
     b <- OMEGA_BANDS[[i]]
     d <- data %>% filter(nb.omega >= b[1], nb.omega < b[2])
-    co <- summary(lm(make_formula(STRATUM_TERMS, response), data = d))$coefficients["nb.isselective", ]
-    data.frame(band = OMEGA_BAND_LABELS[i], n = nrow(d), estimate = co[1], se = co[2], p = co[4])
+    co <- s_coef(d)
+    data.frame(band = OMEGA_BAND_LABELS[i], n = nrow(d), estimate = co[["estimate"]], se = co[["se"]], p = co[["p"]])
   }))
   rows$share <- rows$n / sum(rows$n)
-  pooled <- summary(lm(make_formula(STRATUM_TERMS, response), data = data))$coefficients["nb.isselective", ]
+  pooled <- s_coef(data)
   rownames(rows) <- NULL
-  list(bands = rows, pooled = unname(pooled[1]), pooled_se = unname(pooled[2]))
+  list(bands = rows, pooled = pooled[["estimate"]], pooled_se = pooled[["se"]])
 }
 
 # dynamic:      omega_gradient() on the dynamic arm (as Figure 3)

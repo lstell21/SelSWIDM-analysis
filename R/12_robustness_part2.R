@@ -360,7 +360,7 @@ write_robust2_md <- function(rp, path = "reports/robustness_part2.md") {
     "",
     "- Data: no merge cache is written, and of the round summaries only what test_c1 reads is kept (the homophily at the last active-epidemic round of each connected run); the values are the ones the main design's readers give. The reader checks that the round summaries' runs line up with the run summaries' (alpha and s of every run).",
     "- N grid: three levels (80, 240, 480) instead of six. N enters every model linearly, so the specifications run unchanged; the AMEs at N = 80 and N = 480 (m2-main-n80, m2-main-n480) are inside the arms' range. Figures binned by N (c3_me_01) are not reproduced.",
-    "- alpha: U[0, 0.9], so the alpha band 0.8-1.0 of s_by_alpha (alpha-a5, fs-a5) holds alpha 0.8-0.9 only.",
+    "- alpha: U[0, 0.9], so the top alpha band of s_by_alpha (alpha-a5, fs-a5; labelled 0.8-0.9 since A19) holds alpha 0.8-0.9 only.",
     "- C2: test_c2 is a Mann-Whitney test (the data are not normal), which gives no interval: the median difference is reported with its p, and the mean difference with Welch's interval is added (c2-mean).",
     "- Take-off: takeoff_test() gives the difference and the chi-square test; Newcombe's interval for the difference is added (to-all).",
     "- C1 within omega < 0.05 (c1-w1) is not a paper analysis: a proxy for S2, which the paper tests on the omega = 0 design.",

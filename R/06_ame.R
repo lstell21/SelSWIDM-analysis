@@ -102,8 +102,8 @@ check_same_b <- function(b_refit, b_stored, what, tol = 1e-8) {
 }
 
 # The three models of twopart_s() (same specification and runs), as fits.
-twopart_fits <- function(data, terms = STRATUM_TERMS, response = DEFAULT_RESPONSE) {
-  d  <- with_takeoff(data, response)
+twopart_fits <- function(data, terms = STRATUM_TERMS, response = DEFAULT_RESPONSE, takeoff_pct = TAKEOFF_PCT) {
+  d  <- with_takeoff(data, response, takeoff_pct)
   dt <- d %>% filter(takeoff == 1)
   list(final       = glm(make_formula(terms, response),  family = quasibinomial, data = d),
        takeoff     = glm(make_formula(terms, "takeoff"), family = binomial,      data = d),
@@ -115,10 +115,10 @@ twopart_fits <- function(data, terms = STRATUM_TERMS, response = DEFAULT_RESPONS
 # pooled final-size fit and the average of the band AMEs weighted by their
 # share of runs (draws combined band by band; the bands are separate fits).
 ame_omega_bands <- function(data, design, terms = STRATUM_TERMS, parts = names(AME_PARTS),
-                            response = DEFAULT_RESPONSE, pooled = TRUE) {
+                            response = DEFAULT_RESPONSE, pooled = TRUE, takeoff_pct = TAKEOFF_PCT) {
   rows <- lapply(seq_along(OMEGA_BANDS), function(i) {
     b <- OMEGA_BANDS[[i]]
-    fits <- twopart_fits(data %>% filter(nb.omega >= b[1], nb.omega < b[2]), terms, response)
+    fits <- twopart_fits(data %>% filter(nb.omega >= b[1], nb.omega < b[2]), terms, response, takeoff_pct)
     lapply(parts, function(p) ame_row(design, OMEGA_BAND_LABELS[i], p, "averaged over the band's runs",
                                       ame_s(fits[[p]], seed = AME_SEED + i)))
   })
@@ -139,6 +139,15 @@ ame_omega_bands <- function(data, design, terms = STRATUM_TERMS, parts = names(A
                             "band AMEs weighted by their share of runs", weighted))
   }
   out
+}
+
+
+# Take-off and size-given-take-off AMEs on all of `data` (one design, e.g. the
+# omega = 0 endpoint) at a take-off threshold (takeoff_sensitivity()).
+twopart_ame_rows <- function(data, design, scope, takeoff_pct = TAKEOFF_PCT) {
+  fits <- twopart_fits(data, takeoff_pct = takeoff_pct)
+  do.call(ame_rows, lapply(c("takeoff", "conditional"), function(p)
+    ame_row(design, scope, p, "averaged over all runs", ame_s(fits[[p]]))))
 }
 
 
@@ -282,11 +291,11 @@ AME_INVENTORY <- tibble::tribble(
   "60_results.tex:178", "Table s-by-alpha: 0.2 <= alpha < 0.4", "-0.138", "main | alpha 0.2-0.4 | final", "fs-a2", "s_by_alpha",
   "60_results.tex:179", "Table s-by-alpha: 0.4 <= alpha < 0.6", "-0.276", "main | alpha 0.4-0.6 | final", "fs-a3", "s_by_alpha",
   "60_results.tex:180", "Table s-by-alpha: 0.6 <= alpha < 0.8", "-0.036", "main | alpha 0.6-0.8 | final", "fs-a4", "s_by_alpha",
-  "60_results.tex:181", "Table s-by-alpha: 0.8 <= alpha <= 1.0", "-0.006", "main | alpha 0.8-1.0 | final", "fs-a5", "s_by_alpha",
+  "60_results.tex:181", "Table s-by-alpha: 0.8 <= alpha <= 1.0", "-0.006", "main | alpha 0.8-0.9 | final", "fs-a5", "s_by_alpha",
   "60_results.tex:202", "least clustered networks (alpha < 0.2)", "0.086", "main | alpha 0.0-0.2 | final", "fs-a1", "s_by_alpha",
   "60_results.tex:202", "0.4 <= alpha < 0.6", "-0.276", "main | alpha 0.4-0.6 | final", "fs-a3", "s_by_alpha",
   "60_results.tex:203", "0.6 <= alpha < 0.8", "-0.036", "main | alpha 0.6-0.8 | final", "fs-a4", "s_by_alpha",
-  "60_results.tex:203", "alpha >= 0.8", "-0.006", "main | alpha 0.8-1.0 | final", "fs-a5", "s_by_alpha",
+  "60_results.tex:203", "alpha >= 0.8", "-0.006", "main | alpha 0.8-0.9 | final", "fs-a5", "s_by_alpha",
   "60_results.tex:211", "Model 2 at N = 80", "0.021", "main | Model 2, N = 80 | final", "m2-main-n80", "test_c3",
   "60_results.tex:211", "Model 2 at N = 480", "-0.188", "main | Model 2, N = 480 | final", "m2-main-n480", "test_c3",
   "60_results.tex:282", "Table regression-omega0, Model 1: s", "0.081", "omega0 | Model 1 | final", "m1-w0", "test_c3_w0",

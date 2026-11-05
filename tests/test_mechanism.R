@@ -19,13 +19,43 @@ tx <- data.frame(
   infectee.r.sigma = c(0.2,       0.4,       0.6,       0.9,       0.5,       0.5,       0.5,       0.5),
   infector.r.sigma = c(0.4,       0.2,       0.2,       0.6,       0.7,       0.5,       0.5,       0.5),
   tie.formed.round = c(-1,        12,        14,        -1,        -1,        -1,        19,        -1))
-m <- list(design = "toy", runs = runs, tx = tx)
+m <- list(design = "toy", zeta = 10, runs = runs, tx = tx)
 p <- h1_per_run(m)
 r1 <- p[p$run == "a|1#1#1", ]
 check("early phase = rounds 11-15: the round-16 and later transmissions are not early", r1$n_early == 3)
 check("share over outbreak-formed ties (tie.formed.round >= 0): 2 of 3", r1$n_early_formed == 2)
 check("pair r.sigma summed over early pairs: (0.3 + 0.3 + 0.4)", isTRUE(all.equal(r1$sum_pair_rs, 1.0)))
 check("a run without early transmissions counts 0", p$n_early[p$run == "b|1#1#1"] == 0)
+m30 <- list(design = "toy", zeta = 30, runs = runs, tx = transform(tx, sim.round = sim.round + 20,
+                                                                  tie.formed.round = ifelse(tie.formed.round >= 0, tie.formed.round + 20, -1)))
+check("burn-in 30 (A19 item 1): the early phase follows m$zeta, rounds 31-35, with the same counts",
+      identical(h1_per_run(m30)[, c("n_early", "n_early_formed")], p[, c("n_early", "n_early_formed")]) &&
+        identical(h3_per_run(runs, m30$tx[, c("run", "sim.round", "tie.formed.round")] |>
+                               transform(infectee.infected.neighbours = 1, cn_at_formation = NA), 30)$n_early,
+                  h3_per_run(runs, tx[, c("run", "sim.round", "tie.formed.round")] |>
+                               transform(infectee.infected.neighbours = 1, cn_at_formation = NA), 10)$n_early))
+# read_mechanism() on a hand-built design: the burn-in from nb.zeta, and a stop on a transmission at or before it
+mk_mech <- function(root, zeta, rounds) {
+  d <- file.path(root, "split", "run1", "data", "nunnerbuskens"); dir.create(d, recursive = TRUE)
+  writeLines(c("nb.N=80", paste0("nb.zeta=", zeta)), file.path(root, "split", "run1", "config.properties"))
+  write.table(data.frame(sim.uid = "1#1#1", nb.selective = "true", nb.alpha = 0.3, nb.gamma = 0.15, nb.omega = 0.5,
+                         net.dynamic.pct.rec = 50, net.pathlength.pre.epidemic.av = 3,
+                         net.dynamic.ties.broken.active.epidemic = 0, net.dynamic.ties.out.accepted.epidemic = 0,
+                         nb.ep.structure = "dynamic"), file.path(d, "simulation-summary.csv"), sep = ";", row.names = FALSE, quote = FALSE)
+  write.table(data.frame(sim.uid = "1#1#1", sim.round = rounds, infectee.id = seq_along(rounds), infector.id = 0,
+                         infectee.r.sigma = 1, infector.r.sigma = 1, tie.formed.round = -1),
+              file.path(d, "transmissions.csv"), sep = ";", row.names = FALSE, quote = FALSE)
+  writeLines("sim.uid;sim.round", file.path(d, "round-summary.csv"))
+}
+old_designs <- DESIGNS
+root <- gsub("\\", "/", tempfile("mech"), fixed = TRUE)
+mk_mech(root, 30, c(31, 33)); DESIGNS$toy <- list(split = file.path(root, "split"), prefix = root, structure = "dynamic")
+mt <- read_mechanism("toy", design_manifest("toy"), ties = FALSE)
+check("read_mechanism(): the burn-in is the batch's nb.zeta (30 here)", mt$zeta == 30)
+unlink(root, recursive = TRUE); mk_mech(root, 30, c(30, 33))
+check_error("... and it stops when a transmission falls in a round at or before the burn-in",
+            read_mechanism("toy", design_manifest("toy"), ties = FALSE), "at or before the burn-in")
+unlink(root, recursive = TRUE); DESIGNS <- old_designs
 h1 <- mechanism_h1(m, B = 50)
 check("mechanism_h1: pooled share for selective, all runs = 2/3",
       isTRUE(all.equal(h1$results$estimate[h1$results$subset == "all" & h1$results$nb.selective == "selective" &
@@ -84,7 +114,8 @@ for (des in c("m1", "m2")) {
   check(sprintf("%s: every transmission and cut belongs to a run in the simulation summary", des),
         all(mm$tx$run %in% mm$runs$run) && all(mm$ties$run %in% mm$runs$run))
   check(sprintf("%s: run keys are unique", des), !anyDuplicated(mm$runs$run))
-  check(sprintf("%s: no transmission before the active epidemic (round <= zeta)", des), all(mm$tx$sim.round > MECH_ZETA))
+  check(sprintf("%s: burn-in %g from nb.zeta; no transmission before the active epidemic (round <= zeta)", des, mm$zeta),
+        mm$zeta == 10 && all(mm$tx$sim.round > mm$zeta))
   # the active epidemic starts at zeta + 1 in every run (from the round summaries)
   rs <- do.call(rbind, lapply(list.dirs(DESIGNS[[des]]$split, recursive = FALSE), function(d) {
     x <- as.data.frame(data.table::fread(file.path(d, "data", "nunnerbuskens", "round-summary.csv"), sep = ";",
@@ -93,8 +124,8 @@ for (des in c("m1", "m2")) {
   }))
   first_active <- tapply(rs$sim.round[rs$sim.stage == "active-epidemic"],
                          paste(rs$dir, rs$sim.cnt)[rs$sim.stage == "active-epidemic"], min)
-  check(sprintf("%s: the active epidemic starts at round %d in every run", des, MECH_ZETA + 1),
-        all(first_active == MECH_ZETA + 1))
+  check(sprintf("%s: the active epidemic starts at round %d in every run", des, mm$zeta + 1),
+        all(first_active == mm$zeta + 1))
   cat(sprintf("   %s: %d runs (%d connected), N = %s; per run: %.1f transmissions, %.1f dissolve, %.1f form events, %.1f protective cuts\n",
               des, nrow(mm$runs), sum(mm$runs$connected), paste(unique(mm$runs$nb.N), collapse = ","),
               nrow(mm$tx) / nrow(mm$runs), mean(mm$tie_counts$n_dissolve), mean(mm$tie_counts$n_form),
@@ -129,7 +160,7 @@ runs3 <- data.frame(run = c("a|1", "a|2", "b|1"), nb.alpha = c(0.05, 0.45, 0.45)
 tx3 <- data.frame(run = c("a|1", "a|1", "a|1", "a|2", "a|2"), sim.round = c(11, 15, 25, 12, 21),
                   tie.formed.round = c(-1, 12, -1, 11, 20), infectee.infected.neighbours = c(1, 1, 2, 1, 3),
                   cn_at_formation = c(NA, 0, NA, 2, 0))
-p3r <- h3_per_run(runs3, tx3)
+p3r <- h3_per_run(runs3, tx3, 10)
 check("per run: old/new ties, rounds 11-20 (round 21 and 25 are not), no common neighbour, unambiguous infector",
       identical(p3r$n_tx, c(3L, 2L, 0L)) && all(p3r$n_new == c(1, 2, 0)) && all(p3r$n_old == c(2, 0, 0)) &&
         all(p3r$n_early == c(2, 1, 0)) && all(p3r$n_early_new == c(1, 1, 0)) && all(p3r$n_new_bridge == c(1, 1, 0)) &&

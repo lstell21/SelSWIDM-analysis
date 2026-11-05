@@ -303,14 +303,16 @@ read_rs_data_design <- function(design, filter) {
 #            stopped round of each arm, by the per-round nb.ep.structure),
 #            "post" (post-epidemic)
 #   t.phase  sim.round, re-based so that each arm's outbreak starts at round
-#            zeta + 1 = 11 as it does in a dynamic-only design. Within each
+#            zeta + 1 as it does in a dynamic-only design, with zeta the run's
+#            burn-in: its number of pre-epidemic rounds (10 in the current
+#            batches, 30 in the final ones; A19, plan item 2). Within each
 #            sim.cnt the dynamic arm and the post-epidemic phase that follows
 #            it are shifted by min(sim.round of the dynamic arm's active
-#            rounds) - 11, the static arm likewise by its own start; pre-epidemic
-#            rounds keep t.phase = sim.round.
-# In a dynamic-only design every outbreak starts at round 11, so t.phase equals
-# sim.round exactly.
-add_phase_time <- function(rs_data, zeta = 10) {
+#            rounds) - (zeta + 1), the static arm likewise by its own start;
+#            pre-epidemic rounds keep t.phase = sim.round.
+# In a dynamic-only design every outbreak starts at round zeta + 1, so t.phase
+# equals sim.round exactly.
+add_phase_time <- function(rs_data) {
   stage  <- as.character(rs_data$sim.stage)
   struct <- as.character(rs_data$nb.ep.structure)
   known  <- c("pre-epidemic", "active-epidemic", "stopped-epidemic", "post-epidemic")
@@ -327,16 +329,17 @@ add_phase_time <- function(rs_data, zeta = 10) {
     mutate(phase = phase) %>%
     group_by(sim.cnt) %>%
     mutate(
+      zeta.run      = sum(phase == "pre"),
       start.static  = suppressWarnings(min(sim.round[phase == "static"  & sim.stage == "active-epidemic"])),
       start.dynamic = suppressWarnings(min(sim.round[phase == "dynamic" & sim.stage == "active-epidemic"])),
       t.phase = case_when(
         phase == "pre"                       ~ sim.round,
-        phase == "static"                    ~ sim.round - start.static  + (zeta + 1),
-        phase %in% c("dynamic", "post")      ~ sim.round - start.dynamic + (zeta + 1)
+        phase == "static"                    ~ sim.round - start.static  + (zeta.run + 1),
+        phase %in% c("dynamic", "post")      ~ sim.round - start.dynamic + (zeta.run + 1)
       )
     ) %>%
     ungroup() %>%
-    select(-start.static, -start.dynamic) %>%
+    select(-zeta.run, -start.static, -start.dynamic) %>%
     as.data.frame()
 }
 
