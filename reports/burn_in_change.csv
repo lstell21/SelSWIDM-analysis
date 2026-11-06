@@ -1,0 +1,4 @@
+"batch","N","alpha_bin","quantity","runs","mean_change","lo","hi","note"
+"main",,,,,,,,"not computable: burn-in of 10 rounds, rounds 25-30 needed"
+"w0",,,,,,,,"not computable: burn-in of 10 rounds, rounds 25-30 needed"
+"paired",,,,,,,,"not computable: burn-in of 10 rounds, rounds 25-30 needed"

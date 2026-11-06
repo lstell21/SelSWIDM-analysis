@@ -525,7 +525,7 @@ write_batch_macros <- function(batches, main_filtered, gradient, restricted, pat
     "% -excluded-pct (one decimal, no % sign), -analyzed; batches main, w0 (omega = 0), paired, tie1, tie2.",
     "% main-selective / main-random (analyzed runs of the main design by s) with -pct; main-omega015-pct (share of",
     "% analyzed main-design runs with omega >= 0.15); main-restricted-n and main-restricted-cut (refit of Model 2 at",
-    "% alpha <= the shading boundary). Counts in \\num{}.",
+    "% alpha < the shading boundary). Counts in \\num{}.",
     "% \\batch{key}: the value. An unknown key prints ??key?? and warns.",
     paste0("\\providecommand{\\batch}[1]{\\ifcsname batch@#1\\endcsname\\csname batch@#1\\endcsname",
            "\\else\\textbf{??#1??}\\PackageWarning{batch_macros}{Unknown batch key `#1'}\\fi}"),
@@ -582,12 +582,12 @@ alpha_stratified_s <- function(data_filtered, data_complete) {
 }
 
 # s x alpha within the alpha range the connectivity exclusion leaves untouched.
-# The cut follows the shading rule (A19, plan item 9, decision D5): below the
-# first 0.1 bin of alpha with more than 5 % excluded, i.e. alpha <= that bin's
-# lower edge (shading_bounds()$from; the bins are closed on the right). The
-# earlier fixed 0.5 was chosen after seeing where the exclusion began.
+# The cut follows the shading rule (A19, plan item 9, decision D5): the
+# networks strictly below the shaded region, alpha < the lower edge of the
+# first 0.1 bin of alpha with more than 5 % excluded (shading_bounds()$from).
+# The earlier fixed 0.5 was chosen after seeing where the exclusion began.
 s_alpha_restricted <- function(data, cut) {
-  d <- data %>% filter(nb.alpha <= cut)
+  d <- data %>% filter(nb.alpha < cut)
   m <- fit_quasi(MAIN_TERMS, center_predictors(d))
   co <- summary(m)$coefficients["nb.isselective:nb.alpha", ]
   data.frame(estimate = co[1], se = co[2], t = co[3], p = co[4], df = df.residual(m), n = nrow(d), cut = cut)

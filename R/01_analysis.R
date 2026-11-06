@@ -406,9 +406,11 @@ compare_groups <- function(group1, group2, is_correlation = FALSE) {
 
 # z of the Mann-Whitney test from U = sum of x's ranks - n_x (n_x + 1) / 2:
 # normal approximation with the tie-corrected variance and the continuity
-# correction of wilcox.test(), so that 2 * pnorm(-|z|) is its p. Positive when
-# x tends to be larger than y. (The earlier qnorm(p / 2) was negative whatever
-# the direction, and 8 when p underflowed.)
+# correction of wilcox.test(), so that 2 * pnorm(-|z|) is its p. (That holds
+# where wilcox.test() uses the normal approximation, i.e. from 50 runs per
+# group, always the case here; below that it computes an exact p.) Positive
+# when x tends to be larger than y. (The earlier qnorm(p / 2) was negative
+# whatever the direction, and 8 when p underflowed.)
 mann_whitney_z <- function(x, y) {
   n1 <- length(x); n2 <- length(y); n <- n1 + n2
   r <- rank(c(x, y))

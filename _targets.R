@@ -739,8 +739,8 @@ list(
 
   # pipeline for the final batches (A19: analysis plan items 6-10) ----
   # data checks of plan A11 (R/13_checks_precision.R): stops the pipeline when
-  # one fails; priority 1, so that it runs as early as its inputs allow (on new
-  # data, run tar_make(names = data_checks) first)
+  # one fails. targets no longer honours priorities, so on new data run
+  # tar_make(names = data_check_results) first, before any result target.
   tar_target(
     data_check_results,
     data_checks(batches = list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
@@ -748,8 +748,7 @@ list(
                 rs_list = list(main = rs_data_filtered, w0 = rs_data_w0_filtered, paired = rs_data_p3_filtered),
                 mech = list(tie1 = mech_m1, tie2 = mech_m2),
                 paired_start = check_paired_start_p3, frozen = check_p3,
-                check2 = list(tie1 = mech_check2_m1, tie2 = mech_check2_m2), check3 = mech_check3),
-    priority = 1
+                check2 = list(tie1 = mech_check2_m1, tie2 = mech_check2_m2), check3 = mech_check3)
   ),
   tar_target(data_checks_csv, write_data_checks(data_check_results, "reports/data_checks.csv"), format = "file"),
   # burn-in descriptive (plan A11, C8): change from round 25 to round 30
