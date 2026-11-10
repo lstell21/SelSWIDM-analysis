@@ -29,6 +29,14 @@ check("compare_groups(), correlations: Welch's t on Fisher z whatever the spread
 d <- cc$`effect size (cohen_d)`; se <- sqrt(900 / (500 * 400) + d^2 / 1800)
 check("cohen_d_ci(): d +- 1.96 sqrt((n1 + n2) / (n1 n2) + d^2 / (2 (n1 + n2))) (Hedges and Olkin)",
       isTRUE(all.equal(unname(cc$cohen_d_ci), d + c(-1, 1) * qnorm(0.975) * se)) && identical(names(cc$cohen_d_ci), c("lo", "hi")))
+# A20: at the final batch sizes (about 47,000 runs per condition) integer n1 * n2 overflowed to NA
+set.seed(2)
+xa <- round(runif(50000), 3); ya <- round(runif(50000), 3)
+za <- withCallingHandlers(mann_whitney_z(xa, ya), warning = function(w) stop("warning: ", conditionMessage(w)))
+check("mann_whitney_z() and cohen_d_ci() at 50,000 runs per group: finite, no integer overflow, p as wilcox.test()",
+      is.finite(za) && isTRUE(all.equal(2 * pnorm(-abs(za)), wilcox.test(xa, ya)$p.value)) &&
+        all(is.finite(cohen_d_ci(0.5, 50000L, 50000L))) &&
+        isTRUE(all.equal(unname(cohen_d_ci(0.5, 50000L, 50000L)), 0.5 + c(-1, 1) * qnorm(0.975) * sqrt(1e5 / 2.5e9 + 0.25 / 2e5))))
 
 
 cat("\n## item 2: burn-in from the data (add_phase_time(), the time axis of Figure 1)\n")

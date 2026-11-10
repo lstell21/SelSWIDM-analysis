@@ -410,9 +410,11 @@ compare_groups <- function(group1, group2, is_correlation = FALSE) {
 # where wilcox.test() uses the normal approximation, i.e. from 50 runs per
 # group, always the case here; below that it computes an exact p.) Positive
 # when x tends to be larger than y. (The earlier qnorm(p / 2) was negative
-# whatever the direction, and 8 when p underflowed.)
+# whatever the direction, and 8 when p underflowed.) The counts are doubles:
+# as integers, n1 * n2 and n * (n - 1) overflow above about 46,000 runs per
+# group (A20, final data).
 mann_whitney_z <- function(x, y) {
-  n1 <- length(x); n2 <- length(y); n <- n1 + n2
+  n1 <- as.numeric(length(x)); n2 <- as.numeric(length(y)); n <- n1 + n2
   r <- rank(c(x, y))
   u <- sum(r[seq_len(n1)]) - n1 * (n1 + 1) / 2
   ties <- as.numeric(table(r))
@@ -424,6 +426,7 @@ mann_whitney_z <- function(x, y) {
 # 95 % interval of Cohen's d, large-sample normal approximation (Hedges and
 # Olkin, 1985): se = sqrt((n1 + n2) / (n1 n2) + d^2 / (2 (n1 + n2))).
 cohen_d_ci <- function(d, n1, n2, level = 0.95) {
+  n1 <- as.numeric(n1); n2 <- as.numeric(n2)   # integer n1 * n2 overflows at the final batch sizes
   se <- sqrt((n1 + n2) / (n1 * n2) + d^2 / (2 * (n1 + n2)))
   d + c(lo = -1, hi = 1) * qnorm(1 - (1 - level) / 2) * se
 }
