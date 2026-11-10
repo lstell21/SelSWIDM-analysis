@@ -134,12 +134,12 @@ check of its share. Exclusion: net.pathlength.pre.epidemic.av >= 100; take-off: 
 | EX-P | 320 | 7.5 | 150 |
 | EX-P | 400 | 7.49 | 150 |
 | EX-P | 480 | 7.53 | 150 |
-| old main design | 80 | 7.67 | 20000 |
-| old main design | 160 | 7.66 | 20000 |
-| old main design | 240 | 7.65 | 20000 |
-| old main design | 320 | 7.66 | 20000 |
-| old main design | 400 | 7.65 | 20000 |
-| old main design | 480 | 7.65 | 20000 |
+| old main design | 80 | 7.55 | 10000 |
+| old main design | 160 | 7.54 | 10000 |
+| old main design | 240 | 7.53 | 10000 |
+| old main design | 320 | 7.52 | 10000 |
+| old main design | 400 | 7.53 | 10000 |
+| old main design | 480 | 7.53 | 10000 |
 
 ## R5 mean pre-outbreak clustering by alpha bin
 
@@ -175,16 +175,16 @@ check of its share. Exclusion: net.pathlength.pre.epidemic.av >= 100; take-off: 
 | EX-P | (0.7,0.8] | 0.692 | 107 |
 | EX-P | (0.8,0.9] | 0.722 | 86 |
 | EX-P | (0.9,1] | 0.803 | 77 |
-| old main design | [0,0.1] | 0.0509 | 13380 |
-| old main design | (0.1,0.2] | 0.125 | 13255 |
-| old main design | (0.2,0.3] | 0.234 | 13557 |
-| old main design | (0.3,0.4] | 0.341 | 13284 |
-| old main design | (0.4,0.5] | 0.439 | 13206 |
-| old main design | (0.5,0.6] | 0.537 | 13580 |
-| old main design | (0.6,0.7] | 0.638 | 13352 |
-| old main design | (0.7,0.8] | 0.713 | 13167 |
-| old main design | (0.8,0.9] | 0.76 | 13219 |
-| old main design | (0.9,1] |  | 0 |
+| old main design | [0,0.1] | 0.0525 | 6042 |
+| old main design | (0.1,0.2] | 0.127 | 5989 |
+| old main design | (0.2,0.3] | 0.234 | 6018 |
+| old main design | (0.3,0.4] | 0.339 | 5949 |
+| old main design | (0.4,0.5] | 0.437 | 6030 |
+| old main design | (0.5,0.6] | 0.532 | 5995 |
+| old main design | (0.6,0.7] | 0.628 | 5992 |
+| old main design | (0.7,0.8] | 0.693 | 5942 |
+| old main design | (0.8,0.9] | 0.726 | 6013 |
+| old main design | (0.9,1] | 0.824 | 6030 |
 
 ## R5 pre-outbreak risk-perception assortativity by omega band
 
@@ -210,16 +210,16 @@ check of its share. Exclusion: net.pathlength.pre.epidemic.av >= 100; take-off: 
 | EX-P | (0.7,0.8] | 0.913 | 87 |
 | EX-P | (0.8,0.9] | 0.945 | 89 |
 | EX-P | (0.9,1] | 0.98 | 92 |
-| old main design | [0,0.1] | 0.0459 | 11940 |
-| old main design | (0.1,0.2] | 0.179 | 11921 |
-| old main design | (0.2,0.3] | 0.383 | 11839 |
-| old main design | (0.3,0.4] | 0.607 | 12115 |
-| old main design | (0.4,0.5] | 0.753 | 11849 |
-| old main design | (0.5,0.6] | 0.826 | 12163 |
-| old main design | (0.6,0.7] | 0.875 | 12009 |
-| old main design | (0.7,0.8] | 0.909 | 11931 |
-| old main design | (0.8,0.9] | 0.937 | 12098 |
-| old main design | (0.9,1] | 0.966 | 12135 |
+| old main design | [0,0.1] | 0.0413 | 6060 |
+| old main design | (0.1,0.2] | 0.154 | 5996 |
+| old main design | (0.2,0.3] | 0.325 | 6045 |
+| old main design | (0.3,0.4] | 0.533 | 6018 |
+| old main design | (0.4,0.5] | 0.712 | 5912 |
+| old main design | (0.5,0.6] | 0.82 | 5993 |
+| old main design | (0.6,0.7] | 0.877 | 6085 |
+| old main design | (0.7,0.8] | 0.914 | 6013 |
+| old main design | (0.8,0.9] | 0.946 | 5869 |
+| old main design | (0.9,1] | 0.973 | 6009 |
 
 ## R5 pre-outbreak risk-perception assortativity, omega = 0
 
