@@ -898,16 +898,20 @@ pre_homophily_by_s <- function(data) {
 }
 
 # s x alpha with alpha entered linearly (quasi-binomial, predictors centred as
-# in table_model()), with the structural interactions alpha x gamma, d x N,
-# gamma x d and gamma x omega: (i) s x alpha as the only interaction with s,
-# (ii) s x alpha together with s x omega and s x N. b, SE and p of s x alpha.
+# in table_model()), with the structural interactions in use (STRUCTURAL, the
+# alpha spline replaced by alpha): (i) s x alpha as the only interaction with s,
+# (ii) s x alpha together with the other s terms of Model 2 (MAIN_TERMS; on the
+# final data s x omega, s x N and s x d; A22, 10 Nov 2026, was s x omega and
+# s x N). b, SE and p of s x alpha.
 S_ALPHA_LINEAR_TERMS <- c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma", "nb.sigma",
                           sub(ALPHA_SPLINE, "nb.alpha", STRUCTURAL, fixed = TRUE))
 
-s_alpha_linear_check <- function(data) {
-  specs <- list("(i) s x alpha the only interaction with s" = "nb.isselective:nb.alpha",
-                "(ii) s x alpha with s x omega and s x N" = c("nb.isselective:nb.alpha", "nb.isselective:nb.omega",
-                                                              "nb.isselective:nb.N"))
+s_alpha_linear_check <- function(data, model2_terms = MAIN_TERMS) {
+  others <- setdiff(model2_terms[startsWith(model2_terms, "nb.isselective:")], "nb.isselective:nb.alpha")
+  specs <- setNames(list("nb.isselective:nb.alpha", c("nb.isselective:nb.alpha", others)),
+                    c("(i) s x alpha the only interaction with s",
+                      paste0("(ii) s x alpha with the other s terms of Model 2 (",
+                             paste(sub("nb.isselective:nb.", "s x ", others, fixed = TRUE), collapse = ", "), ")")))
   do.call(rbind, lapply(names(specs), function(k) {
     tm <- table_model(c(S_ALPHA_LINEAR_TERMS, specs[[k]]), data)
     co <- tm$coefficients["nb.isselective:nb.alpha", ]

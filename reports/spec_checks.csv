@@ -2,7 +2,7 @@
 "pre-outbreak homophily (assortativity of risk perception)","omega = 0","random","mean",-0.00331615465079954,0.000161221503505443,0.036063199872761,NA,50036
 "pre-outbreak homophily (assortativity of risk perception)","omega = 0","selective","mean",-0.003118927960644,0.000163267367450798,0.0363734632129527,NA,49633
 "s x alpha, alpha linear (log-odds)","main","(i) s x alpha the only interaction with s","b",-0.224629130193075,0.0469401311272321,NA,1.7087186314504e-06,94294
-"s x alpha, alpha linear (log-odds)","main","(ii) s x alpha with s x omega and s x N","b",-0.292701851559983,0.0473837067570376,NA,6.54856854005862e-10,94294
+"s x alpha, alpha linear (log-odds)","main","(ii) s x alpha with the other s terms of Model 2 (s x omega, s x N, s x d)","b",-0.269929289345025,0.0477247086040072,NA,1.55419943649806e-08,94294
 "share of outbreaks that take off (%)","main","all runs","share",72.3397034806032,0.145671552343993,NA,NA,94294
 "mean final size given take-off (%)","main","take-off runs","mean",72.5188239728103,0.116386259391155,30.3970964882494,NA,68212
 "share of outbreaks that take off (%)","omega = 0","all runs","share",72.1688789894551,0.141958133027601,NA,NA,99669

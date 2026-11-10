@@ -800,6 +800,35 @@ list(
              write_screen_structural_table(structural_screen_main, "reports/screen_structural_table.tex"),
              format = "file"),
 
+  # statistics in the text as pipeline macros (A22; R/15_stats_macros.R): small
+  # targets for the statistics no target held, then \stat{key} and its map
+  tar_target(alpha_peaks_main, alpha_peaks(test_c3$models$model7)),
+  tar_target(alpha_peaks_w0, alpha_peaks(test_c3_w0$models$model2)),
+  tar_target(r2_variants_main, r2_variants(ss_data_filtered %>% as_proportion(), test_c3$table_model2$pseudo_r2)),
+  tar_target(pre_homophily_main, pre_homophily_summary(ss_data_filtered)),
+  tar_target(pre_homophily_w0, pre_homophily_summary(ss_data_w0_filtered)),
+  tar_target(pre_homophily_w0_diff, pre_homophily_difference(ss_data_w0_filtered)),
+  tar_target(size_by_design, final_size_by_design(ss_data_filtered, ss_data_w0_filtered)),
+  tar_target(ame_pp_d_ends, ame_d_ends(test_c3, test_c3_w0)),
+  tar_target(burn_in_max_cells, burn_in_max(burn_in_changes)),
+  tar_target(stats_values,
+             stats_table(list(
+               test_c1 = test_c1, test_c1_w0 = test_c1_w0, test_c2 = test_c2, test_c2_w0 = test_c2_w0,
+               test_c3 = test_c3, test_c3_w0 = test_c3_w0, test_c3_main_reduced = test_c3_main_reduced,
+               s_alpha_below_cut = s_alpha_below_cut, alpha_peaks_main = alpha_peaks_main,
+               alpha_peaks_w0 = alpha_peaks_w0, r2_variants_main = r2_variants_main,
+               pre_homophily_main = pre_homophily_main, pre_homophily_w0 = pre_homophily_w0,
+               pre_homophily_w0_diff = pre_homophily_w0_diff, w0_pre_homophily = w0_pre_homophily,
+               test_takeoff_w0 = test_takeoff_w0, twopart_w0 = twopart_w0, turnover_w0 = turnover_w0,
+               paired_p3 = paired_p3, alpha_bins_p3 = alpha_bins_p3, spline_df_main = spline_df_main,
+               descriptives_main = descriptives_main, size_by_design = size_by_design,
+               takeoff_by_design = takeoff_by_design, takeoff_sensitivity_pp = takeoff_sensitivity_pp,
+               placebo_p3 = placebo_p3, omega_gradient_p3 = omega_gradient_p3, model_p3 = model_p3,
+               mech_check3 = mech_check3, mech_h1 = mech_h1, ame_pp_d_ends = ame_pp_d_ends,
+               burn_in_max_cells = burn_in_max_cells))),
+  tar_target(stats_macros, write_stats_macros(stats_values, "reports/stats_macros.tex"), format = "file"),
+  tar_target(stats_macros_map, write_stats_map(stats_values, "reports/stats_macros_map.csv"), format = "file"),
+
 
   # Phase 3 design (BOTH) ----
   # Each run's outbreak on the frozen network (static arm) and, from the same
@@ -999,7 +1028,11 @@ list(
   tar_target(manifest_exploratory, exploratory_manifest(), cue = tar_cue(mode = "always")),
   tar_target(exploratory_arms,
              setNames(lapply(EXPLORATORY_ARMS, read_exploratory, manifest = manifest_exploratory), EXPLORATORY_ARMS)),
-  tar_target(exploratory, exploratory_diagnostics(exploratory_arms, ss_data_complete)),
+  # R5 compares the exploratory arms with the earlier main design (the batch the
+  # draft reported, the "manuscript" data root), not the final one (A22)
+  tar_target(ss_data_complete_earlier,
+             read_ss_data(paste0(DATA_ROOTS$manuscript$main[["root"]], "simulation-summary-complete.csv"), filter = FALSE)),
+  tar_target(exploratory, exploratory_diagnostics(exploratory_arms, ss_data_complete_earlier)),
   tar_target(exploratory_csv, write_exploratory_csv(exploratory, "reports/exploratory_diagnostics.csv"),
              format = "file"),
   # the same values as generated macros and the R1 table, for the supplement (A15)
