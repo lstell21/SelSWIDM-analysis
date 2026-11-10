@@ -773,6 +773,33 @@ list(
                                 ss_data_filtered, gradient_main, s_alpha_below_cut, "reports/batch_macros.tex"),
              format = "file"),
 
+  # supplement tables as pipeline outputs (A21; R/14_tables.R): the rows between
+  # \midrule and \bottomrule, \input by APP_B_additional-results.tex
+  tar_target(descriptives_main, descriptive_stats(ss_data_filtered)),
+  tar_target(descriptives_table, write_descriptives_table(descriptives_main, "reports/descriptives_table.tex"),
+             format = "file"),
+  tar_target(regression_main_table,
+             write_regression_table(test_c3, MAIN_TERMS, "main-analyzed", "regression_main_table",
+                                    "Rows of tab:regression-main: Models 1 and 2 of test_c3 (main design).",
+                                    "reports/regression_main_table.tex"),
+             format = "file"),
+  tar_target(regression_w0_table,
+             write_regression_table(test_c3_w0, W0_TERMS, "w0-analyzed", "regression_w0_table",
+                                    "Rows of tab:regression-omega0: Models 1 and 2 of test_c3_w0 (omega = 0 design).",
+                                    "reports/regression_w0_table.tex"),
+             format = "file"),
+  # exclusion gap selective - random within the bands of alpha of Table s-by-alpha
+  tar_target(exclusion_by_alpha_band, exclusion_balance(ss_data_complete, "nb.alpha", ALPHA_BANDS, ALPHA_BAND_LABELS)),
+  tar_target(regression_notes,
+             write_regression_notes(test_c3, test_c3_w0, exclusion_by_alpha_band, "reports/regression_notes.tex"),
+             format = "file"),
+  tar_target(s_by_alpha_table, write_s_by_alpha_table(s_by_alpha, "reports/s_by_alpha_table.tex"), format = "file"),
+  tar_target(screen_s_table, write_screen_s_table(screen_s_main, screen_s_w0, "reports/screen_s_table.tex"),
+             format = "file"),
+  tar_target(screen_structural_table,
+             write_screen_structural_table(structural_screen_main, "reports/screen_structural_table.tex"),
+             format = "file"),
+
 
   # Phase 3 design (BOTH) ----
   # Each run's outbreak on the frozen network (static arm) and, from the same
