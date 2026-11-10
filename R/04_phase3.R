@@ -216,9 +216,10 @@ paired_comparison <- function(ss) {
 # from zero. `adjusted` uses STRATUM_TERMS (s main effect, no s interactions)
 # via table_model() and needs the full batch; `unadjusted` (s alone) is
 # estimable on the smoke test and is the one to read there (wide CI expected).
-# `joint`: all four s terms of Model 2 (s, s x omega, s x alpha, s x N) tested
-# together on the static arm -- quasi-binomial F test on the deviance
-# difference between MAIN_TERMS and MAIN_TERMS without the s terms (4 df).
+# `joint`: all s terms of Model 2 (on the final data five: s, s x omega,
+# s x alpha, s x N, s x d) tested together on the static arm -- quasi-binomial
+# F test on the deviance difference between MAIN_TERMS and MAIN_TERMS without
+# the s terms (one df per s term).
 placebo_static_arm <- function(ss) {
   if (!p3_enough(ss, "placebo_p3", min_n = 4)) return(NULL)
   d <- ss %>% as_proportion()

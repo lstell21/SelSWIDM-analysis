@@ -593,15 +593,13 @@ list(
   tar_target(
     screen_s_main,
     screen_s_interactions(ss_data_filtered %>% as_proportion(),
-                          setdiff(MAIN_TERMS, c("nb.isselective:nb.omega",
-                                                "nb.isselective:nb.alpha",
-                                                "nb.isselective:nb.N")),
+                          MAIN_TERMS[!startsWith(MAIN_TERMS, "nb.isselective:")],
                           S_CANDIDATES)
   ),
   tar_target(
     screen_s_w0,
     screen_s_interactions(ss_data_w0_filtered %>% as_proportion(),
-                          setdiff(W0_TERMS, "nb.isselective:nb.gamma"),
+                          W0_TERMS[!startsWith(W0_TERMS, "nb.isselective:")],
                           setdiff(S_CANDIDATES, "nb.isselective:nb.omega"))
   ),
   tar_target(

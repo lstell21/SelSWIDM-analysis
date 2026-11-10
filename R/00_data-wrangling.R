@@ -19,7 +19,7 @@ MECHANISM_DATA_ROOT <- "./data/mechanism/"
 # re-run ("rerun"): each batch is run-batch.sh's --out unpacked under
 # data/rerun/<batch>/ (split/<shard>/..., batch-info.txt), batch names as in
 # exclusion_alpha_bins(). Each design keeps its merge cache under its root.
-DATA_SET <- "manuscript"
+DATA_SET <- "rerun"
 DATA_ROOTS <- list(
   manuscript = list(main = c(root = "./data/",        split = "split"),
                     w0   = c(root = "./data/runB/",   split = "merged"),

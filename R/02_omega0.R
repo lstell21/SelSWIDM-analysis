@@ -15,8 +15,9 @@ regression_analyses_no_omega <- function(ss_data) {
 
   # Model 2 is the final omega = 0 specification (W0_TERMS in
   # R/03_specification.R): the main design's structure without the terms
-  # involving omega, alpha as a spline, and s x gamma -- the one s interaction
-  # the exemption rule admits in this design (record: target screen_s_w0).
+  # involving omega, alpha as a spline, and the s interactions the exemption
+  # rule admits in this design, on the final data s x d, s x gamma and s x alpha
+  # (record: target screen_s_w0).
   model0_quasi <- glm(net.dynamic.pct.rec ~ 1, family = quasibinomial, data = ss_data)
   model1_quasi <- fit_quasi("nb.isselective", ss_data)
   model2_quasi <- fit_quasi(W0_TERMS, ss_data)

@@ -31,7 +31,7 @@ ALPHA_SPLINE <- "ns(nb.alpha, df = 4)"
 #             written the screen of the data in use; check_structural_terms
 #             stops if the file and the screen of the current data differ.
 # Default "fixed4" until the re-run data are in.
-structural_terms <- "fixed4"
+structural_terms <- "screen"
 STRUCTURAL_SCREEN_FILE <- "reports/structural_screen.csv"
 STRUCTURAL_FIXED4 <- c(paste0(ALPHA_SPLINE, ":nb.gamma"), "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")
 
@@ -52,19 +52,23 @@ STRUCTURAL <- switch(structural_terms,
 without_var <- function(terms, var) terms[!grepl(var, terms, fixed = TRUE)]
 
 # Final specification, main design. The s interactions are the ones the
-# forward screen admits against this base, in order (see screen_s_main).
+# forward screen admits against this base, in order (see screen_s_main): on
+# the final data s x omega, s x alpha, s x N and s x d (A20, 9 Nov 2026;
+# s x omega and s x alpha stay whatever the screen says, plan A7).
 MAIN_TERMS <- c(
   "nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.gamma", "nb.sigma",
   ALPHA_SPLINE, STRUCTURAL,
-  "nb.isselective:nb.omega", "nb.isselective:nb.alpha", "nb.isselective:nb.N"
+  "nb.isselective:nb.omega", "nb.isselective:nb.alpha", "nb.isselective:nb.N", "nb.isselective:nb.d"
 )
 
 # Final specification, omega = 0 design. Terms involving omega are inestimable
-# because omega is constant; s x gamma is the only s interaction admitted.
+# because omega is constant. The s interactions are the ones the forward screen
+# admits, in order (see screen_s_w0): on the final data s x d, s x gamma and
+# s x alpha (A20, 9 Nov 2026).
 W0_TERMS <- c(
   "nb.isselective", "nb.N", "nb.d", "nb.gamma", "nb.sigma",
   ALPHA_SPLINE, without_var(STRUCTURAL, "nb.omega"),
-  "nb.isselective:nb.gamma"
+  "nb.isselective:nb.d", "nb.isselective:nb.gamma", "nb.isselective:nb.alpha"
 )
 
 # Base used inside strata of omega: no omega terms (omega is near-constant
@@ -200,7 +204,8 @@ table_model <- function(terms, data, response = "net.dynamic.pct.rec") {
 # plus the terms already admitted, admits the one with the smallest p if it
 # passes, and stops when none does. Testing candidates only one at a time
 # against the base can admit terms that fail once the others are in the model
-# (s x d did: p = 0.00014 alone, 0.0076 next to s x omega and s x alpha), so
+# (on the earlier main batch s x d did: p = 0.00014 alone, 0.0076 next to
+# s x omega and s x alpha; on the final data it passes in the fourth round), so
 # every admitted term here meets the rule in the final model. Returns each
 # candidate's test from the last round it took part in.
 #

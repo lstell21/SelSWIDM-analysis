@@ -136,32 +136,32 @@
 "R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.7,0.8]",0.912563720445955,87
 "R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.8,0.9]",0.944793761315602,89
 "R5 pre-outbreak risk-perception assortativity by omega band","EX-P","(0.9,1]",0.979624100086675,92
-"R5 mean pre-outbreak degree by N","old main design","80",7.54845498466492,10000
-"R5 mean pre-outbreak degree by N","old main design","160",7.5381712542057,10000
-"R5 mean pre-outbreak degree by N","old main design","240",7.52817832169533,10000
-"R5 mean pre-outbreak degree by N","old main design","320",7.52259374494553,10000
-"R5 mean pre-outbreak degree by N","old main design","400",7.52856999545097,10000
-"R5 mean pre-outbreak degree by N","old main design","480",7.52821915893555,10000
-"R5 mean pre-outbreak clustering by alpha bin","old main design","[0,0.1]",0.0524793386330957,6042
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.1,0.2]",0.127076985855241,5989
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.2,0.3]",0.234450647973408,6018
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.3,0.4]",0.339209744857301,5949
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.4,0.5]",0.437281645152763,6030
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.5,0.6]",0.532018075689177,5995
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.6,0.7]",0.62785971829834,5992
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.7,0.8]",0.693240735592874,5942
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.8,0.9]",0.726139426827192,6013
-"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.9,1]",0.824316288459598,6030
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","[0,0.1]",0.0412926413335115,6060
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.1,0.2]",0.15446923057083,5996
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.2,0.3]",0.324952694339493,6045
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.3,0.4]",0.533391047707899,6018
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.4,0.5]",0.712356256017752,5912
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.5,0.6]",0.819550841613104,5993
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.6,0.7]",0.876984742313902,6085
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.7,0.8]",0.913930605601585,6013
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.8,0.9]",0.945922208334109,5869
-"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.9,1]",0.973152905455651,6009
+"R5 mean pre-outbreak degree by N","old main design","80",7.66630873339176,20000
+"R5 mean pre-outbreak degree by N","old main design","160",7.65884251570702,20000
+"R5 mean pre-outbreak degree by N","old main design","240",7.65443583433628,20000
+"R5 mean pre-outbreak degree by N","old main design","320",7.65589782605171,20000
+"R5 mean pre-outbreak degree by N","old main design","400",7.65169523408413,20000
+"R5 mean pre-outbreak degree by N","old main design","480",7.65064730370045,20000
+"R5 mean pre-outbreak clustering by alpha bin","old main design","[0,0.1]",0.0508786221439249,13380
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.1,0.2]",0.125384421821455,13255
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.2,0.3]",0.234075146486147,13557
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.3,0.4]",0.341343028095322,13284
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.4,0.5]",0.439208498589606,13206
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.5,0.6]",0.536916943635989,13580
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.6,0.7]",0.638088427813165,13352
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.7,0.8]",0.71338510726371,13167
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.8,0.9]",0.760484862107252,13219
+"R5 mean pre-outbreak clustering by alpha bin","old main design","(0.9,1]",NA,0
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","[0,0.1]",0.045864666798164,11940
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.1,0.2]",0.179039332545393,11921
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.2,0.3]",0.383335949687437,11839
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.3,0.4]",0.607098030080242,12115
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.4,0.5]",0.753046196325772,11849
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.5,0.6]",0.826351803246197,12163
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.6,0.7]",0.875257945215243,12009
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.7,0.8]",0.908544884657876,11931
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.8,0.9]",0.936646684825233,12098
+"R5 pre-outbreak risk-perception assortativity by omega band","old main design","(0.9,1]",0.965906921641955,12135
 "R6 wall time of the arm, hours (batch-info: started to finished)","EX-A","all shards",15.4380555555556,1800
 "R6 shards (batch-info)","EX-A","shards",7,NA
 "R6 wall time of the arm, hours (batch-info: started to finished)","EX-B","all shards",8.14722222222222,900
