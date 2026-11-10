@@ -83,8 +83,8 @@ check("ALPHA_BAND_LABELS ends with 0.8-0.9 (bounds unchanged); the AME inventory
         all(c("main | alpha 0.8-0.9 | final") %in% AME_INVENTORY$id) && !any(grepl("0.8-1.0", AME_INVENTORY$id)))
 main_p <- tar_read(ss_data_filtered) %>% as_proportion()
 r05 <- s_alpha_restricted(main_p, 0.5); r06 <- s_alpha_restricted(main_p, 0.6)
-check("s_alpha_restricted(): runs strictly below the cut; at 0.5 the earlier refit (n 30,026, s x alpha -1.0399)",
-      r05$n == 30026 && isTRUE(all.equal(r05$estimate, -1.039889, tolerance = 1e-6)) &&
+check("s_alpha_restricted(): runs strictly below the cut; at 0.5 the final data's refit (n 66,669, s x alpha -0.8164)",
+      r05$n == 66669 && isTRUE(all.equal(r05$estimate, -0.81642198, tolerance = 1e-6)) &&
         r06$n == sum(main_p$nb.alpha < 0.6) && r06$cut == 0.6)
 
 
@@ -209,10 +209,8 @@ dcr <- tryCatch(tar_read(data_check_results), error = function(e) NULL)
 if (is.null(dcr)) {
   cat("data_check_results not built -- pipeline section skipped\n")
 } else {
-  check("data checks: no failure; 'not run' only where the current data cannot speak (checks 1 main/w0, 4 start)",
-        !any(dcr$status == "FAIL") &&
-          identical(sort(paste(dcr$check, dcr$batch)[dcr$status == "not run"]),
-                    sort(c("1 run counts main", "1 run counts w0", "4 paired: identical start networks paired"))))
+  check("data checks on the final data: 26 checks, all pass (none fails, none 'not run')",
+        nrow(dcr) == 26 && all(dcr$status == "pass"))
   c2 <- tar_read(test_c2); c2w <- tar_read(test_c2_w0); c1 <- tar_read(test_c1)
   check("C2: signed z (main negative, omega = 0 positive), |z| = -qnorm(p / 2), r = z / sqrt(n)",
         c2$Z < 0 && c2w$Z > 0 && isTRUE(all.equal(abs(c2$Z), -qnorm(c2$`p-value` / 2))) &&
@@ -221,18 +219,18 @@ if (is.null(dcr)) {
         c1$method == "Welch Two Sample t-test" && c1$cohen_d_ci[["lo"]] < c1$`effect size (cohen_d)` &&
           c1$cohen_d_ci[["hi"]] > c1$`effect size (cohen_d)`)
   pw <- tar_read(paired_p3)$welch
-  check("paired batch: difference in mean Delta -1.13 pp [-1.83, -0.42], p = .002 (the brief's check)",
-        isTRUE(all.equal(round(c(pw$delta_mean_diff, pw$ci_lo, pw$ci_hi), 2), c(-1.13, -1.83, -0.42))) && round(pw$p, 3) == 0.002)
+  check("paired batch (final data): difference in mean Delta -0.65 pp [-1.16, -0.15], p = .011",
+        isTRUE(all.equal(round(c(pw$delta_mean_diff, pw$ci_lo, pw$ci_hi), 2), c(-0.65, -1.16, -0.15))) && round(pw$p, 3) == 0.011)
   sr <- tar_read(s_alpha_below_cut)
-  check("restricted refit below the shading boundary of the main design (alpha < 0.6)",
+  check("restricted refit below the shading boundary of the main design (final data: alpha < 0.5)",
         sr$cut == shade_of(tar_read(shading), "main")[["from"]] && sr$n == sum(tar_read(ss_data_filtered)$nb.alpha < sr$cut))
   bm <- readLines("reports/batch_macros.tex")
-  check("reports/batch_macros.tex: 32 keys; main 60,000 runs, 47,624 analyzed, 23,933 selective (50.3 %)",
+  check("reports/batch_macros.tex: 32 keys; main 120,000 runs, 94,294 analyzed, 47,485 selective (50.4 %)",
         sum(startsWith(bm, "\\expandafter")) == 32 &&
-          all(c("\\expandafter\\def\\csname batch@main-runs\\endcsname{\\num{60000}}",
-                "\\expandafter\\def\\csname batch@main-analyzed\\endcsname{\\num{47624}}",
-                "\\expandafter\\def\\csname batch@main-selective\\endcsname{\\num{23933}}",
-                "\\expandafter\\def\\csname batch@main-selective-pct\\endcsname{50.3}") %in% bm))
+          all(c("\\expandafter\\def\\csname batch@main-runs\\endcsname{\\num{120000}}",
+                "\\expandafter\\def\\csname batch@main-analyzed\\endcsname{\\num{94294}}",
+                "\\expandafter\\def\\csname batch@main-selective\\endcsname{\\num{47485}}",
+                "\\expandafter\\def\\csname batch@main-selective-pct\\endcsname{50.4}") %in% bm))
   ts <- tar_read(takeoff_sensitivity_pp); am <- tar_read(ame_pp_main)
   ten <- ts[ts$takeoff_pct == 10 & ts$design == "main", ]
   check("take-off sensitivity: 7 scopes x 2 parts x 3 thresholds; the 10 % rows are ame_pp_main's",
@@ -242,10 +240,12 @@ if (is.null(dcr)) {
   check("precision: every AME of the inventory has a half-width; batch-max and band-max in the macros",
         all(unique(tar_read(ame_pp_table)$key) %in% pr$rows$key) &&
           any(grepl("halfw@batch-max", readLines("reports/precision_macros.tex"))))
-  check("burn-in descriptive: one 'not computable' row per batch (burn-in 10)",
-        all(grepl("not computable", tar_read(burn_in_changes)$note)))
-  check("mechanism: the early windows from the batches' burn-in (rounds 11-15 for H1, 11 and 20 for H3)",
-        identical(tar_read(mech_h1)$early_rounds, 11:15) && identical(tar_read(mech_h3)$early_rounds, c(11, 20)))
+  bc <- tar_read(burn_in_changes)
+  check("burn-in descriptive (final data, burn-in 30): rows for main, w0 and paired, none 'not computable'",
+        nrow(bc) > 0 && setequal(unique(bc$batch), c("main", "w0", "paired")) && !any(grepl("not computable", bc$note)))
+  check("mechanism: the early windows from the batches' burn-in (final data: rounds 31-35 for H1, 31 and 40 for H3)",
+        identical(as.numeric(tar_read(mech_h1)$early_rounds), as.numeric(31:35)) &&
+          identical(as.numeric(tar_read(mech_h3)$early_rounds), c(31, 40)))
 }
 
 done()
