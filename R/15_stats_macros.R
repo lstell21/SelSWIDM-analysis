@@ -69,6 +69,15 @@ pre_homophily_summary <- function(data) {
   rbind(one(x, "all"), one(x[data$nb.isselective == 0], "random"), one(x[data$nb.isselective == 1], "selective"))
 }
 
+# Pre-outbreak homophily, both conditions pooled, mean by network size (A23).
+pre_homophily_by_n <- function(data) {
+  x <- data$net.assortativity.risk.perception.pre.epidemic
+  ok <- is.finite(x)
+  out <- aggregate(list(mean = x[ok]), list(N = data$nb.N[ok]), mean)
+  out$n <- as.vector(table(data$nb.N[ok])[as.character(out$N)])
+  out
+}
+
 # Selective - random difference in pre-outbreak homophily, Welch interval.
 pre_homophily_difference <- function(data) {
   x <- data$net.assortativity.risk.perception.pre.epidemic
@@ -228,6 +237,12 @@ pre-w0-sel-hi|pre_homophily_w0|x$hi[x$subset == "selective"]|d4|new|
 pre-w0-diff|pre_homophily_w0_diff|x$diff|d4|new|
 pre-w0-diff-lo|pre_homophily_w0_diff|x$lo|d4|new|
 pre-w0-diff-hi|pre_homophily_w0_diff|x$hi|d4|new|
+pre-w0-n80|pre_homophily_w0_by_n|x$mean[x$N == 80]|d4|new|
+pre-w0-n160|pre_homophily_w0_by_n|x$mean[x$N == 160]|d4|new|
+pre-w0-n240|pre_homophily_w0_by_n|x$mean[x$N == 240]|d4|new|
+pre-w0-n320|pre_homophily_w0_by_n|x$mean[x$N == 320]|d4|new|
+pre-w0-n400|pre_homophily_w0_by_n|x$mean[x$N == 400]|d4|new|
+pre-w0-n480|pre_homophily_w0_by_n|x$mean[x$N == 480]|d4|new|
 c1-w0-rand-m|test_c1_w0|x$desc_group2$mean|d3|60_results.tex:151|0.006
 c1-w0-sel-m|test_c1_w0|x$desc_group1$mean|d2|60_results.tex:151|0.51
 c1-w0-p|test_c1_w0|x$`p-value`|p|60_results.tex:151|< .001
@@ -295,6 +310,9 @@ p3-delta-more|paired_p3|-x$welch$delta_mean_diff|d1|60_results.tex:187|1.1
 p3-delta-more-lo|paired_p3|-x$welch$ci_hi|d1|60_results.tex:187|0.4
 p3-delta-more-hi|paired_p3|-x$welch$ci_lo|d1|60_results.tex:187|1.8
 p3-delta-p|paired_p3|x$welch$p|p|new|
+p3-delta-mdn-sel|paired_p3|x$by_condition$delta_median[x$by_condition$nb.selective == "selective"]|d1|new|
+p3-delta-mdn-rand|paired_p3|x$by_condition$delta_median[x$by_condition$nb.selective == "random"]|d1|new|
+p3-delta-mdn-diff|paired_p3|x$mann_whitney$delta_median_diff|s1|new|
 p3-g010-frozen-a0|alpha_bins_p3|bins_p3(x, "0.100-0.125", "[0,0.1]", "static")|d1|60_results.tex:218|98.0
 p3-g010-frozen-a4|alpha_bins_p3|bins_p3(x, "0.100-0.125", "(0.4,0.5]", "static")|d1|60_results.tex:218|95.2
 p3-g010-frozen-a8|alpha_bins_p3|bins_p3(x, "0.100-0.125", "(0.8,0.9]", "static")|d1|60_results.tex:218|69.8
@@ -334,6 +352,8 @@ sizegto-w0-mean|takeoff_by_design|x$estimate[x$design == "omega = 0" & x$statist
 tos-w0-cond-5|takeoff_sensitivity_pp|tos_of(x, 5)|s1|new|
 tos-w0-cond-10|takeoff_sensitivity_pp|tos_of(x, 10)|s1|APP_B_additional-results.tex:407|+0.5
 tos-w0-cond-20|takeoff_sensitivity_pp|tos_of(x, 20)|s1|APP_B_additional-results.tex:407|-0.4
+tos-to-w4-20|takeoff_sensitivity_pp|unlist(x[x$design == "main" & x$scope == "0.35-0.65" & x$part == "takeoff" & x$takeoff_pct == 20, c("ame_pp", "lo", "hi")])|ppe|new|
+tos-to-w5-20|takeoff_sensitivity_pp|unlist(x[x$design == "main" & x$scope == "0.65-0.85" & x$part == "takeoff" & x$takeoff_pct == 20, c("ame_pp", "lo", "hi")])|ppe|new|
 p3-mw-p|paired_p3|x$mann_whitney$p|p|APP_B_additional-results.tex:470|= .004
 placebo-b|placebo_p3|x$unadjusted$estimate|d3|APP_B_additional-results.tex:473|-0.001
 placebo-se|placebo_p3|x$unadjusted$se|d3|APP_B_additional-results.tex:473|0.034
