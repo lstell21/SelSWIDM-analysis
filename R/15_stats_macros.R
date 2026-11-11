@@ -96,6 +96,19 @@ ame_d_ends <- function(test_c3, test_c3_w0) {
     ame_row("omega0", "Model 2, d = 1", "final", "d = 1; averaged over all runs", ame_s(w2, set = list(nb.d = 1))))
 }
 
+# Ties dissolved and formed per agent during the outbreak (as tie_turnover()),
+# by condition, and the selective - random difference with its Welch interval.
+turnover_difference <- function(data, design) {
+  d <- data %>% mutate(dissolved = net.dynamic.ties.broken.active.epidemic / nb.N,
+                       formed = net.dynamic.ties.out.accepted.epidemic / nb.N)
+  do.call(rbind, lapply(c("dissolved", "formed"), function(v) {
+    sel <- d[[v]][d$nb.isselective == 1]; rand <- d[[v]][d$nb.isselective == 0]
+    tt <- t.test(sel, rand, var.equal = FALSE)
+    data.frame(design = design, quantity = v, selective = mean(sel), random = mean(rand),
+               diff = mean(sel) - mean(rand), lo = tt$conf.int[1], hi = tt$conf.int[2], p = tt$p.value)
+  }))
+}
+
 # The largest change from round 25 to round 30 per quantity (burn_in_change()),
 # over all batches and in the main design, with its cell.
 burn_in_max <- function(burn) {
@@ -249,10 +262,27 @@ m2-w0-sxa-se|test_c3_w0|cf(x$table_model2, "nb.isselective:nb.alpha", "se")|d3|n
 m2-w0-sxa-p|test_c3_w0|cf(x$table_model2, "nb.isselective:nb.alpha", "p")|p|new|
 w0spec-main-sxg-b|test_c3_main_reduced|cf(x, "nb.isselective:nb.gamma")|d3|60_results.tex:170|-0.001
 w0spec-main-sxg-p|test_c3_main_reduced|cf(x, "nb.isselective:nb.gamma", "p")|p|60_results.tex:170|= .996
+w0spec-main-sxg-se|test_c3_main_reduced|cf(x, "nb.isselective:nb.gamma", "se")|d3|new|
 turnover-w0-sel-dissolved|turnover_w0|x$by_condition$ties_broken_per_agent[x$by_condition$nb.isselective == 1]|d1|60_results.tex:174|3.0
 turnover-w0-rand-dissolved|turnover_w0|x$by_condition$ties_broken_per_agent[x$by_condition$nb.isselective == 0]|d1|60_results.tex:174|3.2
 turnover-w0-sel-formed|turnover_w0|x$by_condition$ties_formed_per_agent[x$by_condition$nb.isselective == 1]|d1|60_results.tex:174|2.9
 turnover-w0-rand-formed|turnover_w0|x$by_condition$ties_formed_per_agent[x$by_condition$nb.isselective == 0]|d1|60_results.tex:174|3.2
+turnover-w0-dissolved-diff|turnover_by_design|x$diff[x$design == "omega0" & x$quantity == "dissolved"]|s2|new|
+turnover-w0-dissolved-diff-lo|turnover_by_design|x$lo[x$design == "omega0" & x$quantity == "dissolved"]|d2|new|
+turnover-w0-dissolved-diff-hi|turnover_by_design|x$hi[x$design == "omega0" & x$quantity == "dissolved"]|d2|new|
+turnover-w0-formed-diff|turnover_by_design|x$diff[x$design == "omega0" & x$quantity == "formed"]|s2|new|
+turnover-w0-formed-diff-lo|turnover_by_design|x$lo[x$design == "omega0" & x$quantity == "formed"]|d2|new|
+turnover-w0-formed-diff-hi|turnover_by_design|x$hi[x$design == "omega0" & x$quantity == "formed"]|d2|new|
+turnover-main-sel-dissolved|turnover_by_design|x$selective[x$design == "main" & x$quantity == "dissolved"]|d1|new|
+turnover-main-rand-dissolved|turnover_by_design|x$random[x$design == "main" & x$quantity == "dissolved"]|d1|new|
+turnover-main-sel-formed|turnover_by_design|x$selective[x$design == "main" & x$quantity == "formed"]|d1|new|
+turnover-main-rand-formed|turnover_by_design|x$random[x$design == "main" & x$quantity == "formed"]|d1|new|
+turnover-main-dissolved-diff|turnover_by_design|x$diff[x$design == "main" & x$quantity == "dissolved"]|s2|new|
+turnover-main-dissolved-diff-lo|turnover_by_design|x$lo[x$design == "main" & x$quantity == "dissolved"]|d2|new|
+turnover-main-dissolved-diff-hi|turnover_by_design|x$hi[x$design == "main" & x$quantity == "dissolved"]|d2|new|
+turnover-main-formed-diff|turnover_by_design|x$diff[x$design == "main" & x$quantity == "formed"]|s2|new|
+turnover-main-formed-diff-lo|turnover_by_design|x$lo[x$design == "main" & x$quantity == "formed"]|d2|new|
+turnover-main-formed-diff-hi|turnover_by_design|x$hi[x$design == "main" & x$quantity == "formed"]|d2|new|
 peak-w0-last-gamma|alpha_peaks_w0|peak_last_gamma(x)|d3|60_results.tex:179|0.30
 peak-main-last-gamma|alpha_peaks_main|peak_last_gamma(x)|d3|60_results.tex:179|0.25
 p3-frozen-takeoff|paired_p3|100 * frozen_pooled(x$by_condition, "takeoff_static")|d1|60_results.tex:186|98.3

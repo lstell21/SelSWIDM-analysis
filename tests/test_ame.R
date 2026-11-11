@@ -46,8 +46,13 @@ tab <- tar_read(ame_pp_table)
 check(sprintf("ame_pp_table: %d statements, every one with an effect and a CI", nrow(tab)),
       nrow(tab) == nrow(AME_INVENTORY) && !anyNA(tab[, c("ame_pp", "lo", "hi")]))
 dec <- nchar(sub(".*\\.", "", tab$b_printed))
-check("every coefficient as printed in the manuscript is reproduced by its model",
-      all(round(tab$b_model, dec) == as.numeric(tab$b_printed)))
+# final data (A20, 9-10 Nov 2026), at the decimals the manuscript printed; b_printed holds the earlier data's values
+b_final <- c(0.225, 0.154, 0.025, -0.177, -0.172, -0.124, -0.080, -0.069, 0.175, 0.175, 0.37, 0.35, 0.06, -0.03, -0.24,
+             -0.20, -0.03, -0.05, -0.060, -0.075, 0.105, -0.078, -0.262, 0.075, -0.112, -0.195, -0.070, -0.075, 0.075,
+             -0.195, -0.070, -0.075, 0.023, -0.180, 0.097, 0.175, 0.175, 0.33, 0.03, -0.075, -0.082, 0.071, 0.278, 0.225,
+             0.154, 0.175, -0.021, -0.152, -0.192, -0.053, 0.196, 0.101, -0.080)
+check("every coefficient, at the decimals the manuscript printed, equals the final data's value (A20)",
+      length(b_final) == nrow(tab) && all(abs(round(tab$b_model, dec) - b_final) < 1e-9))
 check("every interval contains its estimate", all(tab$lo <= tab$ame_pp & tab$ame_pp <= tab$hi))
 csv <- read.csv(tar_read(ame_pp_csv))
 check("reports/ame_pp.csv holds the table (rounded to 0.001 pp)",
@@ -55,14 +60,14 @@ check("reports/ame_pp.csv holds the table (rounded to 0.001 pp)",
 
 main <- tar_read(ame_pp_main); w0 <- tar_read(ame_pp_omega0)
 bands <- c("< 0.05", "0.05-0.15", "0.15-0.35", "0.35-0.65", "0.65-0.85", "> 0.85")
-# Claude Science, 22 Oct 2026: omega = 0 (Run B), then the Run A bands
-cs <- list(final       = c(2.09, 3.73, 3.11, -0.36, -2.86, -3.58, -2.00),
-           takeoff     = c(3.43, 6.07, 4.62, 1.49, -1.54, -2.86, -1.00),
-           conditional = c(0.55, 0.48, 0.88, -0.96, -3.14, -3.77, -2.67))
+# omega = 0, then the main-design bands; final data (A20). (Claude Science's values of 22 Oct were the earlier data's.)
+cs <- list(final       = c(2.25, 2.84, 1.96, 0.34, -2.60, -2.64, -1.92),
+           takeoff     = c(3.97, 4.21, 4.12, 2.34, -0.38, -0.69, -0.60),
+           conditional = c(0.34, 0.65, -0.31, -1.24, -3.33, -3.13, -2.32))
 for (p in names(cs)) {
   r <- c(w0$ame_pp[w0$scope == "omega = 0" & w0$part == p],
          vapply(bands, function(b) main$ame_pp[main$scope == b & main$part == p], numeric(1)))
-  check(sprintf("%s: within 0.1 pp of Claude Science's values (max |diff| %.3f)", AME_PARTS[[p]],
+  check(sprintf("%s: within 0.1 pp of the final data's values (max |diff| %.3f)", AME_PARTS[[p]],
                 max(abs(r - cs[[p]]))), max(abs(r - cs[[p]])) <= 0.1)
 }
 check("the pp figures build", !is.null(ggplot_build(tar_read(plot_c2_omega_gradient_pp))) &&
@@ -79,8 +84,9 @@ check("... recomputed as AMEs: the sign agrees with b", all(sign(six$ame_pp) == 
 om05 <- six[six$key == "m2-main-om05", ]
 check(sprintf("... at omega = 0.5 the AME (%.2f) differs from the at-means value (%.2f)", om05$ame_pp,
               om05$ame_pp_at_means), abs(om05$ame_pp - om05$ame_pp_at_means) > 0.05)
-a3 <- c("m2-main" = -1.85, "m2-main-om0" = 2.37, "m2-main-om05" = -2.11, "m2-main-om1" = -8.18, "m2-w0" = 2.77)
-check("... ame_pp_at_means reproduces the values A3 reported",
+# final data (A20); A3 reported -1.85, 2.37, -2.11, -8.18 and 2.77 on the earlier data
+a3 <- c("m2-main" = -1.74, "m2-main-om0" = 1.83, "m2-main-om05" = -1.84, "m2-main-om1" = -6.48, "m2-w0" = 3.16)
+check("... ame_pp_at_means: the final data's at-means values (A3's convention)",
       all(abs(round(six$ame_pp_at_means, 2) - a3[six$key]) < 1e-9))
 check("no statement is evaluated at the means any more", !any(grepl("at their means", tab$conditioning)))
 check("42 keys over 53 statements (45 in A4; A5 merged m2-w0-gmean into m2-w0; A13 retired pre-pooled, pre-w2), rows sharing a key share the estimate",
@@ -122,9 +128,9 @@ check("three rows carry A4's gamma-at-mean value: lines 56, 360 (now m2-w0) and 
       nrow(three) == 3 && identical(sort(three$location), c("60_results.tex:360", "60_results.tex:362", "60_results.tex:56")) &&
         all(three$key[three$location != "60_results.tex:362"] == "m2-w0") &&
         three$key[three$location == "60_results.tex:362"] == "w0spec-main")
-check("... ame_pp_gamma_at_mean reproduces A4 (+2.44, +2.44, -1.34)",
-      all(abs(round(three$ame_pp_gamma_at_mean, 2) - c("60_results.tex:56" = 2.44, "60_results.tex:360" = 2.44,
-                                                       "60_results.tex:362" = -1.34)[three$location]) < 1e-9))
+check("... ame_pp_gamma_at_mean: the final data's values (A4 reported +2.44, +2.44, -1.34 on the earlier data)",
+      all(abs(round(three$ame_pp_gamma_at_mean, 2) - c("60_results.tex:56" = 2.85, "60_results.tex:360" = 2.85,
+                                                       "60_results.tex:362" = -1.21)[three$location]) < 1e-9))
 check("... now averaged over all runs (gamma not set), sign agrees with b",
       all(three$conditioning == "averaged over all runs") && all(sign(three$ame_pp) == sign(three$b_model)))
 check("no statement sets gamma to its mean any more", !any(grepl("gamma at its mean", tab$conditioning)))

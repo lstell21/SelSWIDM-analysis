@@ -26,7 +26,7 @@ check("omega_twopart(main) == twopart_main", h(omega_twopart(main)) == h(tar_rea
 check("spline_df_check(main) == spline_df_main", h(spline_df_check(main)) == h(tar_read(spline_df_main)))
 check("alpha_bins_by_gamma(main) == alpha_bins", h(alpha_bins_by_gamma(main)) == h(tar_read(alpha_bins)))
 check("screen_s_interactions(w0) == screen_s_w0",
-      h(screen_s_interactions(w0, setdiff(W0_TERMS, "nb.isselective:nb.gamma"),
+      h(screen_s_interactions(w0, W0_TERMS[!startsWith(W0_TERMS, "nb.isselective:")],   # base as in _targets.R (A20, 6b)
                               setdiff(S_CANDIDATES, "nb.isselective:nb.omega"))) == h(tar_read(screen_s_w0)))
 check("tie_turnover(w0) == turnover_w0", h(tie_turnover(w0)) == h(tar_read(turnover_w0)))
 rs_w0 <- tar_read(rs_data_w0_filtered)

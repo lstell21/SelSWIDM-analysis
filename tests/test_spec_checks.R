@@ -33,7 +33,11 @@ sim$net.dynamic.pct.rec <- plogis(-1 + 4 * sim$nb.gamma - 0.5 * sim$nb.isselecti
 sa <- s_alpha_linear_check(sim)
 check("s x alpha: two specifications, b near the simulated -0.5 in both, SE and p reported",
       nrow(sa) == 2 && all(abs(sa$estimate + 0.5) < 0.3) && all(sa$se > 0) && all(sa$n == n) &&
-        grepl("only interaction", sa$subset[1]) && grepl("s x omega and s x N", sa$subset[2]))
+        grepl("only interaction", sa$subset[1]) && grepl("other s terms of Model 2", sa$subset[2]))
+check("... spec (ii) adds the other s terms of Model 2 (A22): of MAIN_TERMS, or of the terms passed",
+      grepl("(s x omega, s x N, s x d)", sa$subset[2], fixed = TRUE) &&
+        grepl("(s x omega)", s_alpha_linear_check(sim, c("nb.isselective:nb.alpha", "nb.isselective:nb.omega"))$subset[2],
+              fixed = TRUE))
 
 
 ex <- exclusion_alpha_bins(list(
@@ -52,18 +56,21 @@ check("exclusion by alpha: ten bins per batch, closed on the right, shares and g
 
 
 cat("\n## A13: structural terms, alpha end, shading\n")
-check("structural_terms = \"fixed4\": the term sets are the manuscript's, unchanged",
-      structural_terms == "fixed4" &&
+check("structural_terms = \"screen\": the term sets of the final data (A20: gamma x d and gamma x alpha; s terms of 6b)",
+      structural_terms == "screen" &&
+        identical(STRUCTURAL, c("nb.d:nb.gamma", paste0(ALPHA_SPLINE, ":nb.gamma"))) &&
+        identical(STRUCTURAL_FIXED4, c(paste0(ALPHA_SPLINE, ":nb.gamma"), "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")) &&
         identical(MAIN_TERMS, c("nb.isselective", "nb.N", "nb.d", "nb.omega", "nb.gamma", "nb.sigma",
-                                ALPHA_SPLINE, paste0(ALPHA_SPLINE, ":nb.gamma"), "nb.N:nb.d", "nb.d:nb.gamma",
-                                "nb.omega:nb.gamma", "nb.isselective:nb.omega", "nb.isselective:nb.alpha",
-                                "nb.isselective:nb.N")) &&
+                                ALPHA_SPLINE, "nb.d:nb.gamma", paste0(ALPHA_SPLINE, ":nb.gamma"),
+                                "nb.isselective:nb.omega", "nb.isselective:nb.alpha", "nb.isselective:nb.N",
+                                "nb.isselective:nb.d")) &&
         identical(W0_TERMS, c("nb.isselective", "nb.N", "nb.d", "nb.gamma", "nb.sigma", ALPHA_SPLINE,
-                              paste0(ALPHA_SPLINE, ":nb.gamma"), "nb.N:nb.d", "nb.d:nb.gamma", "nb.isselective:nb.gamma")) &&
-        identical(STRATUM_TERMS, setdiff(W0_TERMS, "nb.isselective:nb.gamma")) &&
+                              "nb.d:nb.gamma", paste0(ALPHA_SPLINE, ":nb.gamma"),
+                              "nb.isselective:nb.d", "nb.isselective:nb.gamma", "nb.isselective:nb.alpha")) &&
+        identical(STRATUM_TERMS, W0_TERMS[!startsWith(W0_TERMS, "nb.isselective:")]) &&
         identical(ALPHA_STRATUM_TERMS, c("nb.isselective", "nb.N", "nb.d", "nb.alpha", "nb.omega", "nb.gamma",
-                                         "nb.sigma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")) &&
-        identical(S_ALPHA_LINEAR_TERMS[8:11], c("nb.alpha:nb.gamma", "nb.N:nb.d", "nb.d:nb.gamma", "nb.omega:nb.gamma")))
+                                         "nb.sigma", "nb.d:nb.gamma")) &&
+        identical(S_ALPHA_LINEAR_TERMS[8:9], c("nb.d:nb.gamma", "nb.alpha:nb.gamma")))
 check("15 structural candidates: 10 linear pairs and alpha (spline) with each of the other five",
       length(STRUCTURAL_CANDIDATES) == 15 && !anyDuplicated(STRUCTURAL_CANDIDATES) &&
         sum(startsWith(STRUCTURAL_CANDIDATES, ALPHA_SPLINE)) == 5 && all(STRUCTURAL_FIXED4 %in% STRUCTURAL_CANDIDATES))
@@ -110,11 +117,12 @@ got <- tryCatch(list(ph = tar_read(w0_pre_homophily), sa = tar_read(s_alpha_spec
 if (is.null(got)) {
   cat("spec-check targets not built -- skipped\n")
 } else {
-  check(sprintf("pre-outbreak homophily, omega = 0: M = %.3f (random), %.3f (selective); printed -0.002, -0.003",
+  # final data (A20); the earlier data gave the printed -0.002, -0.003 and b = -0.146, p = .020
+  check(sprintf("pre-outbreak homophily, omega = 0: M = %.3f (random), %.3f (selective); final data -0.003, -0.003",
                 got$ph$estimate[1], got$ph$estimate[2]),
-        identical(round(got$ph$estimate, 3), c(-0.002, -0.003)))
-  check(sprintf("s x alpha only: b = %.3f, p = %.3f; printed b = -0.146, p = .020", got$sa$estimate[1], got$sa$p[1]),
-        round(got$sa$estimate[1], 3) == -0.146 && round(got$sa$p[1], 3) == 0.020)
+        identical(round(got$ph$estimate, 3), c(-0.003, -0.003)))
+  check(sprintf("s x alpha only: b = %.3f, p = %.3f; final data b = -0.225, p < .001", got$sa$estimate[1], got$sa$p[1]),
+        round(got$sa$estimate[1], 3) == -0.225 && round(got$sa$p[1], 3) == 0.000)
   check("take-off table: both designs and the two differences", nrow(got$tb) == 6)
   csv <- read.csv(tar_read(spec_checks_csv))
   check("reports/spec_checks.csv holds the three tables (2 + 2 + 6 rows)", nrow(csv) == 10)
@@ -124,9 +132,9 @@ if (is.null(ex)) {
   cat("exclusion_by_alpha not built -- skipped\n")
 } else {
   pooled <- exclusion_pool(ex, "main")$excluded_pct
-  check(sprintf("exclusion, main design pooled into Table S4's bands: %s %%; printed 0.0, 0.0, 1.4, 37.7, 64.1",
-                paste(sprintf("%.2f", pooled), collapse = ", ")),
-        all(abs(pooled - c(0, 0, 1.4, 37.7, 64.1)) <= 0.1))
+  check(sprintf("exclusion, main design pooled into Table S4's bands: %s %%; final data 0.0, 0.0, 7.75, 69.58, 39.18",
+                paste(sprintf("%.2f", pooled[1:5]), collapse = ", ")),
+        all(abs(pooled[1:5] - c(0, 0, 7.75, 69.58, 39.18)) <= 0.1))
 }
 got <- tryCatch(list(screen = tar_read(structural_screen_main), shading = tar_read(shading),
                      ends = tar_read(alpha_ends)), error = function(e) NULL)

@@ -811,6 +811,8 @@ list(
   tar_target(size_by_design, final_size_by_design(ss_data_filtered, ss_data_w0_filtered)),
   tar_target(ame_pp_d_ends, ame_d_ends(test_c3, test_c3_w0)),
   tar_target(burn_in_max_cells, burn_in_max(burn_in_changes)),
+  tar_target(turnover_by_design, rbind(turnover_difference(ss_data_w0_filtered, "omega0"),
+                                       turnover_difference(ss_data_filtered, "main"))),
   tar_target(stats_values,
              stats_table(list(
                test_c1 = test_c1, test_c1_w0 = test_c1_w0, test_c2 = test_c2, test_c2_w0 = test_c2_w0,
@@ -825,7 +827,7 @@ list(
                takeoff_by_design = takeoff_by_design, takeoff_sensitivity_pp = takeoff_sensitivity_pp,
                placebo_p3 = placebo_p3, omega_gradient_p3 = omega_gradient_p3, model_p3 = model_p3,
                mech_check3 = mech_check3, mech_h1 = mech_h1, ame_pp_d_ends = ame_pp_d_ends,
-               burn_in_max_cells = burn_in_max_cells))),
+               burn_in_max_cells = burn_in_max_cells, turnover_by_design = turnover_by_design))),
   tar_target(stats_macros, write_stats_macros(stats_values, "reports/stats_macros.tex"), format = "file"),
   tar_target(stats_macros_map, write_stats_map(stats_values, "reports/stats_macros_map.csv"), format = "file"),
 

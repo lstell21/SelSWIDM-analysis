@@ -9,8 +9,8 @@ check("every design names its structure",
 check("main and w0 are dynamic, p3 is both",
       identical(vapply(DESIGNS[c("main", "w0", "p3")], `[[`, "", "structure"),
                 c(main = "dynamic", w0 = "dynamic", p3 = "both")))
-check("p3 caches under data/phase3/",
-      design_cache_path("p3", "round", TRUE) == "./data/phase3/round-summary-filtered.csv")
+check("p3 caches under its root (final data: data/rerun/paired/)",
+      design_cache_path("p3", "round", TRUE) == "./data/rerun/paired/round-summary-filtered.csv")
 check("main cache path unchanged",
       design_cache_path("main", "simulation", TRUE) == SS_DATA_FILTERED_PATH)
 

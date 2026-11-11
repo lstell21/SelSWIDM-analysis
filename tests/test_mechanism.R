@@ -114,8 +114,9 @@ for (des in c("m1", "m2")) {
   check(sprintf("%s: every transmission and cut belongs to a run in the simulation summary", des),
         all(mm$tx$run %in% mm$runs$run) && all(mm$ties$run %in% mm$runs$run))
   check(sprintf("%s: run keys are unique", des), !anyDuplicated(mm$runs$run))
-  check(sprintf("%s: burn-in %g from nb.zeta; no transmission before the active epidemic (round <= zeta)", des, mm$zeta),
-        mm$zeta == 10 && all(mm$tx$sim.round > mm$zeta))
+  check(sprintf("%s: burn-in %g from nb.zeta (final batches: 30); no transmission before the active epidemic (round <= zeta)",
+                des, mm$zeta),
+        mm$zeta == 30 && all(mm$tx$sim.round > mm$zeta))
   # the active epidemic starts at zeta + 1 in every run (from the round summaries)
   rs <- do.call(rbind, lapply(list.dirs(DESIGNS[[des]]$split, recursive = FALSE), function(d) {
     x <- as.data.frame(data.table::fread(file.path(d, "data", "nunnerbuskens", "round-summary.csv"), sep = ";",
@@ -170,36 +171,36 @@ check("alpha bins are closed on the right, as in the Python reference (0.1 falls
                                  include.lowest = TRUE)), c("0.0-0.1", "0.0-0.1", "0.1-0.2", "0.4-0.5", "0.9-1.0")))
 
 
-cat("\n## H3 on M1 against the Python reference (deck_src/h3_new_ties.py, 26 Oct)\n")
+cat("\n## H3 on M1, final batch (values of A20, 10 Nov 2026)\n")
 h3 <- tryCatch(tar_read(mech_h3), error = function(e) NULL)
 if (is.null(h3)) {
   cat("mech_h3 not built -- skipped\n")
 } else {
   # per bin: runs, mean final size, mean infections over old / new ties, shares in take-off runs
-  # (all rounds, rounds 1-10, no common neighbour, unambiguous infector), from h3_new_ties_by_alpha.csv
-  # and h3_robust_unambiguous.csv
+  # (all rounds, rounds 1-10 of the outbreak, no common neighbour, unambiguous infector). Until A22 the
+  # reference was the Python reference of 26 Oct on the earlier batch (deck_src/h3_new_ties.py).
   ref <- data.frame(
     alpha_bin = c("0.0-0.1", "0.1-0.2", "0.2-0.3", "0.3-0.4", "0.4-0.5", "0.5-0.6", "0.6-0.7", "0.7-0.8", "0.8-0.9"),
-    runs  = c(483, 488, 505, 518, 510, 463, 363, 264, 364),
-    final = c(28.371291, 33.136954, 39.669967, 45.449646, 45.143791, 44.010979, 33.446970, 30.647096, 18.564560),
-    old   = c(54.946170, 54.055328, 59.194059, 60.343629, 49.807843, 60.140389, 55.900826, 55.234848, 35.769231),
-    new   = c(12.144928, 24.473361, 35.013861, 47.735521, 57.537255, 44.485961, 23.371901, 17.318182, 7.785714),
-    s_all = c(0.187064, 0.319172, 0.377198, 0.445776, 0.539850, 0.429287, 0.298677, 0.241884, 0.188244),
-    s_early = c(0.136772, 0.222394, 0.269756, 0.307010, 0.357899, 0.269820, 0.208571, 0.190005, 0.159170),
-    s_nocn  = c(0.682022, 0.393761, 0.265546, 0.199122, 0.169897, 0.182772, 0.230177, 0.321227, 0.330855),
-    s_unamb = c(0.136351, 0.261713, 0.330126, 0.417625, 0.537506, 0.446799, 0.332397, 0.328576, 0.300625))
+    runs  = c(1177, 1121, 1086, 1126, 1063, 957, 465, 253, 685),
+    final = c(26.686845, 32.253197, 37.916667, 44.090808, 47.391424, 42.919714, 32.868280, 28.642951, 14.482360),
+    old   = c(51.785047, 53.942908, 58.992634, 64.249556, 59.461900, 68.340648, 60.608602, 57.458498, 29.880292),
+    new   = c(11.263381, 22.464764, 31.007366, 40.568384, 53.277516, 33.666667, 17.275269, 10.284585, 3.877372),
+    s_all = c(0.185925, 0.301246, 0.349923, 0.390669, 0.476329, 0.332943, 0.224542, 0.153415, 0.121008),
+    s_early = c(0.135309, 0.220555, 0.245658, 0.254517, 0.293129, 0.195960, 0.147838, 0.103955, 0.087392),
+    s_nocn  = c(0.683867, 0.393405, 0.274621, 0.215622, 0.170481, 0.191628, 0.235279, 0.319157, 0.358586),
+    s_unamb = c(0.139162, 0.240200, 0.310809, 0.369886, 0.478700, 0.343576, 0.262389, 0.215381, 0.204707))
   got <- h3$by_alpha[match(ref$alpha_bin, h3$by_alpha$alpha_bin), ]
-  check("H3: 3,961 connected runs, the same runs per alpha bin", h3$runs_connected == 3961 && all(got$runs == ref$runs))
+  check("H3: 7,933 connected runs, the same runs per alpha bin", h3$runs_connected == 7933 && all(got$runs == ref$runs))
   check("H3: per-bin means within 0.01 of the reference (final size, old-tie and new-tie infections per run)",
         max(abs(c(got$mean_final_pct - ref$final, got$mean_inf_old - ref$old, got$mean_inf_new - ref$new))) < 0.01)
   check("H3: per-bin shares within 0.001 (all rounds, rounds 1-10, no common neighbour, unambiguous infector)",
         max(abs(c(got$share_new_takeoff - ref$s_all, got$share_new_early_takeoff - ref$s_early,
                   got$share_bridge_of_new_takeoff - ref$s_nocn, got$share_new_unamb_takeoff - ref$s_unamb))) < 0.001)
   cr <- h3$criteria
-  check("H3 criteria as in the reference: peaks 0.4-0.5 (new ties) and 0.3-0.4 (final size), share of rise 0.868",
-        cr$peak_new_bin == "0.4-0.5" && cr$peak_final_size_bin == "0.3-0.4" &&
-          abs(cr$c_new_share_of_rise - 0.8683163) < 1e-6 &&
-          abs(cr$b_diff_vs_low[["diff"]] - 45.392327) < 1e-5 && abs(cr$b_diff_vs_high[["diff"]] - 49.751541) < 1e-5)
+  check("H3 criteria as in the reference: peaks 0.4-0.5 (new ties) and 0.4-0.5 (final size), share of rise 0.846",
+        cr$peak_new_bin == "0.4-0.5" && cr$peak_final_size_bin == "0.4-0.5" &&
+          abs(cr$c_new_share_of_rise - 0.8455081) < 1e-6 &&
+          abs(cr$b_diff_vs_low[["diff"]] - 42.014135) < 1e-5 && abs(cr$b_diff_vs_high[["diff"]] - 49.400144) < 1e-5)
   check("H3: every new-tie transmission matched its 'form' row", h3$form_match_rate == 1)
   check("H3: the new-tie CIs contain the estimates", all(got$new_lo <= got$mean_inf_new & got$mean_inf_new <= got$new_hi))
   mac <- readLines(tar_read(mechanism_macros))

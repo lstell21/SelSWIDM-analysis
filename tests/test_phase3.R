@@ -130,8 +130,9 @@ cat("synthetic runs:", nrow(big), "\n")
 pl <- placebo_static_arm(big)
 check("placebo: adjusted model fitted on the static arm", is.data.frame(pl$adjusted))
 check("placebo: s coefficient indistinguishable from zero (|z| < 3)", abs(pl$adjusted$estimate / pl$adjusted$se) < 3)
-check("placebo: joint F test of the four s terms of Model 2, 4 df, not significant",
-      is.data.frame(pl$joint) && pl$joint$df == 4 && pl$joint$p > 0.001 &&
+n_s_terms <- sum(grepl("nb.isselective", MAIN_TERMS, fixed = TRUE))   # s and its interactions: 5 on the final data
+check(sprintf("placebo: joint F test of the %d s terms of Model 2, %d df, not significant", n_s_terms, n_s_terms),
+      is.data.frame(pl$joint) && pl$joint$df == n_s_terms && pl$joint$p > 0.001 &&
         grepl("nb.isselective:nb.omega", pl$joint$terms))
 check("... equals anova() of Model 2 with vs without the s terms",
       isTRUE(all.equal(pl$joint$F, anova(fit_quasi(MAIN_TERMS[!grepl("isselective", MAIN_TERMS)], big %>% as_proportion(), "net.static.pct.rec"),
@@ -195,8 +196,10 @@ check("... counts the pairs when every one starts identical (true/TRUE)",
                 data.frame(pairs = 3L, identical = 3L)))
 check_error("... stops if one pair does not", check_paired_start(data.frame(paired.start.identical = c("true", "false"))),
             "not true in 1 of 2")
-check("the manuscript's data set and paths are the default; the re-run reads data/rerun/<batch>/",
-      DATA_SET == "manuscript" && DESIGNS$main$split == "./data/split" && DESIGNS$w0$split == "./data/runB/merged" &&
-        DATA_ROOTS$rerun$p3[["root"]] == "./data/rerun/paired/" && SS_DATA_COMPLETE_PATH == "./data/simulation-summary-complete.csv")
+check("the final data (rerun) is the default and reads data/rerun/<batch>/; the earlier batches keep their roots",
+      DATA_SET == "rerun" && DESIGNS$main$split == "./data/rerun/main/split" && DESIGNS$p3$split == "./data/rerun/paired/split" &&
+        SS_DATA_COMPLETE_PATH == "./data/rerun/main/simulation-summary-complete.csv" &&
+        DATA_ROOTS$manuscript$main[["root"]] == "./data/" && DATA_ROOTS$manuscript$w0[["root"]] == "./data/runB/" &&
+        DATA_ROOTS$manuscript$w0[["split"]] == "merged")
 
 done()
