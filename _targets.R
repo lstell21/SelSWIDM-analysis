@@ -836,13 +836,14 @@ list(
   # from the cached plot targets, relabelled at export; the PNG exports stay
   lapply(seq_len(nrow(PRINT_PDFS)), function(i) {
     r <- PRINT_PDFS[i, ]
-    tar_target_raw(r$target, str2lang(sprintf('export_print_pdf(%s, "%s", fig_px(%d), fig_px(%d), %s)', r$plot, r$name,
-                                              r$width_mm, r$height_mm, r$appendix)), format = "file")
+    tar_target_raw(r$target, str2lang(sprintf('export_print_pdf(%s, "%s", fig_px(%d), fig_px(%d), %s, %s, %s)', r$plot,
+                                              r$name, r$width_mm, r$height_mm, r$appendix, r$raster,
+                                              if (is.na(r$p_top)) "NA" else r$p_top)), format = "file")
   }),
   tar_target_raw("print_pdf_checks", str2lang(sprintf(
     '{ export_plot_mech_h3_pdf; do.call(rbind, lapply(c(%s, "plots/print/mech_h3_new_ties.pdf"), pdf_check)) }',
     paste(PRINT_PDFS$target, collapse = ", ")))),
-  tar_target_raw("print_label_changes_tab", str2lang(sprintf("print_label_changes(list(%s))",
+  tar_target_raw("print_label_changes_tab", str2lang(sprintf("print_label_changes(list(%s), setNames(PRINT_PDFS$p_top, PRINT_PDFS$name))",
     paste(sprintf("%s = %s", PRINT_PDFS$name, PRINT_PDFS$plot), collapse = ", ")))),
   tar_target(print_pdfs_csv, write_print_pdfs(print_pdf_checks, print_label_changes_tab, "reports/print_pdfs.csv"),
              format = "file"),

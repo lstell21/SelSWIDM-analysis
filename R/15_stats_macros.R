@@ -137,6 +137,8 @@ st_signed <- function(x, d) { s <- fmt_fixed(x, d); ifelse(startsWith(s, "-") | 
 st_int <- function(x) formatC(round(x), format = "d", big.mark = "{,}")
 st_p <- function(p) ifelse(p < 0.001, "< .001", paste0("= ", sub("^0", "", formatC(p, format = "f", digits = 3))))
 st_ppe <- function(v) sprintf("$%s$~pp [$%s$, $%s$]", fmt_pp(v[1], sign = TRUE), fmt_pp(v[2]), fmt_pp(v[3]))
+# the same with two decimals, where one decimal would put a bound on 0 (A24: -0.045 printed as 0.0)
+st_ppe2 <- function(v) sprintf("$%s$~pp [$%s$, $%s$]", st_signed(v[1], 2), st_fixed(v[2], 2), st_fixed(v[3], 2))
 
 ALPHA_BIN_TEX <- function(bin) {
   lo <- sub("^[\\[(]([0-9.]+),.*$", "\\1", bin); hi <- sub("^.*,([0-9.]+)\\]$", "\\1", bin)
@@ -149,7 +151,7 @@ st_format <- function(value, fmt) {
          d0 = st_fixed(value, 0), d1 = st_fixed(value, 1), d2 = st_fixed(value, 2), d3 = st_fixed(value, 3),
          d4 = st_fixed(value, 4), d5 = st_fixed(value, 5),
          s1 = st_signed(value, 1), s2 = st_signed(value, 2), s3 = st_signed(value, 3),
-         int = st_int(value), p = st_p(value), ppe = st_ppe(value), text = as.character(value),
+         int = st_int(value), p = st_p(value), ppe = st_ppe(value), ppe2 = st_ppe2(value), text = as.character(value),
          stop("st_format: unknown format ", fmt, call. = FALSE))
 }
 
@@ -352,8 +354,8 @@ sizegto-w0-mean|takeoff_by_design|x$estimate[x$design == "omega = 0" & x$statist
 tos-w0-cond-5|takeoff_sensitivity_pp|tos_of(x, 5)|s1|new|
 tos-w0-cond-10|takeoff_sensitivity_pp|tos_of(x, 10)|s1|APP_B_additional-results.tex:407|+0.5
 tos-w0-cond-20|takeoff_sensitivity_pp|tos_of(x, 20)|s1|APP_B_additional-results.tex:407|-0.4
-tos-to-w4-20|takeoff_sensitivity_pp|unlist(x[x$design == "main" & x$scope == "0.35-0.65" & x$part == "takeoff" & x$takeoff_pct == 20, c("ame_pp", "lo", "hi")])|ppe|new|
-tos-to-w5-20|takeoff_sensitivity_pp|unlist(x[x$design == "main" & x$scope == "0.65-0.85" & x$part == "takeoff" & x$takeoff_pct == 20, c("ame_pp", "lo", "hi")])|ppe|new|
+tos-to-w4-20|takeoff_sensitivity_pp|unlist(x[x$design == "main" & x$scope == "0.35-0.65" & x$part == "takeoff" & x$takeoff_pct == 20, c("ame_pp", "lo", "hi")])|ppe2|new|
+tos-to-w5-20|takeoff_sensitivity_pp|unlist(x[x$design == "main" & x$scope == "0.65-0.85" & x$part == "takeoff" & x$takeoff_pct == 20, c("ame_pp", "lo", "hi")])|ppe2|new|
 p3-mw-p|paired_p3|x$mann_whitney$p|p|APP_B_additional-results.tex:470|= .004
 placebo-b|placebo_p3|x$unadjusted$estimate|d3|APP_B_additional-results.tex:473|-0.001
 placebo-se|placebo_p3|x$unadjusted$se|d3|APP_B_additional-results.tex:473|0.034
@@ -377,22 +379,22 @@ p3-dyn-w1-p|omega_gradient_p3|band_of(x$dynamic$bands, "< 0.05", "p")|p|APP_B_ad
 p3-dyn-w2-b|omega_gradient_p3|band_of(x$dynamic$bands, "0.05-0.15", "estimate")|d3|APP_B_additional-results.tex:476|0.089
 p3-dyn-w2-se|omega_gradient_p3|band_of(x$dynamic$bands, "0.05-0.15", "se")|d3|APP_B_additional-results.tex:476|0.044
 p3-dyn-w2-p|omega_gradient_p3|band_of(x$dynamic$bands, "0.05-0.15", "p")|p|APP_B_additional-results.tex:476|= .044
-p3-dlt-w1|omega_gradient_p3|band_of(x$delta_pp$bands, "< 0.05", "estimate")|d1|new|
+p3-dlt-w1|omega_gradient_p3|band_of(x$delta_pp$bands, "< 0.05", "estimate")|s1|new|
 p3-dlt-w1-se|omega_gradient_p3|band_of(x$delta_pp$bands, "< 0.05", "se")|d2|new|
 p3-dlt-w1-p|omega_gradient_p3|band_of(x$delta_pp$bands, "< 0.05", "p")|p|new|
-p3-dlt-w2|omega_gradient_p3|band_of(x$delta_pp$bands, "0.05-0.15", "estimate")|d1|new|
+p3-dlt-w2|omega_gradient_p3|band_of(x$delta_pp$bands, "0.05-0.15", "estimate")|s1|new|
 p3-dlt-w2-se|omega_gradient_p3|band_of(x$delta_pp$bands, "0.05-0.15", "se")|d2|new|
 p3-dlt-w2-p|omega_gradient_p3|band_of(x$delta_pp$bands, "0.05-0.15", "p")|p|new|
-p3-dlt-w3|omega_gradient_p3|band_of(x$delta_pp$bands, "0.15-0.35", "estimate")|d1|new|
+p3-dlt-w3|omega_gradient_p3|band_of(x$delta_pp$bands, "0.15-0.35", "estimate")|s1|new|
 p3-dlt-w3-se|omega_gradient_p3|band_of(x$delta_pp$bands, "0.15-0.35", "se")|d2|new|
 p3-dlt-w3-p|omega_gradient_p3|band_of(x$delta_pp$bands, "0.15-0.35", "p")|p|new|
-p3-dlt-w4|omega_gradient_p3|band_of(x$delta_pp$bands, "0.35-0.65", "estimate")|d1|APP_B_additional-results.tex:477|-2.5
+p3-dlt-w4|omega_gradient_p3|band_of(x$delta_pp$bands, "0.35-0.65", "estimate")|s1|APP_B_additional-results.tex:477|-2.5
 p3-dlt-w4-se|omega_gradient_p3|band_of(x$delta_pp$bands, "0.35-0.65", "se")|d2|APP_B_additional-results.tex:477|0.44
 p3-dlt-w4-p|omega_gradient_p3|band_of(x$delta_pp$bands, "0.35-0.65", "p")|p|APP_B_additional-results.tex:477|< .001
-p3-dlt-w5|omega_gradient_p3|band_of(x$delta_pp$bands, "0.65-0.85", "estimate")|d1|APP_B_additional-results.tex:477|-3.2
+p3-dlt-w5|omega_gradient_p3|band_of(x$delta_pp$bands, "0.65-0.85", "estimate")|s1|APP_B_additional-results.tex:477|-3.2
 p3-dlt-w5-se|omega_gradient_p3|band_of(x$delta_pp$bands, "0.65-0.85", "se")|d2|APP_B_additional-results.tex:477|0.59
 p3-dlt-w5-p|omega_gradient_p3|band_of(x$delta_pp$bands, "0.65-0.85", "p")|p|APP_B_additional-results.tex:477|< .001
-p3-dlt-w6|omega_gradient_p3|band_of(x$delta_pp$bands, "> 0.85", "estimate")|d1|new|
+p3-dlt-w6|omega_gradient_p3|band_of(x$delta_pp$bands, "> 0.85", "estimate")|s1|new|
 p3-dlt-w6-se|omega_gradient_p3|band_of(x$delta_pp$bands, "> 0.85", "se")|d2|new|
 p3-dlt-w6-p|omega_gradient_p3|band_of(x$delta_pp$bands, "> 0.85", "p")|p|new|
 p3-m2-sxw-b|model_p3|cf(x$dynamic, "nb.isselective:nb.omega")|d3|APP_B_additional-results.tex:478|-0.314
@@ -482,7 +484,7 @@ stats_table <- function(targets, spec = STATS_SPEC) {
   vals <- lapply(seq_len(nrow(spec)), function(i) {
     v <- tryCatch(eval(parse(text = spec$expr[i]), envir = list2env(list(x = targets[[spec$target[i]]]), parent = environment())),
                   error = function(e) stop("stats key ", spec$key[i], ": ", conditionMessage(e), call. = FALSE))
-    if (length(v) != (if (spec$fmt[i] == "ppe") 3 else 1) || any(is.na(v)))
+    if (length(v) != (if (spec$fmt[i] %in% c("ppe", "ppe2")) 3 else 1) || any(is.na(v)))
       stop("stats key ", spec$key[i], ": expected one value, got ", length(v), call. = FALSE)
     v
   })

@@ -452,6 +452,7 @@ write_exclusion_csv <- function(tab, path = "reports/exclusion_by_alpha.csv") {
 # reports/exclusion_macros.tex in the style of mechanism_macros.tex: \excl{key}
 # prints the value; an unknown key prints ??key?? and warns.
 write_exclusion_macros <- function(tab, above, shading = NULL, path = "reports/exclusion_macros.tex") {
+  tab <- tab[tab$n > 0, ]   # no key for a bin without simulated networks (alpha > 0.9 in the final batches; A24)
   vals <- setNames(sprintf("%.1f", tab$excluded_pct), paste(tab$batch, tab$bin, sep = "-"))
   if (!is.null(above)) {
     key <- ifelse(above$figure == "Figure S11", "s11", "fig4")
@@ -474,6 +475,7 @@ write_exclusion_macros <- function(tab, above, shading = NULL, path = "reports/e
            " (net.pathlength.pre.epidemic.av >= 100), in %."),
     "% Keys <batch>-<bin>: batches main, w0 (omega = 0), paired, tie1, tie2 (first and second tie-level batch);",
     "% bins a0 = alpha [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]. One decimal (sprintf %.1f), no % sign.",
+    "% A bin without simulated networks has no key (alpha <= 0.9 in the final batches: no a9 keys).",
     "% Keys above09-s11-<gamma band>, above09-fig4-<gamma band> and the totals above09-s11, above09-fig4:",
     "% connected runs with alpha > 0.9, which the alpha bins of Figures S11 and 4 leave out, in \\num{}.",
     "% Keys shade-<batch> (main, w0, paired, tie1, tie2): where the shaded alpha region of Figures 3, 4, S11 and the",
@@ -548,8 +550,14 @@ EXCLUSION_TABLE_HEADS <- c(main = "\\textbf{Main design}", w0 = "$\\boldsymbol{\
 
 write_exclusion_table <- function(tab, path = "reports/exclusion_by_alpha_table.tex") {
   batches <- intersect(names(EXCLUSION_BATCHES), unique(tab$batch))
-  rows <- vapply(seq_along(EXCLUSION_BINS), function(i) {
-    cells <- vapply(batches, function(b) sprintf("%.1f", tab$excluded_pct[tab$batch == b][i]), "")
+  # bins without simulated networks in any batch are left out (alpha > 0.9 in the final batches; A24); a bin
+  # empty in one batch only shows "--" there
+  used <- which(vapply(seq_along(EXCLUSION_BINS), function(i) any(tab$n[tab$bin == EXCLUSION_BINS[i]] > 0), logical(1)))
+  rows <- vapply(used, function(i) {
+    cells <- vapply(batches, function(b) {
+      r <- tab[tab$batch == b & tab$bin == EXCLUSION_BINS[i], ]
+      if (nrow(r) == 0 || r$n == 0) "--" else sprintf("%.1f", r$excluded_pct)
+    }, "")
     paste0(sprintf("$%.1f$--$%.1f$", EXCLUSION_ALPHA_BREAKS[i], EXCLUSION_ALPHA_BREAKS[i + 1]), " & ",
            paste(cells, collapse = " & "), " \\\\")
   }, "")

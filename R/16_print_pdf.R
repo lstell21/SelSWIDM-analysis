@@ -16,12 +16,38 @@ PRINT_LABEL_MAP <- c(
   "Contact selection" = "Type of contact reduction",
   "Effect of contact selection\n(percentage points)" = "Effect of selective contact reduction\n(percentage points)",
   "Clustering coefficient\nat time step 9" = "Clustering coefficient\nat time step 30",
-  "Health behavior homophily\nat time step 9" = "Health behavior homophily\nat time step 30")
-# Values of a discrete scale (legend keys): the arms of the paired batch.
-PRINT_LEVEL_MAP <- c(static = "frozen", dynamic = "adapting")
+  "Health behavior homophily\nat time step 9" = "Health behavior homophily\nat time step 30",
+  "Baseline likelihood of ties similar in risk perception (ω)" = "Pre-existing homophily (ω)")   # A24
+# Values of a discrete scale (legend keys): the arms of the paired batch, the
+# designs of Figure 2 (A24).
+PRINT_LEVEL_MAP <- c(static = "frozen", dynamic = "adapting",
+                     "ω fixed at 0\n(separate design)" = "design without pre-existing\nhomophily (ω = 0)")
+# Constant text drawn in a panel (A24: Figure 2's reference line).
+PRINT_TEXT_MAP <- c("ω = 0 batch" = "ω = 0 design")
+# Levels of a facet variable in the plot's data (A24: alpha is at most 0.9).
+PRINT_FACET_MAP <- c("α = 0.8–1.0" = "α = 0.8–0.9")
+
+# p labels of the violin figures (A24): the formatter of stats_macros.tex
+# (st_p(): "< .001" or "= .xxx", no leading zero, never scientific), above the
+# violins: the label's lower edge at y = 102 (violins and whiskers end at 100),
+# the y scale up to p_top (112 for one row of panels, 122 for the short panels
+# of the grids with five or six rows; breaks 0-100), so that no label touches
+# a violin or a whisker.
+fig_p_label <- function(p) paste("p", st_p(p))
+P_LABEL_Y <- 102
+P_SCALE_TOP <- 112
+
+# A shallow copy of a layer (a ggproto environment), so that changing the copy
+# leaves the cached plot as it is. (ggproto(NULL, layer) does not carry the
+# layer's own data over.)
+copy_layer <- function(l) {
+  l2 <- rlang::env_clone(l)
+  attributes(l2) <- attributes(l)
+  l2
+}
 
 # Applies both maps to one ggplot; returns the plot and the changes made.
-relabel_gg <- function(p, part = "") {
+relabel_gg <- function(p, part = "", p_top = P_SCALE_TOP) {
   changes <- NULL
   lb <- p$labels
   new <- list()
@@ -49,16 +75,53 @@ relabel_gg <- function(p, part = "") {
     changes <- rbind(changes, data.frame(part = part, element = paste(a, "keys"), old = paste(hit, collapse = ", "),
                                          new = paste(PRINT_LEVEL_MAP[hit], collapse = ", ")))
   }
+  # constant text in a layer, facet levels in the data, p labels
+  for (i in seq_along(p$layers)) {
+    l <- p$layers[[i]]
+    lab <- l$aes_params$label
+    if (is.character(lab) && length(lab) == 1 && lab %in% names(PRINT_TEXT_MAP)) {
+      l2 <- copy_layer(l)
+      l2$aes_params <- utils::modifyList(l$aes_params, list(label = unname(PRINT_TEXT_MAP[[lab]])))
+      p$layers[[i]] <- l2
+      changes <- rbind(changes, data.frame(part = part, element = "text in panel", old = lab, new = PRINT_TEXT_MAP[[lab]]))
+    }
+    if (inherits(l$stat, "StatCompareMeans")) {
+      l2 <- copy_layer(l)
+      l2$mapping <- utils::modifyList(unclass(l$mapping), list(label = rlang::quo(fig_p_label(after_stat(p)))))
+      class(l2$mapping) <- class(l$mapping)
+      l2$stat_params <- utils::modifyList(l$stat_params, list(label.y = P_LABEL_Y))
+      l2$aes_params <- utils::modifyList(l$aes_params, list(vjust = 0))
+      p$layers[[i]] <- l2
+      p <- suppressMessages(p + scale_y_continuous(breaks = seq(0, 100, 25), limits = c(0, p_top),
+                                                   expand = expansion(mult = c(0.02, 0))))
+      changes <- rbind(changes, data.frame(part = part, element = "p labels",
+                                           old = "p = %.2g, lower edge at y = 103 (head room by expansion)",
+                                           new = sprintf("p < .001 / p = .xxx, lower edge at y = %d, y scale to %d",
+                                                         P_LABEL_Y, p_top)))
+    }
+  }
+  if (is.data.frame(p$data)) {
+    d <- p$data
+    for (v in names(d)) {
+      if (!is.factor(d[[v]])) next
+      hit <- intersect(levels(d[[v]]), names(PRINT_FACET_MAP))
+      if (!length(hit)) next
+      levels(d[[v]])[match(hit, levels(d[[v]]))] <- unname(PRINT_FACET_MAP[hit])
+      changes <- rbind(changes, data.frame(part = part, element = paste("facet", v), old = paste(hit, collapse = ", "),
+                                           new = paste(PRINT_FACET_MAP[hit], collapse = ", ")))
+    }
+    p$data <- d
+  }
   attr(p, "print_changes") <- changes
   p
 }
 
 # The same for a patchwork, part by part.
-relabel_print <- function(p) {
+relabel_print <- function(p, p_top = P_SCALE_TOP) {
   if (inherits(p, "patchwork")) {
     changes <- NULL
     for (i in seq_along(p)) {
-      q <- relabel_gg(p[[i]], part = paste("panel", i))
+      q <- relabel_gg(p[[i]], part = paste("panel", i), p_top = p_top)
       changes <- rbind(changes, attr(q, "print_changes"))
       attr(q, "print_changes") <- NULL
       p[[i]] <- q
@@ -66,7 +129,7 @@ relabel_print <- function(p) {
     attr(p, "print_changes") <- changes
     return(p)
   }
-  relabel_gg(p)
+  relabel_gg(p, p_top = p_top)
 }
 
 
@@ -90,16 +153,24 @@ PRINT_PDFS <- data.frame(
   height_mm = c(62, 65, 60, 62, 65, 65, 55, 55, 55, 55, 55, 140, 55, 160, 55, 55, 65),
   appendix = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE,
                TRUE),
+  # the four scatter plots (one point per run): the point layer rasterised (A24, Leonard 11 Nov)
+  raster = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
+             FALSE),
+  # top of the y scale for the p labels (violin figures only): 122 for the five- and six-row grids
+  p_top = c(NA, NA, NA, NA, 112, 112, NA, NA, NA, NA, 112, 122, 112, 122, NA, NA, NA),
   stringsAsFactors = FALSE)
+RASTER_DPI <- 600
 
 print_pdf_path <- function(name, appendix) paste0(if (appendix) "plots/print/appendix/" else "plots/print/", name, ".pdf")
 
 # Writes the relabelled plot as a vector PDF at the PNG's size (width and height
-# in px at FIG_DPI, as export_plots() takes them); returns the path.
-export_print_pdf <- function(plot, name, width, height, is_appendix = FALSE) {
+# in px at FIG_DPI, as export_plots() takes them); returns the path. raster =
+# TRUE draws the point layer as an image at RASTER_DPI (axes and text stay vector).
+export_print_pdf <- function(plot, name, width, height, is_appendix = FALSE, raster = FALSE, p_top = NA) {
   path <- print_pdf_path(name, is_appendix)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  p <- relabel_print(plot)
+  p <- relabel_print(plot, p_top = if (is.na(p_top)) P_SCALE_TOP else p_top)
+  if (raster) p <- ggrastr::rasterise(p, layers = "Point", dpi = RASTER_DPI, dev = "ragg")
   grDevices::cairo_pdf(path, width = width / FIG_DPI, height = height / FIG_DPI, onefile = TRUE)
   print(p)
   grDevices::dev.off()
@@ -107,9 +178,10 @@ export_print_pdf <- function(plot, name, width, height, is_appendix = FALSE) {
 }
 
 # The label changes the export applies, one row per change.
-print_label_changes <- function(plots) {
+print_label_changes <- function(plots, p_top = NULL) {
   do.call(rbind, lapply(names(plots), function(nm) {
-    ch <- attr(relabel_print(plots[[nm]]), "print_changes")
+    top <- if (is.null(p_top) || is.na(p_top[nm])) P_SCALE_TOP else p_top[[nm]]
+    ch <- attr(relabel_print(plots[[nm]], p_top = top), "print_changes")
     if (is.null(ch)) NULL else cbind(figure = nm, ch)
   }))
 }

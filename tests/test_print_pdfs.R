@@ -54,6 +54,36 @@ if (all(file.exists(paths))) {
   check("the label changes include Figure 1's legend and the paired batch's arms",
         !is.null(ch) && any(ch$figure == "c1_3_change_homophily_both" & ch$new == "Type of contact reduction") &&
           any(ch$figure == "p3_b51_alpha_bins_by_gamma" & ch$new == "frozen, adapting"))
+  # A24
+  ras <- c(PRINT_PDFS$raster, FALSE)
+  check("raster content only in the four scatter plots (b11, b12, b31, b32), each under 1 MB",
+        all((ck$images > 0) == ras) && all(ck$size_kb[ras] < 1024))
+  check("Figure 2: x 'Pre-existing homophily (ω)', key 'design without pre-existing homophily (ω = 0)', text 'ω = 0 design'",
+        !is.null(ch) && all(c("Pre-existing homophily (ω)", "design without pre-existing\nhomophily (ω = 0)", "ω = 0 design") %in%
+                               ch$new[ch$figure == "c2_3_twopart_pp"]))
+  check("c43: the last alpha column reads 'α = 0.8–0.9'",
+        !is.null(ch) && any(ch$figure == "c43_alpha_omega_fos" & ch$new == "α = 0.8–0.9"))
+  check("p labels in the four violin grids (c2_final_size and w0_c2_final_size carry none: show_p = FALSE)",
+        !is.null(ch) && setequal(ch$figure[ch$element == "p labels"],
+                                 c("c10_N_fos", "c43_alpha_omega_fos", "c30_d_fos", "c23_gamma_sigma_fos")))
+}
+
+cat("\n## p labels of the violin figures (A24)\n")
+check("fig_p_label(): 'p < .001' or 'p = .xxx', no leading zero, never scientific",
+      identical(fig_p_label(c(1.3e-10, 0.0123, 0.30914, 0.99)), c("p < .001", "p = .012", "p = .309", "p = .990")))
+vp <- tryCatch(tar_read(plot_app_c10), error = function(e) NULL)
+if (!is.null(vp)) {
+  b <- ggplot_build(relabel_print(vp, p_top = 112))
+  k <- which(vapply(b$plot$layers, function(l) inherits(l$stat, "StatCompareMeans"), logical(1)))
+  lab <- b$data[[k]]
+  vio <- b$data[[which(vapply(b$plot$layers, function(l) inherits(l$geom, "GeomViolin"), logical(1)))]]
+  box <- b$data[[which(vapply(b$plot$layers, function(l) inherits(l$geom, "GeomBoxplot"), logical(1)))]]
+  check("... drawn on c10 (six panels): the format, lower edge at 102 above violins and whiskers (<= 100), scale to 112",
+        nrow(lab) == 6 && all(grepl("^p (< \\.001|= \\.[0-9]{3})$", lab$label)) && all(lab$y == 102) &&
+          all(lab$vjust == 0) && max(vio$y) <= 100 && max(box$ymax) <= 100 &&
+          isTRUE(all.equal(b$layout$panel_scales_y[[1]]$limits, c(0, 112))))
+  check("... the cached plot is left as it was (layers copied, not changed)",
+        identical(vp$layers[[k]]$stat_params$label.y, 103))
 }
 
 done()
