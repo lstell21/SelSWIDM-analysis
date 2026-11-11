@@ -29,12 +29,16 @@ PRINT_FACET_MAP <- c("α = 0.8–1.0" = "α = 0.8–0.9")
 
 # p labels of the violin figures (A24): the formatter of stats_macros.tex
 # (st_p(): "< .001" or "= .xxx", no leading zero, never scientific), above the
-# violins: the label's lower edge at y = 102 (violins and whiskers end at 100),
-# the y scale up to p_top (112 for one row of panels, 122 for the short panels
-# of the grids with five or six rows; breaks 0-100), so that no label touches
-# a violin or a whisker.
+# violins. A25: anchored at y = 100, where violins, whiskers and outliers end,
+# and lifted by 1.2 text heights (vjust = -1.2; grid lifts by the cap height,
+# 1.77 mm at 7 pt: the baseline 2.12 mm above y = 100), so that the descender of
+# "p" (0.49 mm below the baseline) keeps about 1.3 mm from the violin outline
+# and the outlier points in every panel, whatever its height (at 400 % at least
+# 1 mm of white, anti-aliased edges counted as ink). The y scale runs to p_top
+# (per figure in PRINT_PDFS) so that the label stays inside its panel; breaks 0-100.
 fig_p_label <- function(p) paste("p", st_p(p))
-P_LABEL_Y <- 102
+P_LABEL_Y <- 100
+P_LABEL_VJUST <- -1.2
 P_SCALE_TOP <- 112
 
 # A shallow copy of a layer (a ggproto environment), so that changing the copy
@@ -90,14 +94,15 @@ relabel_gg <- function(p, part = "", p_top = P_SCALE_TOP) {
       l2$mapping <- utils::modifyList(unclass(l$mapping), list(label = rlang::quo(fig_p_label(after_stat(p)))))
       class(l2$mapping) <- class(l$mapping)
       l2$stat_params <- utils::modifyList(l$stat_params, list(label.y = P_LABEL_Y))
-      l2$aes_params <- utils::modifyList(l$aes_params, list(vjust = 0))
+      l2$aes_params <- utils::modifyList(l$aes_params, list(vjust = P_LABEL_VJUST))
       p$layers[[i]] <- l2
-      p <- suppressMessages(p + scale_y_continuous(breaks = seq(0, 100, 25), limits = c(0, p_top),
-                                                   expand = expansion(mult = c(0.02, 0))))
+      # minor grid lines only between 0 and 100: none runs through the labels (A25)
+      p <- suppressMessages(p + scale_y_continuous(breaks = seq(0, 100, 25), minor_breaks = seq(12.5, 87.5, 25),
+                                                   limits = c(0, p_top), expand = expansion(mult = c(0.02, 0))))
       changes <- rbind(changes, data.frame(part = part, element = "p labels",
                                            old = "p = %.2g, lower edge at y = 103 (head room by expansion)",
-                                           new = sprintf("p < .001 / p = .xxx, lower edge at y = %d, y scale to %d",
-                                                         P_LABEL_Y, p_top)))
+                                           new = sprintf("p < .001 / p = .xxx, %g text heights above y = %d, y scale to %d",
+                                                         -P_LABEL_VJUST, P_LABEL_Y, p_top)))
     }
   }
   if (is.data.frame(p$data)) {
@@ -133,6 +138,51 @@ relabel_print <- function(p, p_top = P_SCALE_TOP) {
 }
 
 
+# layout ----
+
+# Layout changes at export, by figure name (A25); the plot targets stay as they
+# are. Figure 2: the legend below the three panels, its two keys in one row with
+# the title at the left, so that the panels share the full width: their titles
+# keep apart and the seven angled band labels per panel no longer overlap (45
+# degrees, the tick label size unchanged).
+PRINT_LAYOUTS <- list(
+  c2_3_twopart_pp = function(p) {
+    p + guides(colour = guide_legend(nrow = 1)) +
+      theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
+            legend.key.height = unit(1.2, "lines"), legend.key.spacing.x = unit(4, "mm"),
+            legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
+  })
+
+print_layout <- function(p, name) {
+  lay <- PRINT_LAYOUTS[[name]]
+  if (is.null(lay)) p else lay(p)
+}
+
+# Where the panels of a ggplot fall when it is drawn at width x height inches on
+# a cairo_pdf device, as export_print_pdf() draws it: one row per panel, its
+# gtable name, left and bottom edge on the page and its width and height (mm).
+print_panels_mm <- function(p, width, height) {
+  f <- tempfile(fileext = ".pdf")
+  grDevices::cairo_pdf(f, width, height)
+  on.exit({ grDevices::dev.off(); unlink(f) })
+  g <- ggplotGrob(p)
+  grid::grid.newpage()
+  grid::grid.draw(g)
+  lay <- g$layout[grepl("^panel", g$layout$name), ]
+  do.call(rbind, lapply(seq_len(nrow(lay)), function(i) {
+    grid::downViewport(paste0(lay$name[i], ".", lay$t[i], "-", lay$r[i], "-", lay$b[i], "-", lay$l[i]))
+    ll <- grid::deviceLoc(grid::unit(0, "npc"), grid::unit(0, "npc"))
+    out <- data.frame(panel = lay$name[i],
+                      left = grid::convertX(ll$x, "mm", valueOnly = TRUE),
+                      bottom = grid::convertY(ll$y, "mm", valueOnly = TRUE),
+                      width = grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE),
+                      height = grid::convertHeight(grid::unit(1, "npc"), "mm", valueOnly = TRUE))
+    grid::upViewport(0)
+    out
+  }))
+}
+
+
 # figures ----
 
 # The figures the manuscript includes (manuscript a1d658e, figures/): file name,
@@ -150,14 +200,17 @@ PRINT_PDFS <- data.frame(
            "b31_omega_homophily_filtered", "b32_omega_homophily_complete", "c10_N_fos", "c43_alpha_omega_fos",
            "c30_d_fos", "c23_gamma_sigma_fos", "c3_me_02_dgamma", "c3_me_03_alphagamma", "b51_alpha_bins_by_gamma"),
   width_mm = c(140, 140, 140, 140, 140, 140, 68, 68, 68, 68, 140, 140, 140, 140, 68, 68, 140),
-  height_mm = c(62, 65, 60, 62, 65, 65, 55, 55, 55, 55, 55, 140, 55, 160, 55, 55, 65),
+  # Figure 2: 75 mm since its legend went below the panels (A25; the PNG export stays at 65)
+  height_mm = c(62, 75, 60, 62, 65, 65, 55, 55, 55, 55, 55, 140, 55, 160, 55, 55, 65),
   appendix = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE,
                TRUE),
   # the four scatter plots (one point per run): the point layer rasterised (A24, Leonard 11 Nov)
   raster = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE,
              FALSE),
-  # top of the y scale for the p labels (violin figures only): 122 for the five- and six-row grids
-  p_top = c(NA, NA, NA, NA, 112, 112, NA, NA, NA, NA, 112, 122, 112, 122, NA, NA, NA),
+  # top of the y scale for the p labels (violin figures only; A25): the label (top 3.9 mm above y = 100)
+  # inside its panel with at least 0.5 mm to spare: 116 for the one-row grids (panels 34 mm high), 126 for
+  # the five- and six-row grids (22 mm); c2_final_size and w0_c2_final_size have no p label (show_p = FALSE)
+  p_top = c(NA, NA, NA, NA, 112, 112, NA, NA, NA, NA, 116, 126, 116, 126, NA, NA, NA),
   stringsAsFactors = FALSE)
 RASTER_DPI <- 600
 
@@ -170,6 +223,7 @@ export_print_pdf <- function(plot, name, width, height, is_appendix = FALSE, ras
   path <- print_pdf_path(name, is_appendix)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   p <- relabel_print(plot, p_top = if (is.na(p_top)) P_SCALE_TOP else p_top)
+  p <- print_layout(p, name)
   if (raster) p <- ggrastr::rasterise(p, layers = "Point", dpi = RASTER_DPI, dev = "ragg")
   grDevices::cairo_pdf(path, width = width / FIG_DPI, height = height / FIG_DPI, onefile = TRUE)
   print(p)

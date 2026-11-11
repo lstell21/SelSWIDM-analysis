@@ -68,22 +68,85 @@ if (all(file.exists(paths))) {
                                  c("c10_N_fos", "c43_alpha_omega_fos", "c30_d_fos", "c23_gamma_sigma_fos")))
 }
 
-cat("\n## p labels of the violin figures (A24)\n")
+cat("\n## p labels of the violin figures (A24, A25)\n")
 check("fig_p_label(): 'p < .001' or 'p = .xxx', no leading zero, never scientific",
       identical(fig_p_label(c(1.3e-10, 0.0123, 0.30914, 0.99)), c("p < .001", "p = .012", "p = .309", "p = .990")))
-vp <- tryCatch(tar_read(plot_app_c10), error = function(e) NULL)
-if (!is.null(vp)) {
-  b <- ggplot_build(relabel_print(vp, p_top = 112))
-  k <- which(vapply(b$plot$layers, function(l) inherits(l$stat, "StatCompareMeans"), logical(1)))
+# text metrics on the device the PDFs are drawn with: grid lifts text by vjust x the cap height ("M")
+mm_h <- function(u) grid::convertHeight(u, "mm", valueOnly = TRUE)
+mm_w <- function(u) grid::convertWidth(u, "mm", valueOnly = TRUE)
+metrics <- function(size, fun) {
+  f <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f, 4, 3)
+  on.exit({ grDevices::dev.off(); unlink(f) })
+  grid::pushViewport(grid::viewport(gp = grid::gpar(fontsize = size)))
+  fun()
+}
+lm7 <- metrics(FIG_LABEL_SIZE * .pt, function()
+  c(cap = mm_h(grid::unit(1, "strheight", "M")), asc = mm_h(grid::stringAscent("p = .001")),
+    desc = mm_h(grid::stringDescent("p < .001"))))
+# what reaches above y = 100 under a label: half the outline of violins and whiskers (linewidth in mm at
+# 96 lwd per inch), the radius of an outlier point (size 0.4, stroke 0.5; pch 19 radius 0.375 x fontsize)
+under <- max(FIG_BAR_LINEWIDTH * .pt / 96 * 25.4 / 2, (0.4 * .pt + 0.5 * .stroke / 2) * 0.375 / 72 * 25.4)
+grids <- PRINT_PDFS[PRINT_PDFS$name %in% c("c10_N_fos", "c43_alpha_omega_fos", "c30_d_fos", "c23_gamma_sigma_fos"), ]
+for (i in seq_len(nrow(grids))) {
+  r <- grids[i, ]
+  vp <- tryCatch(tar_read_raw(r$plot), error = function(e) NULL)
+  if (is.null(vp)) next
+  q <- relabel_print(vp, p_top = r$p_top)
+  b <- ggplot_build(q)
+  is_layer <- function(cl, what) which(vapply(b$plot$layers, function(l) inherits(l[[what]], cl), logical(1)))
+  k <- is_layer("StatCompareMeans", "stat")
   lab <- b$data[[k]]
-  vio <- b$data[[which(vapply(b$plot$layers, function(l) inherits(l$geom, "GeomViolin"), logical(1)))]]
-  box <- b$data[[which(vapply(b$plot$layers, function(l) inherits(l$geom, "GeomBoxplot"), logical(1)))]]
-  check("... drawn on c10 (six panels): the format, lower edge at 102 above violins and whiskers (<= 100), scale to 112",
-        nrow(lab) == 6 && all(grepl("^p (< \\.001|= \\.[0-9]{3})$", lab$label)) && all(lab$y == 102) &&
-          all(lab$vjust == 0) && max(vio$y) <= 100 && max(box$ymax) <= 100 &&
-          isTRUE(all.equal(b$layout$panel_scales_y[[1]]$limits, c(0, 112))))
-  check("... the cached plot is left as it was (layers copied, not changed)",
-        identical(vp$layers[[k]]$stat_params$label.y, 103))
+  vio <- b$data[[is_layer("GeomViolin", "geom")]]
+  box <- b$data[[is_layer("GeomBoxplot", "geom")]]
+  pp <- b$layout$panel_params[[1]]
+  # in mm on the page: the panels, y = 100, the label's baseline, lowest glyph and top
+  pm <- print_panels_mm(q, fig_px(r$width_mm) / FIG_DPI, fig_px(r$height_mm) / FIG_DPI)
+  mpu <- min(pm$height) / diff(pp$y.range)
+  y100 <- (100 - pp$y.range[1]) * mpu
+  base <- y100 - lab$vjust[1] * lm7[["cap"]]
+  gap <- base - lm7[["desc"]] - (y100 + under)
+  room <- min(pm$height) - (base + lm7[["asc"]])
+  check(sprintf("%s (%d panels, %.1f mm high): labels 'p < .001' / 'p = .xxx' at y = 100, vjust %g; data end at 100",
+                r$name, nrow(pm), min(pm$height), P_LABEL_VJUST),
+        nrow(lab) == nrow(pm) && all(grepl("^p (< \\.001|= \\.[0-9]{3})$", lab$label)) && all(lab$y == P_LABEL_Y) &&
+          all(lab$vjust == P_LABEL_VJUST) && max(vio$y) <= 100 && max(box$ymax) <= 100 &&
+          max(unlist(box$outliers), -Inf) <= 100)
+  check(sprintf("... lowest glyph %.2f mm above outline and outliers (>= 1), label top %.2f mm inside the panel; scale to %d, minor grid <= 100",
+                gap, room, r$p_top),
+        gap >= 1 && room >= 0.3 && isTRUE(all.equal(b$layout$panel_scales_y[[1]]$limits, c(0, r$p_top))) &&
+          all(pp$y$minor_breaks <= 100, na.rm = TRUE) && identical(pp$y$breaks[!is.na(pp$y$breaks)], seq(0, 100, 25)))
+  if (r$name == "c10_N_fos")
+    check("... the cached plot is left as it was (layers copied, not changed)",
+          identical(vp$layers[[k]]$stat_params$label.y, 103))
+}
+
+cat("\n## Figure 2 layout (A25)\n")
+r <- PRINT_PDFS[PRINT_PDFS$name == "c2_3_twopart_pp", ]
+fp <- tryCatch(tar_read(plot_c2_twopart_pp), error = function(e) NULL)
+if (!is.null(fp)) {
+  q <- print_layout(relabel_print(fp), r$name)
+  w_in <- fig_px(r$width_mm) / FIG_DPI; h_in <- fig_px(r$height_mm) / FIG_DPI
+  f <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f, w_in, h_in); g <- ggplotGrob(q); grDevices::dev.off(); unlink(f)
+  gb <- function(n) g$grobs[[which(g$layout$name == n)]]
+  leg <- gb("guide-box-bottom")
+  ll <- leg$grobs[[which(leg$layout$name == "guides")]]$layout
+  check("the legend below the panels (none at the right), its two keys in one row, the title 'Design' at their left",
+        inherits(leg, "gtable") && inherits(gb("guide-box-right"), "zeroGrob") &&
+          sum(grepl("^label", ll$name)) == 2 && length(unique(ll$t[grepl("^(key|label)", ll$name)])) == 1 &&
+          ll$l[ll$name == "title"] < min(ll$l[grepl("^key", ll$name)]) && q$labels$colour == "Design")
+  pm <- print_panels_mm(q, w_in, h_in)
+  title_w <- metrics(FIG_BASE_SIZE, function() vapply(unlist(strsplit(levels(fp$data$part), "\n")),
+                                                       function(s) mm_w(grid::stringWidth(s)), 0))
+  check(sprintf("three panels of equal width (%.1f mm) at 140 x %d mm, each wider than its longest title line (%.1f mm)",
+                pm$width[1], r$height_mm, max(title_w)),
+        nrow(pm) == 3 && diff(range(pm$width)) < 0.01 && min(pm$width) > max(title_w) + 2 && r$height_mm <= 65 + 20)
+  bands <- levels(fp$data$band)
+  tick <- metrics(FIG_BASE_SIZE * 8 / 9, function()
+    max(vapply(bands, function(s) mm_h(grid::stringAscent(s)) + mm_h(grid::stringDescent(s)), 0)))
+  spacing <- pm$width[1] / (length(bands) - 1 + 2 * 0.6)   # n - 1 steps, and 0.6 of a step added at each end
+  check(sprintf("the band labels at 45 degrees keep apart: %.2f mm between neighbours, text %.2f mm high (+0.5)",
+                spacing * sin(pi / 4), tick),
+        q$theme$axis.text.x$angle == 45 && spacing * sin(pi / 4) >= tick + 0.5)
 }
 
 done()
