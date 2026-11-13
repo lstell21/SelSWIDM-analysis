@@ -69,6 +69,12 @@ if (is.null(ex)) {
         !anyDuplicated(names(mv)) && length(mv) == nrow(csv) + 30 + 18 && !anyDuplicated(keys))
   check("every CSV row has its key, with the CSV value (shares and hours one decimal, counts exact, R5 two or three)",
         all(keys %in% names(mv)) && all(abs(num(mv[keys]) - expect) < 1e-9))
+  check("the deposit's arms only (A27): no row of the earlier main design in the CSV, no -old- key in the macro file",
+        !any(ex$table$arm == "old main design") && !any(csv$arm == "old main design") &&
+          !any(grepl("-old-", names(mv), fixed = TRUE)))
+  check("... the seven keys the manuscript cites, as before the split",
+        identical(unname(mv[c("pairs-P", "r1-A-a9", "r1-B-a9", "r2le09-A-g10", "runs-A", "runs-B", "runs-total")]),
+                  c("\\num{900}", "98.9", "95.7", "50.6", "\\num{1800}", "\\num{900}", "\\num{3600}")))
   check("... spot checks of the scheme: r1-A-a6 28.2, r5asr-B-all $-0.003$, r6hours-A-all 15.4, r4-P-pairs \\num{900}",
         identical(unname(mv[c("r1-A-a6", "r5asr-B-all", "r6hours-A-all", "r4-P-pairs")]),
                   c("28.2", "$-0.003$", "15.4", "\\num{900}")))
@@ -89,6 +95,30 @@ if (is.null(ex)) {
   want <- do.call(cbind, lapply(EXPLORATORY_ARMS, function(a) { d <- r1[r1$arm == a, ]; cbind(round(d$value, 1), d$n) }))
   check("R1 table: ten alpha bins, % and n for EX-A, EX-B, EX-P as in the CSV",
         nrow(cells) == 10 && ncol(cells) == 6 && all(abs(cells - want) < 1e-9))
+}
+
+
+cat("\n## R5 of the earlier main design (scope \"all\", A27)\n")
+old_root <- DATA_ROOTS$manuscript$main[["root"]]   # its merge cache, or data/split/ to merge from
+old_here <- file.exists(paste0(old_root, "simulation-summary-complete.csv")) ||
+  has_data(paste0(old_root, "split"), "exploratory_r5_old (earlier main design)")
+if (old_here) {
+  r5 <- tryCatch(tar_read(exploratory_r5_old), error = function(e) NULL)
+  if (is.null(r5)) {
+    cat("exploratory_r5_old not built (SELCOR_SCOPE=all) -- skipped\n")
+  } else {
+    check("26 rows, all of the earlier main design: degree by N (6), clustering by alpha bin (10), assortativity by omega band (10)",
+          nrow(r5) == 26 && all(r5$arm == "old main design") &&
+            identical(as.vector(table(sub(" (by|,).*$", "", r5$diagnostic))[c("R5 mean pre-outbreak degree",
+              "R5 mean pre-outbreak clustering", "R5 pre-outbreak risk-perception assortativity")]), c(6L, 10L, 10L)))
+    check("10,000 runs per N; degree at N = 80 7.548, clustering in (0.9, 1] 0.824 (the values of the CSV before A27)",
+          all(r5$n[startsWith(r5$diagnostic, "R5 mean pre-outbreak degree")] == 10000) &&
+            round(r5$value[r5$key == "80"], 3) == 7.548 &&
+            round(r5$value[startsWith(r5$diagnostic, "R5 mean pre-outbreak clustering") & r5$key == "(0.9,1]"], 3) == 0.824)
+    old_csv <- read.csv("reports/exploratory_r5_old.csv")
+    check("reports/exploratory_r5_old.csv holds these rows",
+          nrow(old_csv) == 26 && identical(old_csv$key, r5$key) && isTRUE(all.equal(old_csv$value, r5$value)))
+  }
 }
 
 done()

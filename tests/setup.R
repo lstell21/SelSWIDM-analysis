@@ -19,6 +19,16 @@ check_error <- function(desc, expr, pattern = NULL) {
   msg <- tryCatch({ force(expr); NULL }, error = function(e) conditionMessage(e))
   check(desc, !is.null(msg) && (is.null(pattern) || grepl(pattern, msg)))
 }
+# Targets of scope "all" (A27) read folders outside the data deposit: their
+# pipeline sections run only where those folders are unpacked.
+has_data <- function(dirs, what) {
+  miss <- dirs[!dir.exists(dirs)]
+  if (length(miss)) {
+    cat(sprintf("%s: %s not unpacked (not in the data deposit; scope \"all\") -- skipped\n", what,
+                paste(miss, collapse = ", ")))
+  }
+  length(miss) == 0
+}
 done <- function() {
   cat(if (.failures == 0) "\nALL PASSED\n" else sprintf("\n%d FAILED\n", .failures))
   quit(status = if (.failures == 0) 0 else 1, save = "no")

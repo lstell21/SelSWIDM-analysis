@@ -118,10 +118,11 @@ unlink(c(root, first_root), recursive = TRUE)
 
 
 cat("\n## pipeline targets\n")
-ta <- tryCatch(tar_read(bugcheck_effects), error = function(e) NULL)
+ta <- if (has_data(c(BUGCHECK_ROOT, BUGCHECK2_ROOT), "bug check targets"))
+  tryCatch(tar_read(bugcheck_effects), error = function(e) NULL) else FALSE
 if (is.null(ta)) {
   cat("bugcheck_effects not built -- skipped\n")
-} else {
+} else if (!isFALSE(ta)) {
   check("real batches: 16,000 runs per build", all(ta$runs == 16000))
   check("real batches: alpha, gamma, d and sigma are among the covariates, alpha also squared",
         all(c("nb.alpha", "nb.gamma", "nb.d", "nb.sigma") %in% ta$covariates) && ta$alpha_squared)

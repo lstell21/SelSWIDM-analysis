@@ -198,7 +198,9 @@ ex_r7 <- function(arms, alpha_max) {
 # all diagnostics and the rules ----
 
 # `arms`: named list of read_exploratory() results (EX-A, EX-B, EX-P);
-# `old`: the manuscript's main design, complete data (R5's comparison).
+# `old`: the manuscript's main design, complete data (R5's comparison). The
+# pipeline passes none since A27: its R5 rows are target exploratory_r5_old
+# (ex_r5(list(), old)), scope "all", as that design is not in the data deposit.
 # R2 and R7 on the alpha range R1 keeps as written and on the amended one.
 exploratory_diagnostics <- function(arms, old = NULL) {
   if (any(vapply(arms[EXPLORATORY_ARMS], is.null, logical(1)))) return(NULL)
@@ -384,8 +386,8 @@ write_exploratory_macros <- function(ex, batch, path = "reports/exploratory_macr
            " the values of reports/exploratory_diagnostics.csv."),
     "% Keys <diagnostic>-<arm>-<item>, one per row of the CSV. diagnostic: sshare (share of runs with s = 1), r1, r2le06,",
     "% r2le09 (R2 on alpha <= 0.6 / 0.9), r3, r4, r5deg, r5clu, r5asr (R5 degree, clustering, assortativity), r6hours,",
-    "% r6shards, r7sizele06, r7sizele09, r7takeoffle06, r7takeoffle09. arm: A, B, P (EX-A, EX-B, EX-P), old (the",
-    "% manuscript's main design, R5). item: alpha bins a0 = [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]; omega",
+    "% r6shards, r7sizele06, r7sizele09, r7takeoffle06, r7takeoffle09. arm: A, B, P (EX-A, EX-B, EX-P; R5 of the earlier",
+    "% main design: exploratory_r5_old.csv, scope all). item: alpha bins a0 = [0, 0.1], a1 = (0.1, 0.2], ..., a9 = (0.9, 1]; omega",
     "% bands o0 ... o9 (same edges); gamma bands g<lower edge x 100> (g10 = [0.10, 0.15) in R2, [0.1, 0.2) in R7);",
     "% n80 ... n480 (N); share, pairs, all, shards.",
     "% Keys r1n-<arm>-<bin>: runs per R1 bin. Derived: runs-A, runs-B, runs-P, pairs-P (EX-P: one run per pair),",

@@ -16,6 +16,19 @@ library(splines)
 # tun the R scripts in the R/ folder
 tar_source()
 
+# scope (A27): the data deposit holds data/rerun/<batch>/ (main, w0, paired,
+# tie1, tie2), data/exploratory/<arm>/ (EX-A, EX-B, EX-P) and
+# data/recording-check/. SELCOR_SCOPE=paper (the default) builds every target
+# whose data are in the deposit, among them every file the manuscript uses;
+# SELCOR_SCOPE=all also builds the checks on folders outside it: the bug check
+# (data/bugcheck/, bugcheck2/), the cluster check (data/exploratory/exa80/),
+# the robustness batch (data/robustness/) and R5's earlier main design (data/).
+SELCOR_SCOPE <- Sys.getenv("SELCOR_SCOPE", "paper")
+if (!SELCOR_SCOPE %in% c("paper", "all")) {
+  stop("SELCOR_SCOPE must be \"paper\" or \"all\", not \"", SELCOR_SCOPE, "\"", call. = FALSE)
+}
+scope_all <- SELCOR_SCOPE == "all"
+
 
 # target list when working with raw open data
 list(
@@ -977,6 +990,8 @@ list(
   # Bug check Agent.java:1087 (A8, 27 Oct): two S6 batches, buggy and fixed, N = 80, omega = 0 ----
   # Criteria fixed beforehand (reports/memo/handoff-2026-10-14/bugcheck_criteria.md); see R/07_bugcheck.R.
   # The file listing is checked on every run, so unpacking the batches triggers the reads.
+  # Scope "all": data/bugcheck/ and data/bugcheck2/ are not in the data deposit (A27).
+  if (scope_all) list(
   tar_target(bugcheck_files, bugcheck_manifest(), cue = tar_cue(mode = "always")),
   tar_target(bugcheck_data, bugcheck_read(bugcheck_files)),
   tar_target(bugcheck_effects, bugcheck_analysis(bugcheck_data, ss_data_w0_filtered)),
@@ -993,7 +1008,8 @@ list(
              format = "file"),
   tar_target(bugcheck_macros,
              write_bugcheck_macros(bugcheck_pooled_effects, bugcheck_effects, "reports/bugcheck_macros.tex"),
-             format = "file"),
+             format = "file")
+  ),
 
 
   # Effects of s in percentage points (A3, 22 Oct 2026) ----
@@ -1052,11 +1068,9 @@ list(
   tar_target(manifest_exploratory, exploratory_manifest(), cue = tar_cue(mode = "always")),
   tar_target(exploratory_arms,
              setNames(lapply(EXPLORATORY_ARMS, read_exploratory, manifest = manifest_exploratory), EXPLORATORY_ARMS)),
-  # R5 compares the exploratory arms with the earlier main design (the batch the
-  # draft reported, the "manuscript" data root), not the final one (A22)
-  tar_target(ss_data_complete_earlier,
-             read_ss_data(paste0(DATA_ROOTS$manuscript$main[["root"]], "simulation-summary-complete.csv"), filter = FALSE)),
-  tar_target(exploratory, exploratory_diagnostics(exploratory_arms, ss_data_complete_earlier)),
+  # the arms of the deposit only; R5's comparison with the earlier main design
+  # is exploratory_r5_old below (scope "all"; A27)
+  tar_target(exploratory, exploratory_diagnostics(exploratory_arms)),
   tar_target(exploratory_csv, write_exploratory_csv(exploratory, "reports/exploratory_diagnostics.csv"),
              format = "file"),
   # the same values as generated macros and the R1 table, for the supplement (A15)
@@ -1068,7 +1082,20 @@ list(
              format = "file"),
   tar_target(exploratory_md, write_exploratory_md(exploratory, "reports/exploratory_diagnostics.md"),
              format = "file"),
+  # R5 (report only) for the earlier main design (the batch the draft reported,
+  # the "manuscript" data root; A22): scope "all", its data are not in the
+  # deposit and the manuscript uses none of its values (A27)
+  if (scope_all) list(
+    tar_target(ss_data_complete_earlier,
+               read_ss_data(paste0(DATA_ROOTS$manuscript$main[["root"]], "simulation-summary-complete.csv"), filter = FALSE)),
+    tar_target(exploratory_r5_old, ex_r5(list(), ss_data_complete_earlier)),
+    tar_target(exploratory_r5_old_csv,
+               write_exploratory_csv(list(table = exploratory_r5_old), "reports/exploratory_r5_old.csv"), format = "file")
+  ),
 
+  # Scope "all" from here to the report: data/exploratory/exa80/ and
+  # data/robustness/ are not in the data deposit (A27).
+  if (scope_all) list(
   ## cluster check: exa80 (AI-Lab cluster) against EX-A at N = 80 (A16) ----
   # See R/10_cluster_check.R. exa80 is unpacked under data/exploratory/exa80/,
   # so manifest_exploratory lists its files; the guard stops if they changed.
@@ -1114,7 +1141,8 @@ list(
   tar_target(plot_robustness2_gradient, plot_robust2_gradient(robustness2)),
   tar_target(export_plot_robustness2_gradient,
              plot_robustness2_gradient %>% export_plots_if("robust_omega_gradient_pp", FIG_W_FULL, fig_px(70),
-                                                           is_appendix = TRUE)),
+                                                           is_appendix = TRUE))
+  ),
 
 
   # render the report ----

@@ -1,42 +1,37 @@
 # SelSWIDM analysis
 
 `targets` pipeline consuming simulation output from
-[nidm-simulation-sel](https://github.com/lstell21/nidm-simulation-sel).
+[nidm-simulation-sel](https://github.com/lstell21/nidm-simulation-sel). It
+produces every number, table and figure file the manuscript uses.
 
-## Designs
+## Data
 
-The paper reports two simulation batches, and each is a *design* with its own
-input directory and its own merge cache. They are registered in
-`R/00_data-wrangling.R`:
-
-| design | batch | input | cache |
-|---|---|---|---|
-| `main` | omega ~ U[0,1] | `data/split` | `data/*.csv` |
-| `w0` | omega = 0 | `data/runB/merged` | `data/runB/*.csv` |
-
-Both are built in one pass, so there is no longer any need to swap batches in
-and out of `data/split` and rename the outputs by hand. Adding a third batch —
-a restricted-prior design, for instance — means adding a row to `DESIGNS` and a
-handful of targets modelled on the `w0` block at the end of `_targets.R`.
-
-Targets for the `w0` design are named `*_w0`, and its figures are exported with
-a `w0_` prefix so they sit alongside the main design's in `plots/print/`.
-
-## Run
+The simulation output is in the data deposit, [data DOI]: one archive per
+batch. Unpack the archives into `data/` (gitignored), running from the repository root with
+the archives in `<deposit>/`:
 
 ```sh
-cp -r <batch-out>/split/*     data/split/          # main design
-cp -r <batch-out-w0>/split/*  data/runB/merged/    # omega = 0 design
-rm -f data/*.csv data/runB/*.csv                   # see "cached merges" below
-Rscript run_targets.R
+for b in main w0 paired tie1 tie2; do       # each archive unpacks into the current folder
+  mkdir -p data/rerun/$b && tar -xzf <deposit>/$b.tgz -C data/rerun/$b
+done
+for a in EX-A EX-B EX-P; do                 # likewise
+  mkdir -p data/exploratory/$a && tar -xzf <deposit>/$a.tgz -C data/exploratory/$a
+done
+tar -xzf <deposit>/recording-check.tgz -C data    # unpacks into data/recording-check/
 ```
 
-Produces 63 targets: figures into `plots/print/` (and `plots/print/appendix/`),
-statistics as targets objects, and the rendered report at
-`reports/01_analysis.html`.
+| folder | batch | read by |
+|---|---|---|
+| `data/rerun/main/` | main design | design `main` (`R/00_data-wrangling.R`) |
+| `data/rerun/w0/` | omega = 0 | design `w0` |
+| `data/rerun/paired/` | paired: a frozen and an adapting arm from the same network | design `p3` (`R/04_phase3.R`) |
+| `data/rerun/tie1/` | tie-level record, main design | design `m1` (`R/05_mechanism.R`) |
+| `data/rerun/tie2/` | tie-level record, omega = 0 | design `m2` |
+| `data/exploratory/EX-A/`, `EX-B/`, `EX-P/` | exploratory batch | `R/09_exploratory.R` |
+| `data/recording-check/` | tie-level record on vs off | `R/17_recording_check.R` |
 
-Delete only the caches of designs whose input actually changed — re-merging a
-round summary takes considerably longer than the rest of the pipeline.
+Each batch folder holds `split/<shard>/` (a shard's `config.properties` and
+`data/nunnerbuskens/*.csv`) and `batch-info.txt`.
 
 ## Setup (once per machine)
 
@@ -65,14 +60,63 @@ pseudocode block is added:
 quarto add leovan/quarto-pseudocode
 ```
 
+## Run
+
+```sh
+Rscript run_targets.R                       # scope "paper", the default
+SELCOR_SCOPE=all Rscript run_targets.R      # adds the checks on data outside the deposit
+```
+
+In PowerShell, set the scope with `$env:SELCOR_SCOPE = "all"` before calling `Rscript run_targets.R`.
+
+**Scope.** `SELCOR_SCOPE=paper` (the default) builds every target whose data
+are in the deposit (214 targets), among them every file the manuscript uses.
+`SELCOR_SCOPE=all` adds 42 targets that read folders outside the deposit: the
+bug check (`data/bugcheck/`, `data/bugcheck2/`), the cluster check
+(`data/exploratory/exa80/`), the robustness batch (`data/robustness/`) and R5
+of the exploratory diagnostics for the earlier main design (`data/split/`,
+merged into `data/simulation-summary-complete.csv`). The manuscript uses
+none of their values; their reports are committed in `reports/` (`bugcheck*`,
+`cluster_check_exa80.*`, `robustness*`, `exploratory_r5_old.csv`). Switching
+the scope does not make any target of the other scope outdated.
+
+**Run time** (on the laptop). The first run merges each design's shards into
+merge caches beside its `split/` (`simulation-summary-*.csv`,
+`round-summary-*.csv`). The round summaries take longest: main 1 h 10 min
+(filtered) and 1 h 42 min (complete), w0 1 h 4 min, paired 1 h 2 min. In all,
+the first run takes about 10 h, the sum of the targets' build times. Later runs read
+the merge caches and rebuild only outdated targets: 1–2 min when nothing
+changed.
+
+**Tests.** After a build, `Rscript tests/test_<name>.R` from the repository
+root, one file at a time (about 16 min for all of them); most of them read the
+built targets. The sections on targets of scope `all` skip, with a message,
+while their data folder is not unpacked.
+
+## Outputs
+
+| what | where |
+|---|---|
+| macros: `\stat`, `\ppe`/`\ppv`/`\ppci`, `\batch`, exclusion, `\expl`, `\mech`, precision | `reports/stats_macros.tex`, `ame_pp_macros.tex`, `batch_macros.tex`, `exclusion_macros.tex`, `exploratory_macros.tex`, `mechanism_macros.tex`, `precision_macros.tex` |
+| table rows and notes | `reports/descriptives_table.tex`, `regression_main_table.tex`, `regression_w0_table.tex`, `regression_notes.tex`, `s_by_alpha_table.tex`, `screen_s_table.tex`, `screen_structural_table.tex`, `exclusion_by_alpha_table.tex`, `precision_table.tex` |
+| figures, vector PDF with the manuscript's labels | `plots/print/*.pdf`, `plots/print/appendix/*.pdf`; `reports/print_pdfs.csv` lists the 18 the paper and the supplement include |
+| where each `\stat` key comes from | `reports/stats_macros_map.csv` (key, value, target, expression, place in the manuscript) |
+| further reports (checks, diagnostics, CSVs) | `reports/` |
+| rendered report | `reports/01_analysis.html` |
+
+The manuscript keeps copies of these files: each `.tex` file above beside its
+main file (`preamble.tex` inputs the macro and notes files, the appendices the
+tables), each figure PDF under `figures/` (`figures/appendix/` for
+`plots/print/appendix/`). Copy a file over after a run that changed it.
+
 ## Gotchas
 
-**Cached merges.** `read_ss_data()` short-circuits if the design's merge cache
-already exists, so it will happily reuse a previous batch's merge and ignore
-whatever you just copied into the input directory. `targets` cannot see this —
-the cache sits outside its dependency graph. Delete the affected design's cache
-(`data/*.csv` for `main`, `data/runB/*.csv` for `w0`) whenever its input data
-changes.
+**Cached merges.** `read_ss_data()` and `read_rs_data()` short-circuit if the
+design's merge cache already exists, so they will happily reuse an earlier
+merge and ignore whatever you just copied into `split/`. `targets` cannot see
+this — the cache sits outside its dependency graph. Delete the affected
+design's caches (`data/rerun/<batch>/*-summary-*.csv`) whenever its input data
+change.
 
 **One N per run directory.** The merge reads network size by parsing `nb.N=`
 from each run's `config.properties`. A directory holding the whole grid yields

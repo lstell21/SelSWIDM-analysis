@@ -154,10 +154,11 @@ unlink(root, recursive = TRUE)
 
 
 cat("\n## pipeline targets\n")
-rp <- tryCatch(tar_read(robustness), error = function(e) NULL)
+rp <- if (has_data(c(ROBUST_ROOT, EXA80_ROOT), "robustness targets (part 1)"))
+  tryCatch(tar_read(robustness), error = function(e) NULL) else FALSE
 if (is.null(rp)) {
   cat("robustness not built (data/robustness/ empty) -- skipped\n")
-} else {
+} else if (!isFALSE(rp)) {
   dat <- tar_read(robustness_data)
   check("nine cells: 20,000 / 5,000 / 1,000 runs per arm at N = 80 / 240 / 480, alpha <= 0.9",
         identical(unname(vapply(dat, nrow, 1L)), as.integer(rep(c(20000, 5000, 1000), each = 3))) &&

@@ -92,10 +92,11 @@ unlink(f)
 
 
 cat("\n## pipeline targets\n")
-rp <- tryCatch(tar_read(robustness2), error = function(e) NULL)
+rp <- if (has_data(ROBUST_ROOT, "robustness targets (part 2)"))
+  tryCatch(tar_read(robustness2), error = function(e) NULL) else FALSE
 if (is.null(rp)) {
   cat("robustness2 not built (data/robustness/ empty) -- skipped\n")
-} else {
+} else if (!isFALSE(rp)) {
   m <- rp$meta
   check("three arms, 26,000 runs each (20,000 / 5,000 / 1,000 at N = 80 / 240 / 480)",
         all(m$runs[is.na(m$N)] == 26000) && all(m$runs[!is.na(m$N)] == rep(c(20000, 5000, 1000), 3)))

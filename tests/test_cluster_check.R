@@ -46,8 +46,10 @@ check("... (a) alpha bands closed on the right; (b)-(e) on connected runs; assor
         tt$n_exa80[grepl("assortativity", tt$quantity)][1] ==
           sum(!toy$exa80$excluded & is.finite(toy$exa80$net.assortativity.risk.perception.pre.epidemic)))
 shifted <- list(exa80 = batch(300, shift = 30), ex_a = batch(300))
+# the verdict from the tests alone: cluster_check_exa80() also reads the real
+# batch-info files under data/exploratory/ (not in the data deposit; A27)
 check("... a shifted final size is found (Holm p < 0.05 for the KS test of final size), the same batch is not",
-      cluster_check_tests(shifted)$p_holm[5] < 0.05 && cluster_check_exa80(toy)$consistent)
+      cluster_check_tests(shifted)$p_holm[5] < 0.05 && all(tt$p_holm >= 0.05))
 
 
 cat("\n## guard and settings check on hand-built files\n")
@@ -84,10 +86,11 @@ unlink(root, recursive = TRUE)
 
 
 cat("\n## pipeline targets\n")
-cc <- tryCatch(tar_read(cluster_check), error = function(e) NULL)
+cc <- if (has_data(EXA80_ROOT, "cluster check targets"))
+  tryCatch(tar_read(cluster_check), error = function(e) NULL) else FALSE
 if (is.null(cc)) {
   cat("cluster_check not built (data/exploratory/exa80/ empty) -- skipped\n")
-} else {
+} else if (!isFALSE(cc)) {
   r <- cc$results
   check("both batches: 300 runs at N = 80; 14 tests",
         r$n_exa80[1] == 300 && r$n_ex_a[1] == 300 && nrow(r) == 14)
