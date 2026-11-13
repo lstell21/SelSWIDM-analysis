@@ -471,6 +471,10 @@ burnin-main-clustering-alpha|burn_in_max_cells|ALPHA_BIN_TEX(burn_of(x, "main", 
 burnin-main-homophily|burn_in_max_cells|burn_of(x, "main", "assortativity", "mean_change")|d4|new|
 burnin-main-homophily-n|burn_in_max_cells|burn_of(x, "main", "assortativity", "N")|int|new|
 burnin-main-homophily-alpha|burn_in_max_cells|ALPHA_BIN_TEX(burn_of(x, "main", "assortativity", "alpha_bin"))|text|new|
+rec-ks-p-selective|recording_check|rec_ks(x, "selective")|p|APP_B_additional-results.tex:393|= .72
+rec-ks-p-random|recording_check|rec_ks(x, "random")|p|APP_B_additional-results.tex:393|= .94
+rec-runs-per-arm|recording_check|x$runs_per_arm|int|APP_B_additional-results.tex:393|200
+rec-n|recording_check|x$N|int|APP_B_additional-results.tex:393|80
 ', sep = "|", quote = "", stringsAsFactors = FALSE, colClasses = "character", strip.white = TRUE)
 
 

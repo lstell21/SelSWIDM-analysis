@@ -283,3 +283,7 @@
 "burnin-main-homophily","0.0041","burn_in_max_cells","burn_of(x, ""main"", ""assortativity"", ""mean_change"")","new",""
 "burnin-main-homophily-n","80","burn_in_max_cells","burn_of(x, ""main"", ""assortativity"", ""N"")","new",""
 "burnin-main-homophily-alpha","$0.4 < \alpha \leq 0.5$","burn_in_max_cells","ALPHA_BIN_TEX(burn_of(x, ""main"", ""assortativity"", ""alpha_bin""))","new",""
+"rec-ks-p-selective","= .696","recording_check","rec_ks(x, ""selective"")","APP_B_additional-results.tex:393","= .72"
+"rec-ks-p-random","= .620","recording_check","rec_ks(x, ""random"")","APP_B_additional-results.tex:393","= .94"
+"rec-runs-per-arm","200","recording_check","x$runs_per_arm","APP_B_additional-results.tex:393","200"
+"rec-n","80","recording_check","x$N","APP_B_additional-results.tex:393","80"

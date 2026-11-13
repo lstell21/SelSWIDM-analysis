@@ -829,7 +829,7 @@ list(
                placebo_p3 = placebo_p3, omega_gradient_p3 = omega_gradient_p3, model_p3 = model_p3,
                mech_check3 = mech_check3, mech_h1 = mech_h1, ame_pp_d_ends = ame_pp_d_ends,
                burn_in_max_cells = burn_in_max_cells, turnover_by_design = turnover_by_design,
-               pre_homophily_w0_by_n = pre_homophily_w0_by_n))),
+               pre_homophily_w0_by_n = pre_homophily_w0_by_n, recording_check = recording_check))),
   tar_target(stats_macros, write_stats_macros(stats_values, "reports/stats_macros.tex"), format = "file"),
 
   # figures as vector PDF with the manuscript's labels (A23; R/16_print_pdf.R):
@@ -938,6 +938,10 @@ list(
   ## check 2 (logs complete, run by run) and check 3 (outcomes vs Run A / Run B at the same N)
   tar_target(mech_check2_m1, mechanism_check2(mech_m1)),
   tar_target(mech_check2_m2, mechanism_check2(mech_m2)),
+  ## recording check on the final build (A26; R/17_recording_check.R): the tie-level record
+  ## does not change the outbreaks (KS on vs off by condition), and it is complete (check 2)
+  tar_target(manifest_recording_check, recording_check_manifest(), cue = tar_cue(mode = "always")),
+  tar_target(recording_check, recording_check_run(manifest_recording_check)),
   tar_target(
     mech_check3,
     mechanism_check3_holm(rbind(
