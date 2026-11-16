@@ -26,6 +26,23 @@ check("patchwork: every panel relabelled", pw[[1]]$labels$colour == "Type of con
 check("a plot without old labels is returned as it was, with no changes",
       is.null(attr(relabel_print(ggplot(d, aes(x, y)) + geom_point()), "print_changes")))
 
+cat("\n## A29: the design with pre-existing homophily\n")
+old_title <- "Main design\n(ω from 0 to 1)"
+t2 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title))
+check("plot titles go through PRINT_LABEL_MAP: 'With pre-existing\\nhomophily (ω from 0 to 1)', recorded as 'plot title'",
+      t2$labels$title == "With pre-existing\nhomophily (ω from 0 to 1)" && identical(attr(t2, "print_changes")$element, "plot title"))
+t3 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title), name = "c1_3_change_homophily_both")
+check("... Figure 1 (c1_3_change_homophily_both) takes its exception: three lines; other figures the map",
+      t3$labels$title == "With pre-existing\nhomophily\n(ω from 0 to 1)" &&
+        identical(print_label_map("c3_alphagamma_both"), PRINT_LABEL_MAP) && identical(print_label_map(), PRINT_LABEL_MAP))
+dk <- data.frame(x = 1:2, y = 1:2, design = factor(c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)"),
+                                                   levels = c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)")))
+k <- relabel_print(ggplot(dk, aes(x, y, colour = design)) + geom_point() +   # a scale of its own, as in Figure 2
+                     scale_colour_manual(values = c("navy", "seagreen")))
+check("legend keys: 'with pre-existing homophily, within bands of ω' and 'design without pre-existing homophily (ω = 0)'",
+      identical(ggplot_build(k)$plot$scales$get_scales("colour")$get_labels(),
+                c("with pre-existing homophily,\nwithin bands of ω", "design without pre-existing\nhomophily (ω = 0)")))
+
 cat("\n## pdf_check()\n")
 f1 <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f1, 4, 3); print(q); grDevices::dev.off()
 c1 <- pdf_check(f1)
@@ -59,13 +76,56 @@ if (all(file.exists(paths))) {
   check("raster content only in the four scatter plots (b11, b12, b31, b32), each under 1 MB",
         all((ck$images > 0) == ras) && all(ck$size_kb[ras] < 1024))
   check("Figure 2: x 'Pre-existing homophily (ω)', key 'design without pre-existing homophily (ω = 0)', text 'ω = 0 design'",
-        !is.null(ch) && all(c("Pre-existing homophily (ω)", "design without pre-existing\nhomophily (ω = 0)", "ω = 0 design") %in%
-                               ch$new[ch$figure == "c2_3_twopart_pp"]))
+        !is.null(ch) && all(c("Pre-existing homophily (ω)", "ω = 0 design") %in% ch$new[ch$figure == "c2_3_twopart_pp"]) &&
+          # the keys' row lists both designs since A29
+          any(grepl("design without pre-existing\nhomophily (ω = 0)", ch$new[ch$figure == "c2_3_twopart_pp"], fixed = TRUE)))
   check("c43: the last alpha column reads 'α = 0.8–0.9'",
         !is.null(ch) && any(ch$figure == "c43_alpha_omega_fos" & ch$new == "α = 0.8–0.9"))
   check("p labels in the four violin grids (c2_final_size and w0_c2_final_size carry none: show_p = FALSE)",
         !is.null(ch) && setequal(ch$figure[ch$element == "p labels"],
                                  c("c10_N_fos", "c43_alpha_omega_fos", "c30_d_fos", "c23_gamma_sigma_fos")))
+  # A29
+  check("panel (a) titles: Figure 1 on three lines, Figure 3 on two; Figure 2's key 'with pre-existing homophily'",
+        !is.null(ch) &&
+          any(ch$figure == "c1_3_change_homophily_both" & ch$element == "plot title" &
+                ch$new == "With pre-existing\nhomophily\n(ω from 0 to 1)") &&
+          any(ch$figure == "c3_alphagamma_both" & ch$element == "plot title" &
+                ch$new == "With pre-existing\nhomophily (ω from 0 to 1)") &&
+          any(ch$figure == "c2_3_twopart_pp" & grepl("with pre-existing homophily,\nwithin bands of ω", ch$new, fixed = TRUE)))
+  check("... no 'main design' in any new label", !is.null(ch) && !any(grepl("main design", ch$new, ignore.case = TRUE)))
+}
+
+cat("\n## A29: the panel (a) titles fit their panels\n")
+# width of panel i and of its title in a patchwork, drawn as export_print_pdf() draws it (mm)
+title_vs_panel_mm <- function(p, width, height, i = 1) {
+  f <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f, width, height)
+  on.exit({ grDevices::dev.off(); unlink(f) })
+  g <- patchwork::patchworkGrob(p)
+  grid::grid.newpage(); grid::grid.draw(g)
+  lay <- g$layout[g$layout$name == paste0("panel-", i), ]
+  grid::downViewport(sprintf("panel-%d.%d-%d-%d-%d", i, lay$t, lay$r, lay$b, lay$l))
+  pw <- grid::convertWidth(grid::unit(1, "npc"), "mm", valueOnly = TRUE)
+  grid::upViewport(0)
+  tg <- g$grobs[[which(g$layout$name == paste0("title-", i))]]
+  c(panel = pw, title = grid::convertWidth(grid::grobWidth(tg), "mm", valueOnly = TRUE))
+}
+both <- tryCatch(list(c1_3_change_homophily_both = tar_read(plot_c1_both),
+                      c3_alphagamma_both = tar_read(plot_c3_alphagamma_both)), error = function(e) NULL)
+if (is.null(both)) {
+  cat("plot_c1_both / plot_c3_alphagamma_both not built -- skipped\n")
+} else {
+  for (nm in names(both)) {
+    r <- PRINT_PDFS[PRINT_PDFS$name == nm, ]
+    m <- title_vs_panel_mm(print_layout(relabel_print(both[[nm]], name = nm), nm),
+                           fig_px(r$width_mm) / FIG_DPI, fig_px(r$height_mm) / FIG_DPI)
+    check(sprintf("%s: the title %.1f mm wide, at least 2 mm narrower than its panel (%.1f mm)", nm, m[["title"]],
+                  m[["panel"]]), m[["title"]] <= m[["panel"]] - 2)
+  }
+  r <- PRINT_PDFS[PRINT_PDFS$name == "c1_3_change_homophily_both", ]
+  m2 <- title_vs_panel_mm(relabel_print(both$c1_3_change_homophily_both),   # without the figure's exception
+                          fig_px(r$width_mm) / FIG_DPI, fig_px(r$height_mm) / FIG_DPI)
+  check(sprintf("... Figure 1 with the two-line title would not fit (%.1f mm in a %.1f mm panel): the reason for its exception",
+                m2[["title"]], m2[["panel"]]), m2[["title"]] > m2[["panel"]])
 }
 
 cat("\n## p labels of the violin figures (A24, A25)\n")

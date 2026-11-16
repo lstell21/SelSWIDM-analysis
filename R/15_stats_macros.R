@@ -144,7 +144,7 @@ ALPHA_BIN_TEX <- function(bin) {
   lo <- sub("^[\\[(]([0-9.]+),.*$", "\\1", bin); hi <- sub("^.*,([0-9.]+)\\]$", "\\1", bin)
   if (startsWith(bin, "[")) sprintf("$%s \\leq \\alpha \\leq %s$", lo, hi) else sprintf("$%s < \\alpha \\leq %s$", lo, hi)
 }
-BATCH_TEX <- c(main = "main design", w0 = "design without pre-existing homophily", paired = "paired batch")
+BATCH_TEX <- c(main = "design with pre-existing homophily", w0 ="design without pre-existing homophily", paired = "paired batch")
 
 st_format <- function(value, fmt) {
   switch(fmt,

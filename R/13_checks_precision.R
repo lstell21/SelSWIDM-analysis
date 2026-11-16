@@ -227,11 +227,11 @@ PRECISION_BATCH <- c(gradient_main = "main", twopart_main = "main", test_c3 = "m
                      placebo_p3 = "paired", omega_gradient_p3 = "paired")
 # rows of the supplement table: the estimates the plan's batch-size argument uses
 PRECISION_TABLE_ROWS <- c(   # LaTeX, as written into precision_table.tex
-  "fs-pooled"     = "Main design, whole batch: effect on final size",
-  "fs-w1"         = "Main design, narrowest $\\omega$ band ($\\omega < 0.05$): final size",
-  "to-w1"         = "Main design, narrowest $\\omega$ band: take-off probability",
-  "fs-w4"         = "Main design, largest $\\omega$ band (0.35--0.65): final size",
-  "m2-main-om0"   = "Main design, Model~2 effect at $\\omega = 0$",
+  "fs-pooled"     = "With pre-existing homophily, whole batch: effect on final size",
+  "fs-w1"         = "With pre-existing homophily, narrowest $\\omega$ band ($\\omega < 0.05$): final size",
+  "to-w1"         = "With pre-existing homophily, narrowest $\\omega$ band: take-off probability",
+  "fs-w4"         = "With pre-existing homophily, largest $\\omega$ band (0.35--0.65): final size",
+  "m2-main-om0"   = "With pre-existing homophily, Model~2 effect at $\\omega = 0$",
   "fs-w0"         = "$\\omega = 0$ batch: final size",
   "to-w0"         = "$\\omega = 0$ batch: take-off probability",
   "p3-delta"      = "Paired batch: difference in mean $\\Delta$ (selective $-$ random)",

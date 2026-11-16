@@ -17,11 +17,28 @@ PRINT_LABEL_MAP <- c(
   "Effect of contact selection\n(percentage points)" = "Effect of selective contact reduction\n(percentage points)",
   "Clustering coefficient\nat time step 9" = "Clustering coefficient\nat time step 30",
   "Health behavior homophily\nat time step 9" = "Health behavior homophily\nat time step 30",
-  "Baseline likelihood of ties similar in risk perception (ω)" = "Pre-existing homophily (ω)")   # A24
+  "Baseline likelihood of ties similar in risk perception (ω)" = "Pre-existing homophily (ω)",   # A24
+  # panel (a) title of the figures with both designs (plot titles go through this map too; A29)
+  "Main design\n(ω from 0 to 1)" = "With pre-existing\nhomophily (ω from 0 to 1)")
+# Exceptions by figure name (A29). Figure 1's panel (a) is 28.9 mm wide (the
+# legend at the right, tick labels "1.00"): the title's two lines are 35.6 mm
+# wide and the second comes within 0.1 mm of the tick label "1.00". On three
+# lines (23.4 mm) it stays inside the panel and 6 mm from any other text; the
+# figure keeps its size, its two panels lose 3.4 mm of height (37.5 -> 34.0 mm).
+# c3_alphagamma_both (panel 41.7 mm) keeps the two lines.
+PRINT_LABEL_MAP_FIGURE <- list(
+  c1_3_change_homophily_both = c("Main design\n(ω from 0 to 1)" = "With pre-existing\nhomophily\n(ω from 0 to 1)"))
+print_label_map <- function(name = NULL) {
+  m <- PRINT_LABEL_MAP
+  o <- if (is.null(name)) NULL else PRINT_LABEL_MAP_FIGURE[[name]]
+  if (length(o)) m[names(o)] <- o
+  m
+}
 # Values of a discrete scale (legend keys): the arms of the paired batch, the
-# designs of Figure 2 (A24).
+# designs of Figure 2 (A24; the design with pre-existing homophily, A29).
 PRINT_LEVEL_MAP <- c(static = "frozen", dynamic = "adapting",
-                     "ω fixed at 0\n(separate design)" = "design without pre-existing\nhomophily (ω = 0)")
+                     "ω fixed at 0\n(separate design)" = "design without pre-existing\nhomophily (ω = 0)",
+                     "main design,\nwithin bands of ω" = "with pre-existing homophily,\nwithin bands of ω")
 # Constant text drawn in a panel (A24: Figure 2's reference line).
 PRINT_TEXT_MAP <- c("ω = 0 batch" = "ω = 0 design")
 # Levels of a facet variable in the plot's data (A24: alpha is at most 0.9).
@@ -51,15 +68,16 @@ copy_layer <- function(l) {
 }
 
 # Applies both maps to one ggplot; returns the plot and the changes made.
-relabel_gg <- function(p, part = "", p_top = P_SCALE_TOP) {
+relabel_gg <- function(p, part = "", p_top = P_SCALE_TOP, label_map = PRINT_LABEL_MAP) {
   changes <- NULL
   lb <- p$labels
   new <- list()
   for (k in names(lb)) {
     v <- lb[[k]]
-    if (is.character(v) && length(v) == 1 && v %in% names(PRINT_LABEL_MAP)) {
-      new[[k]] <- unname(PRINT_LABEL_MAP[[v]])
-      changes <- rbind(changes, data.frame(part = part, element = paste(k, "title"), old = v, new = new[[k]]))
+    if (is.character(v) && length(v) == 1 && v %in% names(label_map)) {
+      new[[k]] <- unname(label_map[[v]])
+      changes <- rbind(changes, data.frame(part = part, element = if (k == "title") "plot title" else paste(k, "title"),
+                                           old = v, new = new[[k]]))
     }
   }
   if (length(new)) p <- p + do.call(labs, new)
@@ -121,12 +139,14 @@ relabel_gg <- function(p, part = "", p_top = P_SCALE_TOP) {
   p
 }
 
-# The same for a patchwork, part by part.
-relabel_print <- function(p, p_top = P_SCALE_TOP) {
+# The same for a patchwork, part by part. `name`: the figure, for its
+# exceptions in PRINT_LABEL_MAP_FIGURE.
+relabel_print <- function(p, p_top = P_SCALE_TOP, name = NULL) {
+  label_map <- print_label_map(name)
   if (inherits(p, "patchwork")) {
     changes <- NULL
     for (i in seq_along(p)) {
-      q <- relabel_gg(p[[i]], part = paste("panel", i), p_top = p_top)
+      q <- relabel_gg(p[[i]], part = paste("panel", i), p_top = p_top, label_map = label_map)
       changes <- rbind(changes, attr(q, "print_changes"))
       attr(q, "print_changes") <- NULL
       p[[i]] <- q
@@ -134,7 +154,7 @@ relabel_print <- function(p, p_top = P_SCALE_TOP) {
     attr(p, "print_changes") <- changes
     return(p)
   }
-  relabel_gg(p, p_top = p_top)
+  relabel_gg(p, p_top = p_top, label_map = label_map)
 }
 
 
@@ -222,7 +242,7 @@ print_pdf_path <- function(name, appendix) paste0(if (appendix) "plots/print/app
 export_print_pdf <- function(plot, name, width, height, is_appendix = FALSE, raster = FALSE, p_top = NA) {
   path <- print_pdf_path(name, is_appendix)
   dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  p <- relabel_print(plot, p_top = if (is.na(p_top)) P_SCALE_TOP else p_top)
+  p <- relabel_print(plot, p_top = if (is.na(p_top)) P_SCALE_TOP else p_top, name = name)
   p <- print_layout(p, name)
   if (raster) p <- ggrastr::rasterise(p, layers = "Point", dpi = RASTER_DPI, dev = "ragg")
   grDevices::cairo_pdf(path, width = width / FIG_DPI, height = height / FIG_DPI, onefile = TRUE)
@@ -235,7 +255,7 @@ export_print_pdf <- function(plot, name, width, height, is_appendix = FALSE, ras
 print_label_changes <- function(plots, p_top = NULL) {
   do.call(rbind, lapply(names(plots), function(nm) {
     top <- if (is.null(p_top) || is.na(p_top[nm])) P_SCALE_TOP else p_top[[nm]]
-    ch <- attr(relabel_print(plots[[nm]], p_top = top), "print_changes")
+    ch <- attr(relabel_print(plots[[nm]], p_top = top, name = nm), "print_changes")
     if (is.null(ch)) NULL else cbind(figure = nm, ch)
   }))
 }

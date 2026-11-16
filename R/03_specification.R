@@ -544,7 +544,7 @@ write_batch_macros <- function(batches, main_filtered, gradient, restricted, pat
 
 # reports/exclusion_by_alpha_table.tex: a booktabs tabular for the supplement
 # (\input inside a table environment; the caption gives the unit, %).
-EXCLUSION_TABLE_HEADS <- c(main = "\\textbf{Main design}", w0 = "$\\boldsymbol{\\omega = 0}$",
+EXCLUSION_TABLE_HEADS <- c(main = "\\textbf{With pre-existing homophily}", w0 ="$\\boldsymbol{\\omega = 0}$",
                            paired = "\\textbf{Paired batch}", tie1 = "\\textbf{Tie-level 1}",
                            tie2 = "\\textbf{Tie-level 2}")
 

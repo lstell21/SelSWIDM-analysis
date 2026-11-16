@@ -175,4 +175,20 @@ check("1-df pairs: estimate and SE per SD (|b per SD| / sqrt(F)); spline pairs: 
         vals && p_cell_ok(cl[6], r$p) && same(cl[7], r$gain_r2) && cl[8] == (if (r$admitted) "yes" else "no")
       }, logical(1))))
 
+
+cat("\n## A29: the design with pre-existing homophily in the supplement tables\n")
+tx <- lapply(setNames(nm = c("exclusion_by_alpha_table", "precision_table", "screen_s_table")),
+             function(f) readLines(file.path("reports", paste0(f, ".tex")), encoding = "UTF-8"))
+check("no 'Main design' / 'main design' left in the three tables (comment lines included)",
+      !any(grepl("main design", unlist(tx), ignore.case = TRUE)))
+check("exclusion_by_alpha_table: the first batch column is headed 'With pre-existing homophily'",
+      any(grepl("\\multicolumn{1}{c}{\\textbf{With pre-existing homophily}} & \\multicolumn{1}{c}{$\\boldsymbol{\\omega = 0}$}",
+                tx$exclusion_by_alpha_table, fixed = TRUE)))
+check("precision_table: five rows start 'With pre-existing homophily, ' (the batch's whole-batch, band and Model 2 rows)",
+      sum(grepl("^\\s*With pre-existing homophily, ", tx$precision_table)) == 5)
+check("screen_s_table: the first design's head 'With pre-existing homophily', the second unchanged",
+      any(grepl("\\textit{With pre-existing homophily} ($n = \\batch{main-analyzed}$)", tx$screen_s_table, fixed = TRUE)) &&
+        any(grepl("\\textit{Design without pre-existing homophily} ($n = \\batch{w0-analyzed}$)", tx$screen_s_table,
+                  fixed = TRUE)))
+
 done()
