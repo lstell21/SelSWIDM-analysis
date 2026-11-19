@@ -20,14 +20,11 @@ PRINT_LABEL_MAP <- c(
   "Baseline likelihood of ties similar in risk perception (ω)" = "Pre-existing homophily (ω)",   # A24
   # panel (a) title of the figures with both designs (plot titles go through this map too; A29)
   "Main design\n(ω from 0 to 1)" = "With pre-existing\nhomophily (ω from 0 to 1)")
-# Exceptions by figure name (A29). Figure 1's panel (a) is 28.9 mm wide (the
-# legend at the right, tick labels "1.00"): the title's two lines are 35.6 mm
-# wide and the second comes within 0.1 mm of the tick label "1.00". On three
-# lines (23.4 mm) it stays inside the panel and 6 mm from any other text; the
-# figure keeps its size, its two panels lose 3.4 mm of height (37.5 -> 34.0 mm).
-# c3_alphagamma_both (panel 41.7 mm) keeps the two lines.
-PRINT_LABEL_MAP_FIGURE <- list(
-  c1_3_change_homophily_both = c("Main design\n(ω from 0 to 1)" = "With pre-existing\nhomophily\n(ω from 0 to 1)"))
+# Exceptions by figure name, list(<figure> = c(old = new)) (A29). None at
+# present: Figure 1's panel (a) title was on three lines while its legend sat at
+# the right (panel 28.9 mm wide); with the legend below (A31) the panel is 52 mm
+# wide and the map's two lines fit.
+PRINT_LABEL_MAP_FIGURE <- list()
 print_label_map <- function(name = NULL) {
   m <- PRINT_LABEL_MAP
   o <- if (is.null(name)) NULL else PRINT_LABEL_MAP_FIGURE[[name]]
@@ -164,12 +161,21 @@ relabel_print <- function(p, p_top = P_SCALE_TOP, name = NULL) {
 # are. Figure 2: the legend below the three panels, its two keys in one row with
 # the title at the left, so that the panels share the full width: their titles
 # keep apart and the seven angled band labels per panel no longer overlap (45
-# degrees, the tick label size unchanged).
+# degrees, the tick label size unchanged). Figure 1 (A31, Leonard: the legend
+# at the right took too much width): the same, its two keys (colour and fill of
+# one scale, so both guides in one row) below the two panels, which share the
+# full width; `&` reaches both panels and the collected legend of the patchwork.
 PRINT_LAYOUTS <- list(
   c2_3_twopart_pp = function(p) {
     p + guides(colour = guide_legend(nrow = 1)) +
       theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
             legend.key.height = unit(1.2, "lines"), legend.key.spacing.x = unit(4, "mm"),
+            legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
+  },
+  c1_3_change_homophily_both = function(p) {
+    p & guides(colour = guide_legend(nrow = 1), fill = guide_legend(nrow = 1)) &
+      theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
+            legend.key.spacing.x = unit(4, "mm"),
             legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
   })
 
@@ -181,14 +187,16 @@ print_layout <- function(p, name) {
 # Where the panels of a ggplot fall when it is drawn at width x height inches on
 # a cairo_pdf device, as export_print_pdf() draws it: one row per panel, its
 # gtable name, left and bottom edge on the page and its width and height (mm).
+# A patchwork is drawn with patchworkGrob() (ggplotGrob() would draw its last
+# plot only); its panels are panel-1, panel-2, ... (A31).
 print_panels_mm <- function(p, width, height) {
   f <- tempfile(fileext = ".pdf")
   grDevices::cairo_pdf(f, width, height)
   on.exit({ grDevices::dev.off(); unlink(f) })
-  g <- ggplotGrob(p)
+  g <- if (inherits(p, "patchwork")) patchwork::patchworkGrob(p) else ggplotGrob(p)
   grid::grid.newpage()
   grid::grid.draw(g)
-  lay <- g$layout[grepl("^panel", g$layout$name), ]
+  lay <- g$layout[grepl("^panel", g$layout$name) & g$layout$name != "panel-area", ]
   do.call(rbind, lapply(seq_len(nrow(lay)), function(i) {
     grid::downViewport(paste0(lay$name[i], ".", lay$t[i], "-", lay$r[i], "-", lay$b[i], "-", lay$l[i]))
     ll <- grid::deviceLoc(grid::unit(0, "npc"), grid::unit(0, "npc"))
@@ -220,8 +228,9 @@ PRINT_PDFS <- data.frame(
            "b31_omega_homophily_filtered", "b32_omega_homophily_complete", "c10_N_fos", "c43_alpha_omega_fos",
            "c30_d_fos", "c23_gamma_sigma_fos", "c3_me_02_dgamma", "c3_me_03_alphagamma", "b51_alpha_bins_by_gamma"),
   width_mm = c(140, 140, 140, 140, 140, 140, 68, 68, 68, 68, 140, 140, 140, 140, 68, 68, 140),
-  # Figure 2: 75 mm since its legend went below the panels (A25; the PNG export stays at 65)
-  height_mm = c(62, 75, 60, 62, 65, 65, 55, 55, 55, 55, 55, 140, 55, 160, 55, 55, 65),
+  # Figure 2: 75 mm since its legend went below the panels (A25; the PNG export stays at 65); Figure 1: 70 mm
+  # since its legend went below (A31; panels 38.1 mm high, at least 37.5 as before A29; the PNG stays at 62)
+  height_mm = c(70, 75, 60, 62, 65, 65, 55, 55, 55, 55, 55, 140, 55, 160, 55, 55, 65),
   appendix = c(FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE,
                TRUE),
   # the four scatter plots (one point per run): the point layer rasterised (A24, Leonard 11 Nov)

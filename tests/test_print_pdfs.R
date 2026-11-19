@@ -32,9 +32,15 @@ t2 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title))
 check("plot titles go through PRINT_LABEL_MAP: 'With pre-existing\\nhomophily (ω from 0 to 1)', recorded as 'plot title'",
       t2$labels$title == "With pre-existing\nhomophily (ω from 0 to 1)" && identical(attr(t2, "print_changes")$element, "plot title"))
 t3 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title), name = "c1_3_change_homophily_both")
-check("... Figure 1 (c1_3_change_homophily_both) takes its exception: three lines; other figures the map",
-      t3$labels$title == "With pre-existing\nhomophily\n(ω from 0 to 1)" &&
-        identical(print_label_map("c3_alphagamma_both"), PRINT_LABEL_MAP) && identical(print_label_map(), PRINT_LABEL_MAP))
+check("... no figure has an exception since A31: Figure 1 (c1_3_change_homophily_both) takes the map's two lines too",
+      t3$labels$title == "With pre-existing\nhomophily (ω from 0 to 1)" && length(PRINT_LABEL_MAP_FIGURE) == 0 &&
+        identical(print_label_map("c1_3_change_homophily_both"), PRINT_LABEL_MAP) && identical(print_label_map(), PRINT_LABEL_MAP))
+saved_exceptions <- PRINT_LABEL_MAP_FIGURE
+PRINT_LABEL_MAP_FIGURE <- list(toy = c("Main design\n(ω from 0 to 1)" = "three\nline\ntitle"))
+t4 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title), name = "toy")
+check("... an exception by figure name still overrides the map for that figure only (toy)",
+      t4$labels$title == "three\nline\ntitle" && identical(print_label_map("other"), PRINT_LABEL_MAP))
+PRINT_LABEL_MAP_FIGURE <- saved_exceptions
 dk <- data.frame(x = 1:2, y = 1:2, design = factor(c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)"),
                                                    levels = c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)")))
 k <- relabel_print(ggplot(dk, aes(x, y, colour = design)) + geom_point() +   # a scale of its own, as in Figure 2
@@ -84,13 +90,11 @@ if (all(file.exists(paths))) {
   check("p labels in the four violin grids (c2_final_size and w0_c2_final_size carry none: show_p = FALSE)",
         !is.null(ch) && setequal(ch$figure[ch$element == "p labels"],
                                  c("c10_N_fos", "c43_alpha_omega_fos", "c30_d_fos", "c23_gamma_sigma_fos")))
-  # A29
-  check("panel (a) titles: Figure 1 on three lines, Figure 3 on two; Figure 2's key 'with pre-existing homophily'",
+  # A29 (Figure 1 back on the map's two lines since A31)
+  check("panel (a) titles: Figures 1 and 3 on two lines; Figure 2's key 'with pre-existing homophily'",
         !is.null(ch) &&
-          any(ch$figure == "c1_3_change_homophily_both" & ch$element == "plot title" &
-                ch$new == "With pre-existing\nhomophily\n(ω from 0 to 1)") &&
-          any(ch$figure == "c3_alphagamma_both" & ch$element == "plot title" &
-                ch$new == "With pre-existing\nhomophily (ω from 0 to 1)") &&
+          all(c("c1_3_change_homophily_both", "c3_alphagamma_both") %in%
+                ch$figure[ch$element == "plot title" & ch$new == "With pre-existing\nhomophily (ω from 0 to 1)"]) &&
           any(ch$figure == "c2_3_twopart_pp" & grepl("with pre-existing homophily,\nwithin bands of ω", ch$new, fixed = TRUE)))
   check("... no 'main design' in any new label", !is.null(ch) && !any(grepl("main design", ch$new, ignore.case = TRUE)))
 }
@@ -121,11 +125,33 @@ if (is.null(both)) {
     check(sprintf("%s: the title %.1f mm wide, at least 2 mm narrower than its panel (%.1f mm)", nm, m[["title"]],
                   m[["panel"]]), m[["title"]] <= m[["panel"]] - 2)
   }
-  r <- PRINT_PDFS[PRINT_PDFS$name == "c1_3_change_homophily_both", ]
-  m2 <- title_vs_panel_mm(relabel_print(both$c1_3_change_homophily_both),   # without the figure's exception
-                          fig_px(r$width_mm) / FIG_DPI, fig_px(r$height_mm) / FIG_DPI)
-  check(sprintf("... Figure 1 with the two-line title would not fit (%.1f mm in a %.1f mm panel): the reason for its exception",
-                m2[["title"]], m2[["panel"]]), m2[["title"]] > m2[["panel"]])
+}
+
+cat("\n## Figure 1 layout (A31)\n")
+r <- PRINT_PDFS[PRINT_PDFS$name == "c1_3_change_homophily_both", ]
+if (!is.null(both)) {
+  q <- print_layout(relabel_print(both$c1_3_change_homophily_both, name = r$name), r$name)
+  w_in <- fig_px(r$width_mm) / FIG_DPI; h_in <- fig_px(r$height_mm) / FIG_DPI
+  f <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f, w_in, h_in); g <- patchwork::patchworkGrob(q)
+  grDevices::dev.off(); unlink(f)
+  gl <- g$layout
+  leg <- g$grobs[[which(gl$name == "guide-box")]]
+  ll <- leg$grobs[[which(leg$layout$name == "guides")]]$layout
+  check("the legend below the two panels, one legend (colour and fill merged), two keys in one row, the title at their left",
+        sum(grepl("^guide-box", gl$name)) == 1 && gl$t[gl$name == "guide-box"] > max(gl$b[gl$name %in% c("panel-1", "panel-2")]) &&
+          sum(leg$layout$name == "guides") == 1 && sum(grepl("^label", ll$name)) == 2 &&
+          length(unique(ll$t[grepl("^(key|label)", ll$name)])) == 1 && ll$l[ll$name == "title"] < min(ll$l[grepl("^key", ll$name)]) &&
+          q[[1]]$labels$colour == "Type of contact reduction")
+  pm <- print_panels_mm(q, w_in, h_in)
+  page_w <- w_in * 25.4
+  check(sprintf("two panels of equal width (%.1f mm; 29.1 with the legend at the right) sharing the full width, %.1f mm to the right edge",
+                pm$width[1], page_w - max(pm$left + pm$width)),
+        nrow(pm) == 2 && diff(range(pm$width)) < 0.01 && min(pm$width) > 50 && page_w - max(pm$left + pm$width) < 5)
+  check(sprintf("panels %.1f mm high at %d mm (at least 37.5, their height before A29; the figure at most 75 mm)",
+                min(pm$height), r$height_mm), min(pm$height) >= 37.5 && r$height_mm <= 75)
+  mb <- title_vs_panel_mm(q, w_in, h_in, i = 2)
+  check(sprintf("panel (b)'s title %.1f mm wide, at least 2 mm narrower than its panel (%.1f mm)", mb[["title"]], mb[["panel"]]),
+        mb[["title"]] <= mb[["panel"]] - 2)
 }
 
 cat("\n## p labels of the violin figures (A24, A25)\n")
