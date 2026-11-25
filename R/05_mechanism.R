@@ -639,6 +639,176 @@ plot_mechanism_h3 <- function(h3, shade = NULL, min_runs = 30) {
     theme(legend.position = "right")
 }
 
+# Tie-level routes by H_G at the outbreak's start (A33, 25 Nov 2026) ----
+# Claude Science's tie_mechanism.py (per_run(), contrasts()) on both tie-level
+# batches, adopted by the rule of a_results_2026-11-25.md (A2): with whom new
+# ties form and over which ties infections travel, selective - random, in the
+# first batch (m1) by H_G bin and in the second (m2, omega = 0) overall. Per run,
+# from the files read_mechanism() and read_mechanism_h3() read (summary,
+# tie-events, transmissions): the share of formed ties with |delta r| > 0.2
+# (delta r: absolute difference in r.sigma), the shares of transmissions over
+# new ties (tie.formed.round != -1), with |delta r| > 0.2 and both, and the index
+# case's risk perception (minus the population mean) and degree. Connected runs
+# only (path length < 100); transmission measures in runs that take off (> 10 %).
+ROUTE_CROSS <- 0.2
+ROUTE_MEASURES <- data.frame(
+  measure = c("takeoff", "cross_form", "newtie_tr", "cross_tr", "newcross_tr", "index_r_rel", "index_degree"),
+  subset  = c("all", "all", "takeoff", "takeoff", "takeoff", "all", "all"),
+  label   = c("take-off, share", "share of formed ties with |Δr| > 0.2", "share of transmissions over new ties",
+              "share of transmissions with |Δr| > 0.2", "share of transmissions over new ties with |Δr| > 0.2",
+              "risk perception of the index case − population mean", "degree of the index case"),
+  stringsAsFactors = FALSE)
+
+# One row per run of the batch (key `run` as in read_mechanism()); a share with
+# nothing to divide by (no tie formed, no transmission) is NA.
+route_runs <- function(design, manifest) {
+  if (!design_has_data(manifest)) return(NULL)
+  rd <- function(d, file, cols) {
+    x <- as.data.frame(data.table::fread(file.path(d, "data", "nunnerbuskens", file), sep = ";",
+                                         select = cols, colClasses = list(character = "sim.uid")))
+    x$run <- paste(basename(d), x$sim.uid, sep = "|")
+    x
+  }
+  do.call(rbind, lapply(list.dirs(DESIGNS[[design]]$split, recursive = FALSE), function(d) {
+    ss <- rd(d, "simulation-summary.csv", c("sim.uid", "nb.selective", "nb.omega", "nb.r.sigma.av",
+                                            "net.pathlength.pre.epidemic.av", HG_VAR, "net.dynamic.pct.rec",
+                                            "index.r.sigma", "index.degree"))
+    te <- rd(d, "tie-events.csv", c("sim.uid", "event", "initiator.r.sigma", "partner.r.sigma"))
+    te <- te[te$event == "form", ]
+    tx <- rd(d, "transmissions.csv", c("sim.uid", "infectee.r.sigma", "infector.r.sigma", "tie.formed.round"))
+    f_te <- factor(te$run, levels = ss$run)
+    f_tx <- factor(tx$run, levels = ss$run)
+    share <- function(x, f) as.vector(tapply(x, f, mean))
+    dr <- abs(tx$infectee.r.sigma - tx$infector.r.sigma)
+    new <- tx$tie.formed.round != -1
+    data.frame(run = ss$run, selective = ss$nb.selective %in% c("true", TRUE), omega = ss$nb.omega, hg = ss[[HG_VAR]],
+               connected = ss$net.pathlength.pre.epidemic.av < 100, takeoff = ss$net.dynamic.pct.rec > TAKEOFF_PCT,
+               cross_form = share(abs(te$initiator.r.sigma - te$partner.r.sigma) > ROUTE_CROSS, f_te),
+               newtie_tr = share(new, f_tx), cross_tr = share(dr > ROUTE_CROSS, f_tx),
+               newcross_tr = share(new & dr > ROUTE_CROSS, f_tx),
+               index_r_rel = ss$index.r.sigma - ss$nb.r.sigma.av, index_degree = ss$index.degree)
+  }))
+}
+
+# Selective - random per measure, as contrasts() of tie_mechanism.py: run-level
+# means, Welch standard error, +- 1.96 SE; by HG_BANDS (by_hg) or over all runs
+# ("all"). se_random / se_selective: the standard errors of the two means.
+route_contrasts <- function(runs, by_hg) {
+  if (is.null(runs)) return(NULL)
+  r <- runs[runs$connected, ]
+  r$bin <- if (by_hg) HG_BAND_LABELS[findInterval(r$hg, vapply(HG_BANDS[-1], `[`, 0, 1)) + 1] else "all"
+  do.call(rbind, lapply(seq_len(nrow(ROUTE_MEASURES)), function(k) {
+    m <- ROUTE_MEASURES[k, ]
+    d <- if (m$subset == "takeoff") r[r$takeoff, ] else r
+    do.call(rbind, lapply(intersect(c(HG_BAND_LABELS, "all"), d$bin), function(b) {
+      x <- d[d$bin == b, ]
+      s1 <- as.numeric(x[[m$measure]][x$selective])
+      s0 <- as.numeric(x[[m$measure]][!x$selective])
+      s1 <- s1[!is.na(s1)]
+      s0 <- s0[!is.na(s0)]
+      diff <- mean(s1) - mean(s0)
+      se <- sqrt(var(s1) / length(s1) + var(s0) / length(s0))
+      data.frame(measure = m$measure, label = m$label, subset = m$subset, bin = b, random = mean(s0),
+                 selective = mean(s1), diff = diff, lo = diff - 1.96 * se, hi = diff + 1.96 * se,
+                 n_rand = length(s0), n_sel = length(s1), se_random = sd(s0) / sqrt(length(s0)),
+                 se_selective = sd(s1) / sqrt(length(s1)))
+    }))
+  }))
+}
+
+# Both batches in one table: m1 by H_G bin, m2 overall (batch "tie1", "tie2").
+mechanism_routes <- function(runs_m1, runs_m2) {
+  if (is.null(runs_m1) || is.null(runs_m2)) return(NULL)
+  rbind(cbind(batch = "tie1", route_contrasts(runs_m1, by_hg = TRUE)),
+        cbind(batch = "tie2", route_contrasts(runs_m2, by_hg = FALSE)))
+}
+
+write_routes_csv <- function(routes, path = "reports/mech_routes.csv") {
+  if (is.null(routes)) return(NULL)
+  write.csv(routes, path, row.names = FALSE, fileEncoding = "UTF-8")
+  path
+}
+
+# mechanism_macros.tex keys of the routes (A33); h1 = the lowest H_G bin of the
+# first batch, w0 = the second batch (omega = 0). Shares of formed ties as
+# integer percent, shares of transmissions with one decimal, differences in pp
+# with their interval in the style of \ppe; the index case: the largest absolute
+# difference across the six bins and the second batch, and whether every
+# interval includes 0 ("yes" / "no").
+route_macro_values <- function(routes) {
+  if (is.null(routes)) return(NULL)
+  g <- function(measure, bin, col) routes[[col]][routes$measure == measure & routes$bin == bin]
+  pct0 <- function(x) sprintf("%.0f", 100 * x)
+  pct1 <- function(x) sprintf("%.1f", 100 * x)
+  ppe <- function(measure, bin) sprintf("$%s$~pp [$%s$, $%s$]", fmt_pp(100 * g(measure, bin, "diff"), sign = TRUE),
+                                        fmt_pp(100 * g(measure, bin, "lo")), fmt_pp(100 * g(measure, bin, "hi")))
+  h1 <- HG_BAND_LABELS[1]
+  idx <- routes[routes$measure %in% c("index_r_rel", "index_degree"), ]
+  largest <- function(m) max(abs(idx$diff[idx$measure == m]))
+  in0 <- function(m) if (all(idx$lo[idx$measure == m] <= 0 & idx$hi[idx$measure == m] >= 0)) "yes" else "no"
+  c("route-form-r-h1" = pct0(g("cross_form", h1, "random")), "route-form-s-h1" = pct0(g("cross_form", h1, "selective")),
+    "route-form-r-w0" = pct0(g("cross_form", "all", "random")), "route-form-s-w0" = pct0(g("cross_form", "all", "selective")),
+    "route-newcross-r-h1" = pct1(g("newcross_tr", h1, "random")),
+    "route-newcross-s-h1" = pct1(g("newcross_tr", h1, "selective")),
+    "route-newcross-r-w0" = pct1(g("newcross_tr", "all", "random")),
+    "route-newcross-s-w0" = pct1(g("newcross_tr", "all", "selective")),
+    setNames(vapply(HG_BAND_LABELS, function(b) ppe("newtie_tr", b), ""), paste0("route-new-d-h", seq_along(HG_BAND_LABELS))),
+    "route-new-d-w0" = ppe("newtie_tr", "all"),
+    "route-to-d-w0" = ppe("takeoff", "all"),
+    "route-idx-r" = sprintf("%.3f", largest("index_r_rel")), "route-idx-r-in0" = in0("index_r_rel"),
+    "route-idx-deg" = sprintf("%.2f", largest("index_degree")), "route-idx-deg-in0" = in0("index_degree"))
+}
+
+# The small figure (140 x 60 mm): (a) share of formed ties with |delta r| > 0.2
+# by condition (mean, 95 % interval of the mean), (b) selective - random in the
+# share of transmissions over new ties (pp, 95 % interval); the omega = 0 batch
+# at the left of each panel behind a dotted line, then the H_G bins of the first
+# batch (labels and x title as Figure 2 by H_G, A32).
+# The panels are about 26 mm high: what each shows is its title (set as the
+# panel titles of Figures 1 and 3), the y axes carry the unit only.
+ROUTE_TITLES <- c(form = "Formed ties with |Δr| > 0.2", new = "Transmissions over new ties,\nselective − random")
+ROUTE_Y      <- c(form = "Share (%)", new = "Difference (pp)")
+# head room above the data, so that the panel titles keep clear of the points and intervals
+ROUTE_EXPAND <- expansion(mult = c(0.05, 0.15))
+plot_mechanism_routes <- function(routes) {
+  if (is.null(routes)) return(NULL)
+  cats <- c("ω = 0", HG_BAND_DISPLAY)
+  cat_of <- function(bin) factor(ifelse(bin == "all", "ω = 0", HG_BAND_DISPLAY[match(bin, HG_BAND_LABELS)]), levels = cats)
+  f <- routes[routes$measure == "cross_form", ]
+  lev <- rbind(data.frame(cat = cat_of(f$bin), condition = "random", value = 100 * f$random,
+                          lo = 100 * (f$random - 1.96 * f$se_random), hi = 100 * (f$random + 1.96 * f$se_random)),
+               data.frame(cat = cat_of(f$bin), condition = "selective", value = 100 * f$selective,
+                          lo = 100 * (f$selective - 1.96 * f$se_selective), hi = 100 * (f$selective + 1.96 * f$se_selective)))
+  lev$condition <- factor(lev$condition, levels = names(PAL_CONDITION))
+  n <- routes[routes$measure == "newtie_tr", ]
+  dif <- data.frame(cat = cat_of(n$bin), value = 100 * n$diff, lo = 100 * n$lo, hi = 100 * n$hi,
+                    design = ifelse(n$batch == "tie2", "w0", "main"))
+  sep <- geom_vline(xintercept = 1.5, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH, linetype = "dotted")
+  look <- list(scale_x_discrete(drop = FALSE), labs(x = HG_AXIS_TITLE), theme_selcor(),
+               theme(axis.text.x = element_text(angle = 45, hjust = 1)))
+  dodge <- position_dodge(width = 0.5)
+  pa <- ggplot(lev, aes(cat, value, colour = condition)) + sep +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.3, linewidth = FIG_BAR_LINEWIDTH, position = dodge) +
+    geom_point(size = FIG_ESTIMATE_SIZE * 0.8, position = dodge) +
+    scale_colour_manual(values = PAL_CONDITION) +
+    scale_y_continuous(limits = c(0, NA), expand = ROUTE_EXPAND) +
+    look + labs(title = ROUTE_TITLES[["form"]], y = ROUTE_Y[["form"]], colour = "Type of contact reduction")
+  pb <- ggplot(dif, aes(cat, value, colour = design)) + sep +
+    geom_hline(yintercept = 0, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.2, linewidth = FIG_BAR_LINEWIDTH) +
+    geom_point(size = FIG_ESTIMATE_SIZE * 0.8) +
+    scale_colour_manual(values = c(main = PAL_DESIGN[["main"]], w0 = PAL_DESIGN[["comparison"]]), guide = "none") +
+    scale_y_continuous(expand = ROUTE_EXPAND) +
+    look + labs(title = ROUTE_TITLES[["new"]], y = ROUTE_Y[["new"]])
+  (pa | pb) + plot_layout(axis_titles = "collect", guides = "collect") +
+    plot_annotation(tag_levels = "a", tag_prefix = "(", tag_suffix = ")") &
+    theme_selcor_panel_title() &
+    theme(plot.title = element_text(margin = margin(b = 7)),   # 1 mm and more above the separator line
+          legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
+          legend.key.spacing.x = unit(4, "mm"), legend.margin = margin(0, 0, 0, 0),
+          legend.box.spacing = unit(1, "mm"))
+}
+
 # PDF next to the print PNG (plots/print/<name>.pdf), same size at FIG_DPI.
 export_pdf_if <- function(plot, name, width, height) {
   if (is.null(plot)) return(NULL)
@@ -652,7 +822,8 @@ export_pdf_if <- function(plot, name, width, height) {
 # reports/mechanism_macros.tex for the manuscript, in the style of
 # ame_pp_macros.tex: \mech{key} prints the value; an unknown key prints ??key??
 # in bold and warns. Bins: a0 = alpha 0.0-0.1, a4 = 0.4-0.5, a8 = 0.8-0.9.
-write_mechanism_macros <- function(h3, path = "reports/mechanism_macros.tex") {
+# A33: the route keys after the H3 keys (route_macro_values()).
+write_mechanism_macros <- function(h3, path = "reports/mechanism_macros.tex", routes = NULL) {
   if (is.null(h3)) return(NULL)
   ba <- h3$by_alpha; cr <- h3$criteria
   at <- function(col, bin) ba[[col]][ba$alpha_bin == bin]
@@ -674,13 +845,16 @@ write_mechanism_macros <- function(h3, path = "reports/mechanism_macros.tex") {
             "h3-diff-a0-ci" = ci(cr$b_diff_vs_low[["lo"]], cr$b_diff_vs_low[["hi"]]),
             "h3-diff-a8"    = one(cr$b_diff_vs_high[["diff"]]),
             "h3-diff-a8-ci" = ci(cr$b_diff_vs_high[["lo"]], cr$b_diff_vs_high[["hi"]]),
-            "h3-runs"       = sprintf("\\num{%d}", h3$runs_connected))
+            "h3-runs"       = sprintf("\\num{%d}", h3$runs_connected),
+            route_macro_values(routes))
   lines <- c(
     "% Generated by target mechanism_macros of SelSWIDM-analysis (R/05_mechanism.R). Do not edit: rerun the pipeline.",
     paste0("% Written ", format(Sys.Date()), ". H3 new ties, batch ", toupper(h3$design),
            ", connected runs; bins a0 = alpha 0.0-0.1, a4 = 0.4-0.5, a8 = 0.8-0.9."),
     "% Rounding: infections per run, their differences and intervals with one decimal (sprintf %.1f);",
     "% shares as integer percent without the % sign (sprintf %.0f of 100 x share); counts in \\num{}.",
+    if (!is.null(routes)) paste("% route-* (A33): tie-level routes, first batch by H_G bin (h1 = lowest), second",
+                                "batch (w0); see route_macro_values()."),
     "% \\mech{key}: the value. An unknown key prints ??key?? and warns.",
     paste0("\\providecommand{\\mech}[1]{\\ifcsname mech@#1\\endcsname\\csname mech@#1\\endcsname",
            "\\else\\textbf{??#1??}\\PackageWarning{mechanism_macros}{Unknown mechanism key `#1'}\\fi}"),

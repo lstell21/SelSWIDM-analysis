@@ -19,3 +19,4 @@
 "c2_3_twopart_pp_hg","plots/print/c2_3_twopart_pp_hg.pdf",1,4,4,0,13.97,7.48,48," y title: Effect of contact selection (percentage points) -> Effect of selective contact reduction (percentage points);  text in panel: ω = 0 batch -> ω = 0 design"
 "premise_levels_hg","plots/print/premise_levels_hg.pdf",1,4,4,0,13.97,7.48,42," colour title: Contact selection -> Type of contact reduction"
 "mech_h3_new_ties","plots/print/mech_h3_new_ties.pdf",1,3,3,0,13.97,6.98,44,""
+"mech_routes_hg","plots/print/mech_routes_hg.pdf",1,4,4,0,13.97,6,46,""

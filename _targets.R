@@ -856,7 +856,8 @@ list(
                                               if (is.na(r$p_top)) "NA" else r$p_top)), format = "file")
   }),
   tar_target_raw("print_pdf_checks", str2lang(sprintf(
-    '{ export_plot_mech_h3_pdf; do.call(rbind, lapply(c(%s, "plots/print/mech_h3_new_ties.pdf"), pdf_check)) }',
+    paste('{ export_plot_mech_h3_pdf; export_plot_mech_routes_pdf; do.call(rbind, lapply(c(%s, "plots/print/mech_h3_new_ties.pdf",',
+          '"plots/print/mech_routes_hg.pdf"), pdf_check)) }'),
     paste(PRINT_PDFS$target, collapse = ", ")))),
   tar_target_raw("print_label_changes_tab", str2lang(sprintf("print_label_changes(list(%s), setNames(PRINT_PDFS$p_top, PRINT_PDFS$name))",
     paste(sprintf("%s = %s", PRINT_PDFS$name, PRINT_PDFS$plot), collapse = ", ")))),
@@ -986,7 +987,16 @@ list(
   tar_target(export_plot_mech_h3, plot_mech_h3 %>% export_plots_if("mech_h3_new_ties", FIG_W_FULL, fig_px(70))),
   tar_target(export_plot_mech_h3_pdf, plot_mech_h3 %>% export_pdf_if("mech_h3_new_ties", FIG_W_FULL, fig_px(70))),
   # the manuscript's \mech{} macros (style of ame_pp_macros.tex)
-  tar_target(mechanism_macros, write_mechanism_macros(mech_h3, "reports/mechanism_macros.tex"), format = "file"),
+  # tie-level routes by H_G at the outbreak's start, both batches (A33; R/05_mechanism.R)
+  tar_target(route_runs_m1, route_runs("m1", manifest_m1)),
+  tar_target(route_runs_m2, route_runs("m2", manifest_m2)),
+  tar_target(mech_routes, mechanism_routes(route_runs_m1, route_runs_m2)),
+  tar_target(mech_routes_csv, write_routes_csv(mech_routes, "reports/mech_routes.csv"), format = "file"),
+  tar_target(plot_mech_routes, plot_mechanism_routes(mech_routes)),
+  tar_target(export_plot_mech_routes, plot_mech_routes %>% export_plots_if("mech_routes_hg", FIG_W_FULL, fig_px(60))),
+  tar_target(export_plot_mech_routes_pdf, plot_mech_routes %>% export_pdf_if("mech_routes_hg", FIG_W_FULL, fig_px(60))),
+  tar_target(mechanism_macros, write_mechanism_macros(mech_h3, "reports/mechanism_macros.tex", routes = mech_routes),
+             format = "file"),
 
 
   # Bug check Agent.java:1087 (A8, 27 Oct): two S6 batches, buggy and fixed, N = 80, omega = 0 ----

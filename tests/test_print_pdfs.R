@@ -64,13 +64,13 @@ unlink(c(f1, f2, f3))
 
 cat("\n## the manuscript's figures in plots/print/\n")
 paths <- c(mapply(print_pdf_path, PRINT_PDFS$name, PRINT_PDFS$appendix, USE.NAMES = FALSE),
-           "plots/print/mech_h3_new_ties.pdf")
+           "plots/print/mech_h3_new_ties.pdf", "plots/print/mech_routes_hg.pdf")   # the routes figure: A33
 check(sprintf("all %d figure files exist", length(paths)), all(file.exists(paths)))
 if (all(file.exists(paths))) {
   ck <- do.call(rbind, lapply(paths, pdf_check))
   check("each is a one-page PDF with every font embedded", all(ck$pages == 1) && all(ck$fonts == ck$fonts_embedded))
   # the PNG export's size: fig_px(mm) at FIG_DPI; cairo writes the page size in whole points (1 pt = 0.035 cm)
-  w <- fig_px(c(PRINT_PDFS$width_mm, 140)) / FIG_DPI * 2.54; h <- fig_px(c(PRINT_PDFS$height_mm, 70)) / FIG_DPI * 2.54
+  w <- fig_px(c(PRINT_PDFS$width_mm, 140, 140)) / FIG_DPI * 2.54; h <- fig_px(c(PRINT_PDFS$height_mm, 70, 60)) / FIG_DPI * 2.54
   check("each at its print size (the PNG export's width and height, within one point)",
         all(abs(ck$width_cm - w) < 0.036) && all(abs(ck$height_cm - h) < 0.036))
   ch <- tryCatch(tar_read(print_label_changes_tab), error = function(e) NULL)
@@ -78,7 +78,7 @@ if (all(file.exists(paths))) {
         !is.null(ch) && any(ch$figure == "c1_3_change_homophily_both" & ch$new == "Type of contact reduction") &&
           any(ch$figure == "p3_b51_alpha_bins_by_gamma" & ch$new == "frozen, adapting"))
   # A24
-  ras <- c(PRINT_PDFS$raster, FALSE)
+  ras <- c(PRINT_PDFS$raster, FALSE, FALSE)
   check("raster content only in the four scatter plots (b11, b12, b31, b32), each under 1 MB",
         all((ck$images > 0) == ras) && all(ck$size_kb[ras] < 1024))
   check("Figure 2: x 'Initial homophily (ω)' (A32), text 'ω = 0 design'; the keys are the designs' names (no change at export)",

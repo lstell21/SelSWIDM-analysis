@@ -216,4 +216,66 @@ if (is.null(h3)) {
   invisible(grDevices::dev.off())
 }
 
+
+cat("\n## tie-level routes by H_G at the outbreak's start (A33)\n")
+toy <- data.frame(run = paste0("r", 1:12), selective = rep(c(FALSE, TRUE), 6), omega = 0,
+                  hg = c(-0.1, -0.1, 0.04, 0.04, 0.05, 0.05, 0.5, 0.5, 0.85, 0.85, 0.99, 0.99),
+                  connected = c(rep(TRUE, 10), FALSE, FALSE), takeoff = rep(c(TRUE, TRUE, FALSE), 4),
+                  cross_form = c(0.8, 0.1, 0.6, 0.3, 0.5, 0.2, 0.4, 0.1, 0.2, 0.1, 0.9, 0.9),
+                  newtie_tr = c(0.3, NA, 0.9, 0.5, 0.2, 0.2, 0.3, 0.3, 0.1, 0.3, 0.5, 0.5),
+                  cross_tr = 0.5, newcross_tr = 0.1, index_r_rel = 0, index_degree = 8)
+tc <- route_contrasts(toy, by_hg = TRUE)
+b1 <- tc[tc$measure == "cross_form" & tc$bin == HG_BAND_LABELS[1], ]
+check("route_contrasts(): negative H_G in the lowest bin, 0.05 in the second, 0.85 in the top; unconnected runs dropped",
+      identical(unique(tc$bin), HG_BAND_LABELS[c(1, 2, 4, 6)]) && b1$n_rand == 2 && b1$n_sel == 2 &&
+        tc$n_rand[tc$measure == "cross_form" & tc$bin == HG_BAND_LABELS[6]] == 1)
+check("... selective - random of run-level means, Welch SE, +- 1.96 SE",
+      isTRUE(all.equal(b1$diff, mean(c(0.1, 0.3)) - mean(c(0.8, 0.6)))) &&
+        isTRUE(all.equal(b1$hi - b1$diff, 1.96 * sqrt(var(c(0.1, 0.3)) / 2 + var(c(0.8, 0.6)) / 2))))
+n1 <- tc[tc$measure == "newtie_tr" & tc$bin == HG_BAND_LABELS[1], ]
+check("... transmission measures on the runs that take off; a run without a value (NA) is left out",
+      n1$n_rand == 1 && n1$n_sel == 1 && isTRUE(all.equal(c(n1$random, n1$selective), c(0.3, 0.5))))
+rt <- tryCatch(tar_read(mech_routes), error = function(e) NULL)
+if (is.null(rt)) {
+  cat("mech_routes not built -- skipped\n")
+} else {
+  rr1 <- tar_read(route_runs_m1)
+  check("mech_routes: 7 measures, the first batch in the six H_G bins, the second overall (49 rows)",
+        nrow(rt) == 49 && all(table(rt$batch) == c(tie1 = 42, tie2 = 7)) &&
+          setequal(rt$bin[rt$batch == "tie1"], HG_BAND_LABELS) && all(rt$bin[rt$batch == "tie2"] == "all"))
+  tk <- rt[rt$batch == "tie1" & rt$measure == "takeoff", ]
+  check(sprintf("... the bins hold the connected runs of the first batch once (%s)", format(sum(rr1$connected), big.mark = ",")),
+        sum(tk$n_rand + tk$n_sel) == sum(rr1$connected) && all(rr1$hg[rr1$connected] > -1 & rr1$hg[rr1$connected] < 1))
+  ref_dir <- "reports/memo/handoff-2026-10-14/handover/A33"
+  if (!file.exists(file.path(ref_dir, "a2_tie1_by_hg.csv"))) {
+    cat("Claude Science's reference CSVs (reports/memo/, not deposited) not here -- skipped\n")
+  } else {
+    ref <- rbind(cbind(batch = "tie1", read.csv(file.path(ref_dir, "a2_tie1_by_hg.csv"), encoding = "UTF-8")),
+                 cbind(batch = "tie2", read.csv(file.path(ref_dir, "a2_tie2_overall.csv"), encoding = "UTF-8")))
+    ref$bin <- ifelse(ref$band == "all", "all", HG_BAND_LABELS[match(ref$band, HG_BAND_DISPLAY)])
+    m <- merge(rt, ref, by.x = c("batch", "label", "bin"), by.y = c("batch", "measure", "bin"), suffixes = c("", ".ref"))
+    dmax <- max(abs(unlist(lapply(c("random", "selective", "diff", "lo", "hi"), function(cc) m[[cc]] - m[[paste0(cc, ".ref")]]))))
+    check(sprintf("every value as in a2_tie1_by_hg.csv and a2_tie2_overall.csv within 1e-6 (largest %.1e), same runs", dmax),
+          nrow(m) == 49 && dmax < 1e-6 && all(m$n_rand == m$n_rand.ref & m$n_sel == m$n_sel.ref))
+  }
+  mac <- readLines(tar_read(mechanism_macros))
+  val <- function(k) sub("^.*\\\\endcsname\\{(.*)\\}$", "\\1", grep(sprintf("csname mech@%s\\\\endcsname", k), mac, value = TRUE))
+  rk <- c(paste0("route-form-", c("r", "s"), "-", rep(c("h1", "w0"), each = 2)),
+          paste0("route-newcross-", c("r", "s"), "-", rep(c("h1", "w0"), each = 2)),
+          paste0("route-new-d-", c(paste0("h", 1:6), "w0")), "route-to-d-w0",
+          "route-idx-r", "route-idx-r-in0", "route-idx-deg", "route-idx-deg-in0")
+  nw <- rt[rt$batch == "tie2" & rt$measure == "newtie_tr", ]
+  check("mechanism_macros.tex: the 20 route keys after the H3 keys, e.g. route-new-d-w0 in the style of \\ppe",
+        all(vapply(rk, function(k) length(val(k)) == 1, TRUE)) &&
+          val("route-new-d-w0") == sprintf("$%s$~pp [$%s$, $%s$]", fmt_pp(100 * nw$diff, TRUE), fmt_pp(100 * nw$lo),
+                                           fmt_pp(100 * nw$hi)) &&
+          val("route-form-r-h1") == sprintf("%.0f", 100 * rt$random[rt$measure == "cross_form" & rt$bin == HG_BAND_LABELS[1]]) &&
+          val("route-idx-r-in0") %in% c("yes", "no"))
+  grDevices::pdf(NULL)
+  check("the routes figure builds: two panels, H_G bins with the omega = 0 batch at the left",
+        inherits(patchwork::patchworkGrob(tar_read(plot_mech_routes)), "gtable") &&
+          identical(levels(tar_read(plot_mech_routes)$data$cat), c("ω = 0", HG_BAND_DISPLAY)))
+  invisible(grDevices::dev.off())
+}
+
 done()
