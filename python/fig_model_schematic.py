@@ -124,7 +124,7 @@ def draw(out_base, width_mm=140, fs=6):
         if lab == "tie cut":
             lg.text(x0 + 2, 5.0, "\u00d7", ha="center", va="center", fontsize=fs + 2, color="#b23a3a", fontweight="bold")
         lg.text(x0 + 5, 5.0, lab, ha="left", va="center", fontsize=fs - 0.5, color=NAVY); x0 += 13
-    with mpl.rc_context({"savefig.bbox": "standard"}):   # exact width, whatever the caller's rcParams say
+    with mpl.rc_context({"savefig.bbox": "standard", "pdf.fonttype": 42}):   # exact width; TrueType fonts in the PDF
         for ext in ("pdf", "png"):
             fig.savefig(f"{out_base}.{ext}", dpi=400 if ext == "png" else None)
     return fig

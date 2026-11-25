@@ -18,7 +18,7 @@ check("python/requirements.txt pins matplotlib 3.10.9, numpy 2.4.6, networkx 3.7
 check("python/.venv is ignored by git", any(trimws(readLines(".gitignore")) == "python/.venv/"))
 
 cat("\n## the scripts\n")
-src <- "reports/memo/handoff-2026-10-14/handover/A34"
+src <- "reports/memo/handoff-2026-10-14/handover/A36"   # A36: signs placed, TrueType fonts (A34's versions before)
 pairs <- c(fig_model_schematic = "model_schematic.py", fig_model_cld = "sd_diagram.py")
 if (!all(file.exists(file.path(src, pairs)))) {
   cat("Claude Science's originals (reports/memo/, not deposited) not here -- skipped\n")
@@ -28,7 +28,7 @@ if (!all(file.exists(file.path(src, pairs)))) {
     copy <- readLines(file.path("python", paste0(k, ".py")), encoding = "UTF-8")
     identical(copy[seq_along(orig)], orig) && any(grepl('^if __name__ == "__main__":', copy[-seq_along(orig)]))
   }, logical(1))
-  check("python/fig_model_schematic.py and fig_model_cld.py: the originals unchanged, then a main block", all(same))
+  check("python/fig_model_schematic.py and fig_model_cld.py: the A36 originals unchanged, then a main block", all(same))
 }
 
 cat("\n## the exports\n")
@@ -44,6 +44,10 @@ if (is.null(ex)) {
   check(sprintf("the PDFs: one page each, 140 mm wide (%.2f and %.2f cm), no raster image",
                 ck$width_cm[1], ck$width_cm[2]),
         all(ck$pages == 1) && all(abs(ck$width_cm - 14) < 0.036) && all(ck$images == 0))
+  check(sprintf("... every font embedded as TrueType (A36: pdf.fonttype 42; %d and %d fonts)", ck$fonts[1], ck$fonts[2]),
+        all(ck$fonts > 0) && all(ck$fonts == ck$fonts_embedded) &&
+          all(vapply(c(ex$schematic[1], ex$cld[1]), function(f) grepl("/FontFile2", pdf_text(f), fixed = TRUE, useBytes = TRUE),
+                     logical(1))))
 }
 
 cat("\n## the loop check\n")

@@ -60,7 +60,9 @@ LOOPS = [   # (x, y, id, name, member nodes in order)
     (6.62, 1.72, "B4", "separated\ngroups", ["infected", "perceived", "dissolved", "choice", "homophily", "bridges", "transmission"]),
 ]
 
-SIDE = {("dissolved", "contacts"): -1}   # polarity sign right of travel where the left side is crowded
+SIDE = {("dissolved", "contacts"): -1, ("gamma", "transmission"): -1}   # polarity sign right of travel where the left side is crowded
+SIGN_POS = {("formed", "contacts"): 0.45, ("gamma", "transmission"): 0.5}   # position of the sign along the arrow where the default (near the head) is crowded
+SIGN_OFF, SIGN_OFF_EXO = 0.085, 0.12   # distance of the sign from its arrow (parameter arrows are short and the sign sits near the head)
 
 REGIONS = [("disease", 0.05, 2.30, "Disease dynamics"), ("behavior", 2.38, 4.95, "Contact behavior"),
            ("network", 5.03, 7.43, "Network composition")]
@@ -137,9 +139,9 @@ def draw(out_base, sizes=(7, 6.5, 6), width_mm=140, emphasis="selective"):   # L
         col = GREY if exo else (MUTED if muted else NAVY)
         ax.add_patch(FancyArrowPatch(path=Path(seg), arrowstyle="-|>", mutation_scale=7, lw=0.8, color=col, zorder=2))
         n_ = len(seg)
-        i_s = int(n_ * (0.80 if n_ > 120 else 0.62))
+        i_s = int(n_ * SIGN_POS.get((a, b), 0.80 if n_ > 120 else 0.62))
         d = seg[min(i_s + 3, n_ - 1)] - seg[max(i_s - 3, 0)]; d = d / (np.linalg.norm(d) + 1e-9)
-        q = seg[i_s] + np.array([-d[1], d[0]]) * 0.075 * SIDE.get((a, b), 1)
+        q = seg[i_s] + np.array([-d[1], d[0]]) * (SIGN_OFF_EXO if exo else SIGN_OFF) * SIDE.get((a, b), 1)
         ax.text(q[0], q[1], "+" if pol == "+" else "\u2212", ha="center", va="center", fontsize=mid,
                 fontweight="bold", color=col, zorder=4)
     for x, y, lid, name, members in LOOPS:
@@ -148,7 +150,7 @@ def draw(out_base, sizes=(7, 6.5, 6), width_mm=140, emphasis="selective"):   # L
             col = MUTED_RED if lid.startswith("R") else MUTED_BLUE
         ax.text(x, y + 0.07, "\u21bb " + lid, ha="center", va="bottom", fontsize=mid, fontweight="bold", color=col, zorder=4)
         ax.text(x, y + 0.03, name, ha="center", va="top", fontsize=small, color=col, linespacing=1.0, zorder=4)
-    with mpl.rc_context({"savefig.bbox": "standard"}):   # exact width, whatever the caller's rcParams say
+    with mpl.rc_context({"savefig.bbox": "standard", "pdf.fonttype": 42}):   # exact width; TrueType fonts in the PDF
         for ext in ("pdf", "png"):
             fig.savefig(f"{out_base}.{ext}", dpi=400 if ext == "png" else None)
     return fig, n_cycles
