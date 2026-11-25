@@ -1,0 +1,8 @@
+# Python packages for the model figures (A34): python/fig_model_schematic.py and python/fig_model_cld.py,
+# run by the targets export_fig_model_schematic and export_fig_model_cld (R/18_model_figures.R).
+# The environment (python/.venv, not in git) is made from Python 3.14:
+#   py -3.14 -m venv python/.venv                      (Linux/macOS: python3.14 -m venv python/.venv)
+#   python/.venv/Scripts/python -m pip install -r python/requirements.txt   (Linux/macOS: python/.venv/bin/python)
+matplotlib==3.10.9
+numpy==2.4.6
+networkx==3.7

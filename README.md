@@ -60,6 +60,8 @@ pseudocode block is added:
 quarto add leovan/quarto-pseudocode
 ```
 
+**Python, for the two model figures** (`export_fig_model_schematic`, `export_fig_model_cld`): a virtual environment `python/.venv` (not in git) from Python 3.14 with the pinned versions of `python/requirements.txt`: `py -3.14 -m venv python/.venv`, then `python/.venv/Scripts/python -m pip install -r python/requirements.txt` (Linux/macOS: `python3.14` and `python/.venv/bin/python`). Without it these two targets stop and print the same two commands.
+
 ## Run
 
 ```sh

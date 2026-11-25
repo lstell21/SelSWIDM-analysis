@@ -1,0 +1,70 @@
+# Model figures exported by script (A34; R/18_model_figures.R, python/).
+#   Rscript tests/test_model_figures.R
+#   1. venv_python(): the venv's Python, or a stop with the two commands that create it.
+#   2. The scripts: Claude Science's versions plus a main block; the pinned requirements.
+#   3. The exports: PDF and PNG of each, the PDFs one page, 140 mm wide, vector only.
+#   4. The loop check of the causal loop diagram: 8 cycles, 6 labelled; a polarity that does
+#      not match its loop's letter stops the script with an error.
+source("tests/setup.R")
+
+cat("\n## venv_python()\n")
+msg <- tryCatch({ venv_python("python/.no-such-venv"); "" }, error = function(e) conditionMessage(e))
+check("a missing venv stops with the two commands that create it (Python 3.14, the pinned requirements)",
+      grepl("python/.no-such-venv, which is missing", msg, fixed = TRUE) && grepl("-m venv python/.venv", msg, fixed = TRUE) &&
+        grepl("-m pip install -r python/requirements.txt", msg, fixed = TRUE) && grepl("3.14", msg, fixed = TRUE))
+req <- readLines("python/requirements.txt")
+check("python/requirements.txt pins matplotlib 3.10.9, numpy 2.4.6, networkx 3.7",
+      all(c("matplotlib==3.10.9", "numpy==2.4.6", "networkx==3.7") %in% req))
+check("python/.venv is ignored by git", any(trimws(readLines(".gitignore")) == "python/.venv/"))
+
+cat("\n## the scripts\n")
+src <- "reports/memo/handoff-2026-10-14/handover/A34"
+pairs <- c(fig_model_schematic = "model_schematic.py", fig_model_cld = "sd_diagram.py")
+if (!all(file.exists(file.path(src, pairs)))) {
+  cat("Claude Science's originals (reports/memo/, not deposited) not here -- skipped\n")
+} else {
+  same <- vapply(names(pairs), function(k) {
+    orig <- readLines(file.path(src, pairs[[k]]), encoding = "UTF-8")
+    copy <- readLines(file.path("python", paste0(k, ".py")), encoding = "UTF-8")
+    identical(copy[seq_along(orig)], orig) && any(grepl('^if __name__ == "__main__":', copy[-seq_along(orig)]))
+  }, logical(1))
+  check("python/fig_model_schematic.py and fig_model_cld.py: the originals unchanged, then a main block", all(same))
+}
+
+cat("\n## the exports\n")
+ex <- tryCatch(list(schematic = tar_read(export_fig_model_schematic), cld = tar_read(export_fig_model_cld)),
+               error = function(e) NULL)
+if (is.null(ex)) {
+  cat("export_fig_model_* not built -- skipped\n")
+} else {
+  check("each export: <base>.pdf and <base>.png in plots/print/",
+        identical(unname(unlist(ex)), paste0("plots/print/", rep(c("fig_model_schematic", "fig_model_cld"), each = 2),
+                                             c(".pdf", ".png"))) && all(file.exists(unlist(ex))))
+  ck <- do.call(rbind, lapply(c(ex$schematic[1], ex$cld[1]), pdf_check))
+  check(sprintf("the PDFs: one page each, 140 mm wide (%.2f and %.2f cm), no raster image",
+                ck$width_cm[1], ck$width_cm[2]),
+        all(ck$pages == 1) && all(abs(ck$width_cm - 14) < 0.036) && all(ck$images == 0))
+}
+
+cat("\n## the loop check\n")
+py <- tryCatch(venv_python(), error = function(e) NULL)
+if (is.null(py)) {
+  cat("python/.venv missing -- skipped\n")
+} else {
+  out <- system2(py, c("-c", shQuote("import sys; sys.path.insert(0, 'python'); import fig_model_cld as c; print(c.check_loops(), len(c.LOOPS))")),
+                 stdout = TRUE, stderr = TRUE)
+  check("check_loops(): 8 cycles in the edge list, 6 of them labelled loops, every polarity as its letter says",
+        identical(trimws(out), "8 6"))
+  bad <- tempfile(fileext = ".py")
+  x <- readLines("python/fig_model_cld.py", encoding = "UTF-8")
+  i <- grep('("choice", "homophily", "+", 0.0)', x, fixed = TRUE)
+  x[i] <- sub('("choice", "homophily", "+", 0.0)', '("choice", "homophily", "-", 0.0)', x[i], fixed = TRUE)
+  writeLines(x, bad, useBytes = TRUE)
+  res <- suppressWarnings(system2(py, c(shQuote(bad), shQuote(file.path(tempdir(), "bad_cld"))), stdout = TRUE, stderr = TRUE))
+  check("... one link's polarity flipped (choice -> homophily): the script exits with an error and draws nothing",
+        length(i) == 1 && !is.null(attr(res, "status")) && attr(res, "status") != 0 &&
+          any(grepl("does not match its label", res)) && !file.exists(file.path(tempdir(), "bad_cld.pdf")))
+  unlink(bad)
+}
+
+done()

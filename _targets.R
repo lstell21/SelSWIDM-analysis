@@ -987,6 +987,18 @@ list(
   tar_target(export_plot_mech_h3, plot_mech_h3 %>% export_plots_if("mech_h3_new_ties", FIG_W_FULL, fig_px(70))),
   tar_target(export_plot_mech_h3_pdf, plot_mech_h3 %>% export_pdf_if("mech_h3_new_ties", FIG_W_FULL, fig_px(70))),
   # the manuscript's \mech{} macros (style of ame_pp_macros.tex)
+  # model figures drawn by script in Python (A34; R/18_model_figures.R): the
+  # scripts and the pinned requirements are file targets, so an edit re-runs the export
+  tar_target(python_requirements, "python/requirements.txt", format = "file"),
+  tar_target(script_fig_model_schematic, "python/fig_model_schematic.py", format = "file"),
+  tar_target(script_fig_model_cld, "python/fig_model_cld.py", format = "file"),
+  tar_target(export_fig_model_schematic,
+             { python_requirements; run_py_figure(script_fig_model_schematic, "plots/print/fig_model_schematic") },
+             format = "file"),
+  tar_target(export_fig_model_cld,
+             { python_requirements; run_py_figure(script_fig_model_cld, "plots/print/fig_model_cld") },
+             format = "file"),
+
   # tie-level routes by H_G at the outbreak's start, both batches (A33; R/05_mechanism.R)
   tar_target(route_runs_m1, route_runs("m1", manifest_m1)),
   tar_target(route_runs_m2, route_runs("m2", manifest_m2)),
