@@ -193,6 +193,34 @@ check("screen_s_table: the two designs' heads are their names",
                 fixed = TRUE)) &&
         any(grepl("\\textit{Without initial homophily ($\\omega = 0$)} ($n = \\batch{w0-analyzed}$)", tx$screen_s_table,
                   fixed = TRUE)))
+cat("\n## A35: no paired batch and no H3 test in the supplement tables\n")
+pt <- tx$precision_table
+rows <- grep("\\\\\\\\$", pt, value = TRUE)
+check("precision_table: no paired-batch row, no H3 anywhere (header included); its head reads 'pp'",
+      !any(grepl("Paired batch|H3", pt)) && any(grepl("\\multicolumn{2}{c}{pp} \\\\", pt, fixed = TRUE)))
+check(sprintf("... %d rows below the two head rows: the seven design rows and the H1 row, in PRECISION_TABLE_ROWS' order",
+              length(rows) - 2),
+      length(rows) == 2 + 8 && identical(names(PRECISION_TABLE_ROWS)[8], "h1-share") &&
+        identical(sub(" & .*$", "", trimws(rows[-(1:2)])), unname(PRECISION_TABLE_ROWS)))
+pr <- tryCatch(tar_read(precision), error = function(e) NULL)
+if (!is.null(pr))
+  check("... the precision target still computes the dropped rows (p3-delta, p3-w1, h3-low)",
+        all(c("p3-delta", "p3-w1", "h3-low") %in% pr$rows$key))
+et <- tx$exclusion_by_alpha_table
+ex <- tryCatch(tar_read(exclusion_by_alpha), error = function(e) NULL)
+check("exclusion_by_alpha_table: four batch columns (the two designs, tie-level 1 and 2), no paired batch",
+      any(grepl("\\begin{tabular}{l r r r r}", et, fixed = TRUE)) && !any(grepl("Paired", et)) &&
+        identical(EXCLUSION_TABLE_BATCHES, c("main", "w0", "tie1", "tie2")))
+if (!is.null(ex)) {
+  body <- grep("^\\s*\\$[0-9.]+\\$--", et, value = TRUE)
+  cells <- do.call(rbind, lapply(strsplit(sub(" \\\\\\\\$", "", trimws(body)), " & ", fixed = TRUE), `[`, -1))
+  expect <- sapply(EXCLUSION_TABLE_BATCHES, function(b)
+    sprintf("%.1f", ex$excluded_pct[ex$batch == b][match(EXCLUSION_BINS[seq_len(nrow(cells))], ex$bin[ex$batch == b])]))
+  check(sprintf("... every cell (%d bins x 4) is its batch's share in exclusion_by_alpha; the paired batch is still computed",
+                nrow(cells)),
+        identical(unname(cells), unname(expect)) && "paired" %in% ex$batch)
+}
+
 tables <- c(list.files("reports", "_table\\.tex$", full.names = TRUE), "reports/regression_notes.tex")
 check(sprintf("no 'pre-existing' in any of the %d table files the pipeline writes (A32)", length(tables)),
       !any(grepl("pre-existing", unlist(lapply(tables, readLines, encoding = "UTF-8")), ignore.case = TRUE)))

@@ -576,12 +576,15 @@ write_batch_macros <- function(batches, main_filtered, gradient, restricted, pat
 
 # reports/exclusion_by_alpha_table.tex: a booktabs tabular for the supplement
 # (\input inside a table environment; the caption gives the unit, %).
+# The table's columns: A35 dropped the paired batch (no longer in the supplement,
+# M115); exclusion_by_alpha and exclusion_by_alpha.csv still hold it.
+EXCLUSION_TABLE_BATCHES <- c("main", "w0", "tie1", "tie2")
 EXCLUSION_TABLE_HEADS <- c(main = bold_tex(cap1(DESIGN_NAMES_TEX[["main"]])), w0 = bold_tex(cap1(DESIGN_NAMES_TEX[["w0"]])),
-                           paired = "\\textbf{Paired batch}", tie1 = "\\textbf{Tie-level 1}",
-                           tie2 = "\\textbf{Tie-level 2}")
+                           tie1 = "\\textbf{Tie-level 1}", tie2 = "\\textbf{Tie-level 2}")
 
 write_exclusion_table <- function(tab, path = "reports/exclusion_by_alpha_table.tex") {
-  batches <- intersect(names(EXCLUSION_BATCHES), unique(tab$batch))
+  batches <- intersect(EXCLUSION_TABLE_BATCHES, unique(tab$batch))
+  tab <- tab[tab$batch %in% batches, ]
   # bins without simulated networks in any batch are left out (alpha > 0.9 in the final batches; A24); a bin
   # empty in one batch only shows "--" there
   used <- which(vapply(seq_along(EXCLUSION_BINS), function(i) any(tab$n[tab$bin == EXCLUSION_BINS[i]] > 0), logical(1)))
