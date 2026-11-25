@@ -144,7 +144,8 @@ ALPHA_BIN_TEX <- function(bin) {
   lo <- sub("^[\\[(]([0-9.]+),.*$", "\\1", bin); hi <- sub("^.*,([0-9.]+)\\]$", "\\1", bin)
   if (startsWith(bin, "[")) sprintf("$%s \\leq \\alpha \\leq %s$", lo, hi) else sprintf("$%s < \\alpha \\leq %s$", lo, hi)
 }
-BATCH_TEX <- c(main = "design with pre-existing homophily", w0 ="design without pre-existing homophily", paired = "paired batch")
+BATCH_TEX <- c(main = paste("design", DESIGN_NAMES_TEX[["main"]]), w0 = paste("design", DESIGN_NAMES_TEX[["w0"]]),
+               paired = "paired batch")   # design names from TERM_INIT (A32)
 
 st_format <- function(value, fmt) {
   switch(fmt,
@@ -475,6 +476,35 @@ rec-ks-p-selective|recording_check|rec_ks(x, "selective")|p|APP_B_additional-res
 rec-ks-p-random|recording_check|rec_ks(x, "random")|p|APP_B_additional-results.tex:393|= .94
 rec-runs-per-arm|recording_check|x$runs_per_arm|int|APP_B_additional-results.tex:393|200
 rec-n|recording_check|x$N|int|APP_B_additional-results.tex:393|80
+hgw-fs-shg-b|hg_vs_omega_pooled|hgw_of(x, "final size", "s:hg")|d3|new|
+hgw-fs-shg-se|hg_vs_omega_pooled|hgw_of(x, "final size", "s:hg", "se")|d3|new|
+hgw-fs-som-b|hg_vs_omega_pooled|hgw_of(x, "final size", "s:omega")|d3|new|
+hgw-fs-som-se|hg_vs_omega_pooled|hgw_of(x, "final size", "s:omega", "se")|d3|new|
+hgw-to-shg-b|hg_vs_omega_pooled|hgw_of(x, "take-off", "s:hg")|d3|new|
+hgw-to-shg-se|hg_vs_omega_pooled|hgw_of(x, "take-off", "s:hg", "se")|d3|new|
+hgw-to-som-b|hg_vs_omega_pooled|hgw_of(x, "take-off", "s:omega")|d3|new|
+hgw-to-som-se|hg_vs_omega_pooled|hgw_of(x, "take-off", "s:omega", "se")|d3|new|
+hgw-sg-shg-b|hg_vs_omega_pooled|hgw_of(x, "size given take-off", "s:hg")|d3|new|
+hgw-sg-shg-se|hg_vs_omega_pooled|hgw_of(x, "size given take-off", "s:hg", "se")|d3|new|
+hgw-sg-som-b|hg_vs_omega_pooled|hgw_of(x, "size given take-off", "s:omega")|d3|new|
+hgw-sg-som-se|hg_vs_omega_pooled|hgw_of(x, "size given take-off", "s:omega", "se")|d3|new|
+hgw-r|hg_vs_omega_pooled|x$r_omega_hg[1]|d3|new|
+hgw-neg|hg_vs_omega_bins|hgw_neg(x)|text|new|
+hgw-sig|hg_vs_omega_bins|hgw_sig(x)|int|new|
+lv-r-h1|premise_levels_hg|lv_of(x, "H_G < 0.05", "random")|d1|new|
+lv-r-h2|premise_levels_hg|lv_of(x, "H_G 0.05-0.15", "random")|d1|new|
+lv-r-h3|premise_levels_hg|lv_of(x, "H_G 0.15-0.35", "random")|d1|new|
+lv-r-h4|premise_levels_hg|lv_of(x, "H_G 0.35-0.65", "random")|d1|new|
+lv-r-h5|premise_levels_hg|lv_of(x, "H_G 0.65-0.85", "random")|d1|new|
+lv-r-h6|premise_levels_hg|lv_of(x, "H_G > 0.85", "random")|d1|new|
+lv-s-h1|premise_levels_hg|lv_of(x, "H_G < 0.05", "selective")|d1|new|
+lv-s-h2|premise_levels_hg|lv_of(x, "H_G 0.05-0.15", "selective")|d1|new|
+lv-s-h3|premise_levels_hg|lv_of(x, "H_G 0.15-0.35", "selective")|d1|new|
+lv-s-h4|premise_levels_hg|lv_of(x, "H_G 0.35-0.65", "selective")|d1|new|
+lv-s-h5|premise_levels_hg|lv_of(x, "H_G 0.65-0.85", "selective")|d1|new|
+lv-s-h6|premise_levels_hg|lv_of(x, "H_G > 0.85", "selective")|d1|new|
+lv-r-w0|premise_levels_hg|lv_of(x, "omega = 0", "random")|d1|new|
+lv-s-w0|premise_levels_hg|lv_of(x, "omega = 0", "selective")|d1|new|
 ', sep = "|", quote = "", stringsAsFactors = FALSE, colClasses = "character", strip.white = TRUE)
 
 

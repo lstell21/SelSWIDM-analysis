@@ -141,6 +141,112 @@ ame_omega_bands <- function(data, design, terms = STRATUM_TERMS, parts = names(A
   out
 }
 
+# ame_omega_bands() with the binning variable, its bands and their labels as
+# arguments (A32, for the bins of H_G). With the defaults it returns what
+# ame_omega_bands() returns (tests/test_ame.R). ame_omega_bands() itself is left
+# as it is: its targets (ame_pp_main, 29 min in its last build; ame_pp_phase3)
+# would rebuild if its code changed.
+ame_bands <- function(data, design, var = "nb.omega", bands = OMEGA_BANDS, labels = OMEGA_BAND_LABELS,
+                      terms = STRATUM_TERMS, parts = names(AME_PARTS), response = DEFAULT_RESPONSE, pooled = TRUE,
+                      takeoff_pct = TAKEOFF_PCT, conditioning = "averaged over the band's runs") {
+  rows <- lapply(seq_along(bands), function(i) {
+    b <- bands[[i]]
+    fits <- twopart_fits(data %>% filter(.data[[var]] >= b[1], .data[[var]] < b[2]), terms, response, takeoff_pct)
+    lapply(parts, function(p) ame_row(design, labels[i], p, conditioning, ame_s(fits[[p]], seed = AME_SEED + i)))
+  })
+  out <- do.call(ame_rows, unlist(rows, recursive = FALSE))
+  if (pooled) {
+    finals <- lapply(rows, function(r) Filter(function(x) x$part == "final", r)[[1]])
+    share <- vapply(finals, function(x) as.numeric(x$n), numeric(1))
+    share <- share / sum(share)
+    sims <- Reduce(`+`, Map(function(x, w) w * attr(x, "sims"), finals, share))
+    weighted <- data.frame(b_model = sum(share * vapply(finals, `[[`, numeric(1), "b_model")),
+                           ame_pp  = sum(share * vapply(finals, `[[`, numeric(1), "ame_pp")),
+                           lo = unname(quantile(sims, 0.025)), hi = unname(quantile(sims, 0.975)),
+                           n = sum(vapply(finals, function(x) as.numeric(x$n), numeric(1))))
+    all_fit <- glm(make_formula(terms, response), family = quasibinomial, data = data)
+    out <- ame_rows(out,
+                    ame_row(design, "pooled", "final", "averaged over all runs", ame_s(all_fit)),
+                    ame_row(design, "weighted average of bands", "final",
+                            "band AMEs weighted by their share of runs", weighted))
+  }
+  out
+}
+
+# The design with initial homophily in bins of H_G at the outbreak's start
+# (A32): the within-band AMEs of the three parts (take-off, size given take-off,
+# final size), same specification and seeds as the omega bands.
+ame_hg <- function(data) {
+  ame_bands(data, "main", var = HG_VAR, bands = HG_BANDS, labels = HG_BAND_LABELS, pooled = FALSE,
+            conditioning = "averaged over the bin's runs")
+}
+
+# Predicted final size (%) of every run of `fit` with s set to 0 (random) and
+# to 1 (selective), averaged over the runs, with 95 % simulation intervals from
+# the draws ame_s() takes with the same seed: selective - random is ame_s()'s
+# AME (A32, the premise figure). runs: the fit's runs per condition.
+levels_s <- function(fit, seed = AME_SEED, B = AME_B) {
+  data <- fit$data
+  x1 <- ame_matrix(fit, transform(data, nb.isselective = 1))
+  x0 <- ame_matrix(fit, transform(data, nb.isselective = 0))
+  beta <- coef(fit)
+  level <- function(x, b) 100 * colMeans(plogis(x %*% b))
+  set.seed(seed)
+  draws <- t(MASS::mvrnorm(B, beta, vcov(fit)))
+  chunks <- split(seq_len(B), ceiling(seq_len(B) / 100))
+  sims <- function(x) unlist(lapply(chunks, function(j) level(x, draws[, j, drop = FALSE])))
+  s0 <- sims(x0)
+  s1 <- sims(x1)
+  data.frame(condition = c("random", "selective"), level = c(level(x0, beta), level(x1, beta)),
+             lo = unname(c(quantile(s0, 0.025), quantile(s1, 0.025))),
+             hi = unname(c(quantile(s0, 0.975), quantile(s1, 0.975))),
+             runs = c(sum(data$nb.isselective == 0), sum(data$nb.isselective == 1)), n = nrow(data))
+}
+
+# The premise figure's levels (A32): per H_G bin of the design with initial
+# homophily, and for the design without (omega = 0), from the final-size fit
+# behind the AME (twopart_fits(), seeds as ame_bands() and ame_omega0()). Stops
+# if selective - random differs from the stored AME.
+premise_levels <- function(data_main, data_w0, ame_hg, ame_w0) {
+  rows <- lapply(seq_along(HG_BANDS), function(i) {
+    b <- HG_BANDS[[i]]
+    fit <- twopart_fits(data_main %>% filter(.data[[HG_VAR]] >= b[1], .data[[HG_VAR]] < b[2]))$final
+    cbind(design = "main", bin = HG_BAND_LABELS[i], levels_s(fit, seed = AME_SEED + i))
+  })
+  w0 <- cbind(design = "omega0", bin = "omega = 0", levels_s(twopart_fits(data_w0)$final))
+  out <- do.call(rbind, c(list(w0), rows))
+  diff <- out$level[out$condition == "selective"] - out$level[out$condition == "random"]
+  ame <- c(ame_w0$ame_pp[ame_w0$scope == "omega = 0" & ame_w0$part == "final"],
+           vapply(HG_BAND_LABELS, function(l) ame_hg$ame_pp[ame_hg$scope == l & ame_hg$part == "final"], numeric(1)))
+  check_same_b(diff, unname(ame), "the final-size AMEs (ame_pp_hg, ame_pp_omega0)", tol = 1e-8)
+  out
+}
+
+# ame_pp_macros.tex keys of the H_G bins (A32), parallel to the band keys:
+# to-h1 ... to-h6, sg-h1 ... sg-h6, fs-h1 ... fs-h6.
+AME_HG_PART_KEYS <- c(takeoff = "to", conditional = "sg", final = "fs")
+ame_hg_keys <- function(ame_hg) {
+  d <- ame_hg[order(match(ame_hg$part, names(AME_HG_PART_KEYS)), match(ame_hg$scope, HG_BAND_LABELS)), ]
+  data.frame(key = paste0(AME_HG_PART_KEYS[d$part], "-h", match(d$scope, HG_BAND_LABELS)),
+             ame_pp = d$ame_pp, lo = d$lo, hi = d$hi, n = d$n, part = d$part, scope = d$scope)
+}
+
+# reports/ame_pp_hg.csv: per H_G bin the runs per condition, the three AMEs
+# (pp, 95 % simulation interval, runs in the fit) and the premise levels (A32).
+write_hg_csv <- function(ame_hg, levels, path = "reports/ame_pp_hg.csv") {
+  k <- ame_hg_keys(ame_hg)
+  ame <- data.frame(bin = k$scope, quantity = paste("AME,", AME_PARTS[k$part]), key = k$key, estimate = k$ame_pp,
+                    lo = k$lo, hi = k$hi, runs = k$n)
+  lv <- data.frame(bin = levels$bin, quantity = paste("predicted final size,", levels$condition),
+                   key = paste0("lv-", substr(levels$condition, 1, 1), "-",
+                                ifelse(levels$bin == "omega = 0", "w0", paste0("h", match(levels$bin, HG_BAND_LABELS)))),
+                   estimate = levels$level, lo = levels$lo, hi = levels$hi, runs = levels$runs)
+  out <- rbind(lv, ame)
+  out[c("estimate", "lo", "hi")] <- lapply(out[c("estimate", "lo", "hi")], round, 3)
+  write.csv(out, path, row.names = FALSE, fileEncoding = "UTF-8")
+  path
+}
+
 
 # Take-off and size-given-take-off AMEs on all of `data` (one design, e.g. the
 # omega = 0 endpoint) at a take-off threshold (takeoff_sensitivity()).
@@ -412,11 +518,14 @@ write_ame_macros <- function(tab, path = "reports/ame_pp_macros.tex") {
 
 # As plot_omega_gradient() and plot_twopart(), with the effects in pp and the
 # simulation CIs.
-PP_DESIGNS <- c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)")
+# The designs' names from R/03_specification.R (A32; until then "main design,
+# within bands of ω" and "ω fixed at 0 (separate design)", relabelled at export).
+PP_DESIGNS <- c(design_name_2l("main"), design_name_2l("w0"))
 
-ame_band_data <- function(ame_main, ame_w0) {
+# `labels`: the band (or bin) keys of the main design's rows (A32: the H_G bins).
+ame_band_data <- function(ame_main, ame_w0, labels = OMEGA_BAND_LABELS) {
   d <- rbind(ame_w0[ame_w0$scope == "omega = 0", ],
-             ame_main[ame_main$scope %in% OMEGA_BAND_LABELS, ])
+             ame_main[ame_main$scope %in% labels, ])
   d$design <- factor(ifelse(d$scope == "omega = 0", PP_DESIGNS[2], PP_DESIGNS[1]), levels = PP_DESIGNS)
   d
 }
@@ -461,10 +570,15 @@ TWOPART_Y      <- "Effect of contact selection\n(percentage points)"
 # main design's bands can be read against it (Hendrik, 30 Oct; A13)
 TWOPART_REF_LABEL <- "ω = 0 batch"
 
-plot_twopart_pp <- function(ame_main, ame_w0) {
-  d <- ame_band_data(ame_main, ame_w0)
-  d$band <- factor(d$scope, levels = c("omega = 0", OMEGA_BAND_LABELS),
-                   labels = c("ω = 0", OMEGA_BAND_DISPLAY))   # the same labels as before, now from one constant
+# A32: the same figure by H_G bins (labels = HG_BAND_LABELS, display =
+# HG_BAND_DISPLAY, x_title = HG_AXIS_TITLE); the defaults draw it by omega bands.
+# ref_vjust lifts the reference line's label: by H_G, -1 keeps it 1 mm clear of
+# the take-off panel's 0.35-0.65 interval (at -0.5, 0.4 mm at 400 %).
+plot_twopart_pp <- function(ame_main, ame_w0, labels = OMEGA_BAND_LABELS, display = OMEGA_BAND_DISPLAY,
+                            x_title = NULL, ref_vjust = -0.5) {
+  d <- ame_band_data(ame_main, ame_w0, labels)
+  d$band <- factor(d$scope, levels = c("omega = 0", labels),
+                   labels = c("ω = 0", display))   # the same labels as before, now from one constant
   d$part <- factor(d$part, levels = names(TWOPART_TITLES), labels = TWOPART_TITLES)
   ref <- d[d$scope == "omega = 0", c("part", "ame_pp")]
   ggplot(d, aes(band, ame_pp, colour = design)) +
@@ -472,7 +586,7 @@ plot_twopart_pp <- function(ame_main, ame_w0) {
     geom_hline(data = ref, aes(yintercept = ame_pp), colour = PAL_DESIGN[["comparison"]],
                linetype = "dashed", linewidth = FIG_BAR_LINEWIDTH) +
     geom_text(data = ref, aes(x = Inf, y = ame_pp), label = TWOPART_REF_LABEL, inherit.aes = FALSE,
-              hjust = 1.05, vjust = -0.5, size = FIG_LABEL_SIZE, colour = PAL_DESIGN[["comparison"]]) +
+              hjust = 1.05, vjust = ref_vjust, size = FIG_LABEL_SIZE, colour = PAL_DESIGN[["comparison"]]) +
     geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = FIG_BAR_LINEWIDTH) +
     geom_point(size = FIG_ESTIMATE_SIZE) +
     facet_wrap(~ part, nrow = 1) +
@@ -480,5 +594,29 @@ plot_twopart_pp <- function(ame_main, ame_w0) {
     labs(y = TWOPART_Y) +
     # seven band labels per panel collide at the theme size: angled, not shrunk;
     # facet titles at the theme's text size (A7b) are now theme_selcor()'s default
-    theme(axis.text.x = element_text(angle = 45, hjust = 1), strip.clip = "off")
+    theme(axis.text.x = element_text(angle = 45, hjust = 1), strip.clip = "off") +
+    if (is.null(x_title)) NULL else labs(x = x_title)
+}
+
+# x axis of the figures by H_G (A32): H with subscript G, bold like the other
+# axis titles (plotmath ignores the theme's bold face, so bold() sets it).
+HG_AXIS_TITLE <- expression(bold(H[G] ~ "at the outbreak's start"))
+PREMISE_Y <- "Predicted final size (% infected)"
+
+# The premise figure (A32, design check D1): predicted final size per condition
+# in each H_G bin of the design with initial homophily, averaged over the bin's
+# runs (premise_levels()), with 95 % simulation intervals; the design without
+# (omega = 0) as two reference points at the left, set off by a dotted line.
+plot_premise_levels <- function(levels) {
+  d <- levels
+  d$bin <- factor(d$bin, levels = c("omega = 0", HG_BAND_LABELS), labels = c("ω = 0", HG_BAND_DISPLAY))
+  d$condition <- factor(d$condition, levels = names(PAL_CONDITION))
+  dodge <- position_dodge(width = 0.45)
+  ggplot(d, aes(bin, level, colour = condition)) +
+    geom_vline(xintercept = 1.5, colour = FIG_REF_COLOUR, linewidth = FIG_BAR_LINEWIDTH, linetype = "dotted") +
+    geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.25, linewidth = FIG_BAR_LINEWIDTH, position = dodge) +
+    geom_point(size = FIG_ESTIMATE_SIZE, position = dodge) +
+    scale_colour_manual(values = PAL_CONDITION) +
+    labs(x = HG_AXIS_TITLE, y = PREMISE_Y, colour = FIG_LABELS$condition) +
+    theme_selcor()
 }

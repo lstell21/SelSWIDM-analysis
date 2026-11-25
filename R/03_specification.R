@@ -95,6 +95,38 @@ OMEGA_BAND_LABELS <- c("< 0.05", "0.05-0.15", "0.15-0.35",
 # labels above stay as they are because they key the stored results. Ranges
 # with an en dash, as in every other figure label (figure audit, 27 Oct).
 OMEGA_BAND_DISPLAY <- gsub("-", "\u2013", sub("^> ", "≥ ", OMEGA_BAND_LABELS), fixed = TRUE)
+# Bins of H_G, the network's homophily in risk perception at the outbreak's
+# start (A32, 25 Nov 2026), with the inner cut points of OMEGA_BANDS: the lowest
+# bin takes every value below 0.05, negative ones included, the top bin every
+# value from 0.85 (as hg_band in Claude Science's tie_mechanism.py). The labels
+# key the stored results, so they differ from the omega bands' keys; printed,
+# the bins read like the bands.
+HG_VAR <- "net.assortativity.risk.perception.pre.epidemic"
+HG_BANDS <- list(c(-Inf, 0.05), c(0.05, 0.15), c(0.15, 0.35), c(0.35, 0.65), c(0.65, 0.85), c(0.85, Inf))
+HG_BAND_LABELS <- paste("H_G", OMEGA_BAND_LABELS)
+HG_BAND_DISPLAY <- OMEGA_BAND_DISPLAY
+
+# The term for the homophily the network has before the outbreak (A32): every
+# figure and table label takes it from here, capitalised at label starts.
+# Leonard decides the term with André on 27 Nov 2026; the default is "initial
+# homophily".
+TERM_INIT <- "initial homophily"
+cap1 <- function(x) paste0(toupper(substring(x, 1, 1)), substring(x, 2))
+# The two designs' names, the same in every figure and table the manuscript
+# includes (A30, A32); _TEX for the LaTeX tables, bold_tex() for bold heads.
+DESIGN_NAMES <- c(main = paste("with", TERM_INIT, "(ω from 0 to 1)"), w0 = paste("without", TERM_INIT, "(ω = 0)"))
+DESIGN_NAMES_TEX <- c(main = paste("with", TERM_INIT, "($\\omega$ from 0 to 1)"),
+                      w0 = paste("without", TERM_INIT, "($\\omega = 0$)"))
+bold_tex <- function(x) sprintf("\\textbf{%s}", gsub("\\$([^$]*)\\$", "$\\\\boldsymbol{\\1}$", x))
+# In figures on two lines: the term, then the range of omega.
+design_name_2l <- function(design, cap = FALSE) {
+  x <- sub(" (", "\n(", DESIGN_NAMES[[design]], fixed = TRUE)
+  if (cap) cap1(x) else x
+}
+# Panel titles of the figures with both designs (Figures 1 and 3; until A32 in
+# R/00_theme.R, where the main design's title was relabelled at export).
+DESIGN_TITLES <- c(main = design_name_2l("main", cap = TRUE), w0 = design_name_2l("w0", cap = TRUE))
+
 ALPHA_BANDS <- list(c(0, 0.2), c(0.2, 0.4), c(0.4, 0.6), c(0.6, 0.8), c(0.8, 1.01))
 # The top band is labelled 0.8-0.9: the final batches draw alpha ~ U[0, 0.9]
 # (A19, plan item 9). Its bounds stay [0.8, 1.01), so in the current batches
@@ -544,7 +576,7 @@ write_batch_macros <- function(batches, main_filtered, gradient, restricted, pat
 
 # reports/exclusion_by_alpha_table.tex: a booktabs tabular for the supplement
 # (\input inside a table environment; the caption gives the unit, %).
-EXCLUSION_TABLE_HEADS <- c(main = "\\textbf{With pre-existing homophily}", w0 ="$\\boldsymbol{\\omega = 0}$",
+EXCLUSION_TABLE_HEADS <- c(main = bold_tex(cap1(DESIGN_NAMES_TEX[["main"]])), w0 = bold_tex(cap1(DESIGN_NAMES_TEX[["w0"]])),
                            paired = "\\textbf{Paired batch}", tie1 = "\\textbf{Tie-level 1}",
                            tie2 = "\\textbf{Tie-level 2}")
 

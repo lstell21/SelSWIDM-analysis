@@ -307,10 +307,10 @@ write_screen_s_table <- function(screen_main, screen_w0, path = "reports/screen_
     table_lines_header("screen_s_table",
                        "Rows of tab:app:screen: term, estimate per SD, SE per SD, p, delta pseudo R2, admitted. Needs batch_macros.tex."),
     paste0("    ", c(
-      "\\multicolumn{6}{l}{\\textit{With pre-existing homophily} ($n = \\batch{main-analyzed}$)} \\\\",
+      sprintf("\\multicolumn{6}{l}{\\textit{%s} ($n = \\batch{main-analyzed}$)} \\\\", cap1(DESIGN_NAMES_TEX[["main"]])),
       screen_s_rows(screen_main),
       "\\midrule",
-      "\\multicolumn{6}{l}{\\textit{Design without pre-existing homophily} ($n = \\batch{w0-analyzed}$)} \\\\",
+      sprintf("\\multicolumn{6}{l}{\\textit{%s} ($n = \\batch{w0-analyzed}$)} \\\\", cap1(DESIGN_NAMES_TEX[["w0"]])),
       screen_s_rows(screen_w0)))), path)
 }
 

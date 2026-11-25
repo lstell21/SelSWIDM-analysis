@@ -17,9 +17,11 @@ PRINT_LABEL_MAP <- c(
   "Effect of contact selection\n(percentage points)" = "Effect of selective contact reduction\n(percentage points)",
   "Clustering coefficient\nat time step 9" = "Clustering coefficient\nat time step 30",
   "Health behavior homophily\nat time step 9" = "Health behavior homophily\nat time step 30",
-  "Baseline likelihood of ties similar in risk perception (ω)" = "Pre-existing homophily (ω)",   # A24
-  # panel (a) title of the figures with both designs (plot titles go through this map too; A29)
-  "Main design\n(ω from 0 to 1)" = "With pre-existing\nhomophily (ω from 0 to 1)")
+  # A24; the term from TERM_INIT since A32 (plot titles go through this map too, A29)
+  "Baseline likelihood of ties similar in risk perception (ω)" = paste0(cap1(TERM_INIT), " (ω)"))
+# The panel titles of the figures with both designs (A29: the main design's
+# relabelled here) and Figure 2's design keys (A24, A29) carry the designs'
+# names from R/03_specification.R and R/06_ame.R since A32.
 # Exceptions by figure name, list(<figure> = c(old = new)) (A29). None at
 # present: Figure 1's panel (a) title was on three lines while its legend sat at
 # the right (panel 28.9 mm wide); with the legend below (A31) the panel is 52 mm
@@ -31,11 +33,8 @@ print_label_map <- function(name = NULL) {
   if (length(o)) m[names(o)] <- o
   m
 }
-# Values of a discrete scale (legend keys): the arms of the paired batch, the
-# designs of Figure 2 (A24; the design with pre-existing homophily, A29).
-PRINT_LEVEL_MAP <- c(static = "frozen", dynamic = "adapting",
-                     "ω fixed at 0\n(separate design)" = "design without pre-existing\nhomophily (ω = 0)",
-                     "main design,\nwithin bands of ω" = "with pre-existing homophily,\nwithin bands of ω")
+# Values of a discrete scale (legend keys): the arms of the paired batch (A24).
+PRINT_LEVEL_MAP <- c(static = "frozen", dynamic = "adapting")
 # Constant text drawn in a panel (A24: Figure 2's reference line).
 PRINT_TEXT_MAP <- c("ω = 0 batch" = "ω = 0 design")
 # Levels of a facet variable in the plot's data (A24: alpha is at most 0.9).
@@ -165,15 +164,24 @@ relabel_print <- function(p, p_top = P_SCALE_TOP, name = NULL) {
 # at the right took too much width): the same, its two keys (colour and fill of
 # one scale, so both guides in one row) below the two panels, which share the
 # full width; `&` reaches both panels and the collected legend of the patchwork.
+# A32: Figure 2 by H_G as Figure 2; the premise figure's legend below as Figure 1's.
+layout_twopart_pp <- function(p) {
+  p + guides(colour = guide_legend(nrow = 1)) +
+    theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
+          legend.key.height = unit(1.2, "lines"), legend.key.spacing.x = unit(4, "mm"),
+          legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
+}
 PRINT_LAYOUTS <- list(
-  c2_3_twopart_pp = function(p) {
-    p + guides(colour = guide_legend(nrow = 1)) +
-      theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
-            legend.key.height = unit(1.2, "lines"), legend.key.spacing.x = unit(4, "mm"),
-            legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
-  },
+  c2_3_twopart_pp = layout_twopart_pp,
+  c2_3_twopart_pp_hg = layout_twopart_pp,
   c1_3_change_homophily_both = function(p) {
     p & guides(colour = guide_legend(nrow = 1), fill = guide_legend(nrow = 1)) &
+      theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
+            legend.key.spacing.x = unit(4, "mm"),
+            legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
+  },
+  premise_levels_hg = function(p) {
+    p + guides(colour = guide_legend(nrow = 1)) +
       theme(legend.position = "bottom", legend.direction = "horizontal", legend.title.position = "left",
             legend.key.spacing.x = unit(4, "mm"),
             legend.margin = margin(0, 0, 0, 0), legend.box.spacing = unit(1.5, "mm"))
@@ -241,6 +249,12 @@ PRINT_PDFS <- data.frame(
   # the five- and six-row grids (22 mm); c2_final_size and w0_c2_final_size have no p label (show_p = FALSE)
   p_top = c(NA, NA, NA, NA, 112, 112, NA, NA, NA, NA, 116, 126, 116, 126, NA, NA, NA),
   stringsAsFactors = FALSE)
+# A32: Figure 2 by H_G at the outbreak's start and the premise figure, both at
+# Figure 2's print size (the PNG exports at 65 mm)
+PRINT_PDFS <- rbind(PRINT_PDFS, data.frame(
+  target = c("pdf_c2_twopart_pp_hg", "pdf_premise_levels_hg"), plot = c("plot_c2_twopart_pp_hg", "plot_premise_levels_hg"),
+  name = c("c2_3_twopart_pp_hg", "premise_levels_hg"), width_mm = 140, height_mm = 75, appendix = FALSE, raster = FALSE,
+  p_top = NA, stringsAsFactors = FALSE))
 RASTER_DPI <- 600
 
 print_pdf_path <- function(name, appendix) paste0(if (appendix) "plots/print/appendix/" else "plots/print/", name, ".pdf")

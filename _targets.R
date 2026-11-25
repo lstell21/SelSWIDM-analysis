@@ -842,7 +842,9 @@ list(
                placebo_p3 = placebo_p3, omega_gradient_p3 = omega_gradient_p3, model_p3 = model_p3,
                mech_check3 = mech_check3, mech_h1 = mech_h1, ame_pp_d_ends = ame_pp_d_ends,
                burn_in_max_cells = burn_in_max_cells, turnover_by_design = turnover_by_design,
-               pre_homophily_w0_by_n = pre_homophily_w0_by_n, recording_check = recording_check))),
+               pre_homophily_w0_by_n = pre_homophily_w0_by_n, recording_check = recording_check,
+               hg_vs_omega_pooled = hg_vs_omega_pooled, hg_vs_omega_bins = hg_vs_omega_bins,
+               premise_levels_hg = premise_levels_hg))),
   tar_target(stats_macros, write_stats_macros(stats_values, "reports/stats_macros.tex"), format = "file"),
 
   # figures as vector PDF with the manuscript's labels (A23; R/16_print_pdf.R):
@@ -1037,12 +1039,37 @@ list(
     write_ame_csv(ame_pp_table, "reports/ame_pp.csv"),
     format = "file"
   ),
-  # the manuscript's \ppe / \ppv / \ppci macros, one key per statement (A4)
+  # the manuscript's \ppe / \ppv / \ppci macros, one key per statement (A4);
+  # the keys of the H_G bins (to-h1 ... fs-h6) after them (A32)
   tar_target(
     ame_pp_macros,
-    write_ame_macros(ame_pp_table, "reports/ame_pp_macros.tex"),
+    write_ame_macros(dplyr::bind_rows(ame_pp_table, ame_hg_keys(ame_pp_hg)), "reports/ame_pp_macros.tex"),
     format = "file"
   ),
+  # H_G at the outbreak's start (A32, 25 Nov 2026): the within-band AMEs in bins
+  # of H_G of the design with initial homophily, the predicted final size per
+  # condition (premise figure) and Figure 2 by H_G; see R/06_ame.R
+  tar_target(ame_pp_hg, ame_hg(ss_data_filtered %>% as_proportion())),
+  tar_target(premise_levels_hg,
+             premise_levels(ss_data_filtered %>% as_proportion(), ss_data_w0_filtered %>% as_proportion(),
+                            ame_pp_hg, ame_pp_omega0)),
+  tar_target(ame_pp_hg_csv, write_hg_csv(ame_pp_hg, premise_levels_hg, "reports/ame_pp_hg.csv"), format = "file"),
+  tar_target(plot_c2_twopart_pp_hg,
+             plot_twopart_pp(ame_pp_hg, ame_pp_omega0, labels = HG_BAND_LABELS, display = HG_BAND_DISPLAY,
+                             x_title = HG_AXIS_TITLE, ref_vjust = -1)),
+  tar_target(export_plot_c2_twopart_pp_hg,
+             plot_c2_twopart_pp_hg %>% export_plots("c2_3_twopart_pp_hg", FIG_W_FULL, fig_px(65))),
+  tar_target(plot_premise_levels_hg, plot_premise_levels(premise_levels_hg)),
+  tar_target(export_plot_premise_levels_hg,
+             plot_premise_levels_hg %>% export_plots("premise_levels_hg", FIG_W_FULL, fig_px(65))),
+  # within-omega check of homophily (A32; A1 of a_results_2026-11-25.md): s x H_G
+  # at fixed omega, pooled and in omega bins of width 0.1; see R/17_hg_vs_omega.R
+  tar_target(hg_vs_omega_pooled, hgw_pooled(ss_data_filtered)),
+  tar_target(hg_vs_omega_bins, hgw_bins(ss_data_filtered)),
+  tar_target(hg_vs_omega_csv, write_hgw_csv(hg_vs_omega_pooled, hg_vs_omega_bins, "reports/hg_vs_omega.csv"),
+             format = "file"),
+  tar_target(hg_vs_omega_table, write_hgw_table(hg_vs_omega_pooled, hg_vs_omega_bins, "reports/hg_vs_omega_table.tex"),
+             format = "file"),
   # pp versions of Figures c2_2 and c2_3 (the log-odds versions stay)
   tar_target(
     plot_c2_omega_gradient_pp,

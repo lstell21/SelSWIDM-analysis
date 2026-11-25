@@ -5,7 +5,7 @@ author:
   - Hendrik Nunner
   - Leonard Stellbrink
   - André Calero Valdez
-affiliation: "Institute for Multimedia and Interactive Systems (IMIS), University of Lübeck, Germany"
+affiliation: "Institute of Human-Centered Interactive Systems (IMIS), University of Luebeck, Germany"
 date: "`r Sys.Date()`"
 
 # general setup

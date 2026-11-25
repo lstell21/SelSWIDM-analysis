@@ -4,7 +4,7 @@ title: "Selective Contact Reduction Mitigate Disease Transmission Dynamics in Ad
 author:
   - Hendrik Nunner
   - TBD
-affiliation: "Institute for Multimedia and Interactive Systems (IMIS), University of Lübeck, Germany"
+affiliation: "Institute of Human-Centered Interactive Systems (IMIS), University of Luebeck, Germany"
 date: "`r Sys.Date()`"
 
 # general setup

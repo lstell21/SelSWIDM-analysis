@@ -26,28 +26,28 @@ check("patchwork: every panel relabelled", pw[[1]]$labels$colour == "Type of con
 check("a plot without old labels is returned as it was, with no changes",
       is.null(attr(relabel_print(ggplot(d, aes(x, y)) + geom_point()), "print_changes")))
 
-cat("\n## A29: the design with pre-existing homophily\n")
-old_title <- "Main design\n(ω from 0 to 1)"
+cat("\n## A29, A32: plot titles and the designs' names\n")
+old_title <- FIG_LABELS$omega_baseline
 t2 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title))
-check("plot titles go through PRINT_LABEL_MAP: 'With pre-existing\\nhomophily (ω from 0 to 1)', recorded as 'plot title'",
-      t2$labels$title == "With pre-existing\nhomophily (ω from 0 to 1)" && identical(attr(t2, "print_changes")$element, "plot title"))
+check("plot titles go through PRINT_LABEL_MAP (e.g. omega's title -> 'Initial homophily (ω)'), recorded as 'plot title'",
+      t2$labels$title == "Initial homophily (ω)" && identical(attr(t2, "print_changes")$element, "plot title"))
 t3 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title), name = "c1_3_change_homophily_both")
-check("... no figure has an exception since A31: Figure 1 (c1_3_change_homophily_both) takes the map's two lines too",
-      t3$labels$title == "With pre-existing\nhomophily (ω from 0 to 1)" && length(PRINT_LABEL_MAP_FIGURE) == 0 &&
+check("... no figure has an exception since A31: Figure 1 (c1_3_change_homophily_both) takes the map too",
+      t3$labels$title == "Initial homophily (ω)" && length(PRINT_LABEL_MAP_FIGURE) == 0 &&
         identical(print_label_map("c1_3_change_homophily_both"), PRINT_LABEL_MAP) && identical(print_label_map(), PRINT_LABEL_MAP))
 saved_exceptions <- PRINT_LABEL_MAP_FIGURE
-PRINT_LABEL_MAP_FIGURE <- list(toy = c("Main design\n(ω from 0 to 1)" = "three\nline\ntitle"))
+PRINT_LABEL_MAP_FIGURE <- list(toy = setNames("three\nline\ntitle", old_title))
 t4 <- relabel_print(ggplot(d, aes(x, y)) + geom_point() + ggtitle(old_title), name = "toy")
 check("... an exception by figure name still overrides the map for that figure only (toy)",
       t4$labels$title == "three\nline\ntitle" && identical(print_label_map("other"), PRINT_LABEL_MAP))
 PRINT_LABEL_MAP_FIGURE <- saved_exceptions
-dk <- data.frame(x = 1:2, y = 1:2, design = factor(c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)"),
-                                                   levels = c("main design,\nwithin bands of ω", "ω fixed at 0\n(separate design)")))
+dk <- data.frame(x = 1:2, y = 1:2, design = factor(PP_DESIGNS, levels = PP_DESIGNS))
 k <- relabel_print(ggplot(dk, aes(x, y, colour = design)) + geom_point() +   # a scale of its own, as in Figure 2
                      scale_colour_manual(values = c("navy", "seagreen")))
-check("legend keys: 'with pre-existing homophily, within bands of ω' and 'design without pre-existing homophily (ω = 0)'",
+check("Figure 2's keys are the designs' names (A32), left as they are at export",
       identical(ggplot_build(k)$plot$scales$get_scales("colour")$get_labels(),
-                c("with pre-existing homophily,\nwithin bands of ω", "design without pre-existing\nhomophily (ω = 0)")))
+                c("with initial homophily\n(ω from 0 to 1)", "without initial homophily\n(ω = 0)")) &&
+        is.null(attr(k, "print_changes")))
 
 cat("\n## pdf_check()\n")
 f1 <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f1, 4, 3); print(q); grDevices::dev.off()
@@ -81,23 +81,51 @@ if (all(file.exists(paths))) {
   ras <- c(PRINT_PDFS$raster, FALSE)
   check("raster content only in the four scatter plots (b11, b12, b31, b32), each under 1 MB",
         all((ck$images > 0) == ras) && all(ck$size_kb[ras] < 1024))
-  check("Figure 2: x 'Pre-existing homophily (ω)', key 'design without pre-existing homophily (ω = 0)', text 'ω = 0 design'",
-        !is.null(ch) && all(c("Pre-existing homophily (ω)", "ω = 0 design") %in% ch$new[ch$figure == "c2_3_twopart_pp"]) &&
-          # the keys' row lists both designs since A29
-          any(grepl("design without pre-existing\nhomophily (ω = 0)", ch$new[ch$figure == "c2_3_twopart_pp"], fixed = TRUE)))
+  check("Figure 2: x 'Initial homophily (ω)' (A32), text 'ω = 0 design'; the keys are the designs' names (no change at export)",
+        !is.null(ch) && all(c("Initial homophily (ω)", "ω = 0 design") %in% ch$new[ch$figure == "c2_3_twopart_pp"]) &&
+          !any(ch$figure == "c2_3_twopart_pp" & ch$element == "colour keys") &&
+          identical(levels(tar_read(plot_c2_twopart_pp)$data$design), PP_DESIGNS))
   check("c43: the last alpha column reads 'α = 0.8–0.9'",
         !is.null(ch) && any(ch$figure == "c43_alpha_omega_fos" & ch$new == "α = 0.8–0.9"))
   check("p labels in the four violin grids (c2_final_size and w0_c2_final_size carry none: show_p = FALSE)",
         !is.null(ch) && setequal(ch$figure[ch$element == "p labels"],
                                  c("c10_N_fos", "c43_alpha_omega_fos", "c30_d_fos", "c23_gamma_sigma_fos")))
-  # A29 (Figure 1 back on the map's two lines since A31)
-  check("panel (a) titles: Figures 1 and 3 on two lines; Figure 2's key 'with pre-existing homophily'",
-        !is.null(ch) &&
-          all(c("c1_3_change_homophily_both", "c3_alphagamma_both") %in%
-                ch$figure[ch$element == "plot title" & ch$new == "With pre-existing\nhomophily (ω from 0 to 1)"]) &&
-          any(ch$figure == "c2_3_twopart_pp" & grepl("with pre-existing homophily,\nwithin bands of ω", ch$new, fixed = TRUE)))
+  # A29; A32: the panel titles are the designs' names in the plots themselves
+  pt <- function(p) c(p[[1]]$labels$title, p$labels$title)
+  check("panel titles of Figures 1 and 3: the designs' names on two lines, set in the plots (no plot title changed at export)",
+        identical(pt(tar_read(plot_c1_both)), unname(DESIGN_TITLES)) &&
+          identical(pt(tar_read(plot_c3_alphagamma_both)), unname(DESIGN_TITLES)) &&
+          !is.null(ch) && !any(ch$element == "plot title"))
   check("... no 'main design' in any new label", !is.null(ch) && !any(grepl("main design", ch$new, ignore.case = TRUE)))
 }
+
+cat("\n## A32: no 'pre-existing' in any figure the manuscript includes\n")
+# every string drawn in a figure, from its grob tree as export_print_pdf() builds it (expressions deparsed)
+grob_text <- function(g) {
+  out <- character()
+  walk <- function(x) {
+    if (!is.null(x$label)) out <<- c(out, if (is.language(x$label) || is.expression(x$label))
+      paste(deparse(x$label), collapse = "") else as.character(x$label))
+    if (inherits(x, "gtable")) lapply(x$grobs, walk)
+    if (inherits(x, "gTree")) lapply(x$children, walk)
+    invisible()
+  }
+  walk(g)
+  out
+}
+grDevices::pdf(NULL)
+texts <- lapply(seq_len(nrow(PRINT_PDFS)), function(i) {
+  r <- PRINT_PDFS[i, ]
+  p <- tryCatch(tar_read_raw(r$plot), error = function(e) NULL)
+  if (is.null(p)) return(NULL)
+  q <- print_layout(relabel_print(p, p_top = if (is.na(r$p_top)) P_SCALE_TOP else r$p_top, name = r$name), r$name)
+  grob_text(if (inherits(q, "patchwork")) patchwork::patchworkGrob(q) else ggplotGrob(q))
+})
+grDevices::dev.off()
+check(sprintf("%d figures, %d strings: none contains 'pre-existing'; the designs' names where they are drawn",
+              sum(lengths(texts) > 0), length(unlist(texts))),
+      all(lengths(texts) > 0) && !any(grepl("pre-existing", unlist(texts), ignore.case = TRUE)) &&
+        any(grepl("initial homophily", unlist(texts[PRINT_PDFS$name == "c1_3_change_homophily_both"]), fixed = TRUE)))
 
 cat("\n## A29: the panel (a) titles fit their panels\n")
 # width of panel i and of its title in a patchwork, drawn as export_print_pdf() draws it (mm)
@@ -118,12 +146,12 @@ both <- tryCatch(list(c1_3_change_homophily_both = tar_read(plot_c1_both),
 if (is.null(both)) {
   cat("plot_c1_both / plot_c3_alphagamma_both not built -- skipped\n")
 } else {
-  for (nm in names(both)) {
+  for (nm in names(both)) for (i in 1:2) {   # A32: panel (b) too, both titles from TERM_INIT
     r <- PRINT_PDFS[PRINT_PDFS$name == nm, ]
     m <- title_vs_panel_mm(print_layout(relabel_print(both[[nm]], name = nm), nm),
-                           fig_px(r$width_mm) / FIG_DPI, fig_px(r$height_mm) / FIG_DPI)
-    check(sprintf("%s: the title %.1f mm wide, at least 2 mm narrower than its panel (%.1f mm)", nm, m[["title"]],
-                  m[["panel"]]), m[["title"]] <= m[["panel"]] - 2)
+                           fig_px(r$width_mm) / FIG_DPI, fig_px(r$height_mm) / FIG_DPI, i)
+    check(sprintf("%s (%s): the title %.1f mm wide, at least 2 mm narrower than its panel (%.1f mm)", nm, letters[i],
+                  m[["title"]], m[["panel"]]), m[["title"]] <= m[["panel"]] - 2)
   }
 }
 
@@ -206,10 +234,12 @@ for (i in seq_len(nrow(grids))) {
           identical(vp$layers[[k]]$stat_params$label.y, 103))
 }
 
-cat("\n## Figure 2 layout (A25)\n")
-r <- PRINT_PDFS[PRINT_PDFS$name == "c2_3_twopart_pp", ]
-fp <- tryCatch(tar_read(plot_c2_twopart_pp), error = function(e) NULL)
-if (!is.null(fp)) {
+cat("\n## Figure 2 layout (A25), by omega bands and by H_G bins (A32)\n")
+for (nm in c("c2_3_twopart_pp", "c2_3_twopart_pp_hg")) {
+  r <- PRINT_PDFS[PRINT_PDFS$name == nm, ]
+  fp <- tryCatch(tar_read_raw(r$plot), error = function(e) NULL)
+  if (is.null(fp)) next
+  cat(nm, "\n")
   q <- print_layout(relabel_print(fp), r$name)
   w_in <- fig_px(r$width_mm) / FIG_DPI; h_in <- fig_px(r$height_mm) / FIG_DPI
   f <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f, w_in, h_in); g <- ggplotGrob(q); grDevices::dev.off(); unlink(f)
@@ -233,6 +263,34 @@ if (!is.null(fp)) {
   check(sprintf("the band labels at 45 degrees keep apart: %.2f mm between neighbours, text %.2f mm high (+0.5)",
                 spacing * sin(pi / 4), tick),
         q$theme$axis.text.x$angle == 45 && spacing * sin(pi / 4) >= tick + 0.5)
+  if (nm == "c2_3_twopart_pp_hg")
+    check("... by H_G: the bins in the order of the omega bands after 'ω = 0', the x title H with subscript G (plotmath, bold)",
+          identical(bands, c("ω = 0", HG_BAND_DISPLAY)) && is.expression(q$labels$x) &&
+            identical(deparse(q$labels$x[[1]]), deparse(quote(bold(H[G] ~ "at the outbreak's start")))))
+}
+
+cat("\n## premise figure (A32)\n")
+r <- PRINT_PDFS[PRINT_PDFS$name == "premise_levels_hg", ]
+pp <- tryCatch(tar_read(plot_premise_levels_hg), error = function(e) NULL)
+if (!is.null(pp)) {
+  q <- print_layout(relabel_print(pp), r$name)
+  w_in <- fig_px(r$width_mm) / FIG_DPI; h_in <- fig_px(r$height_mm) / FIG_DPI
+  f <- tempfile(fileext = ".pdf"); grDevices::cairo_pdf(f, w_in, h_in); g <- ggplotGrob(q); grDevices::dev.off(); unlink(f)
+  gb <- function(n) g$grobs[[which(g$layout$name == n)]]
+  leg <- gb("guide-box-bottom")
+  ll <- leg$grobs[[which(leg$layout$name == "guides")]]$layout
+  check("the legend below the panel as in Figure 1: 'Type of contact reduction' at the left of its two keys, one row",
+        inherits(leg, "gtable") && inherits(gb("guide-box-right"), "zeroGrob") && sum(grepl("^label", ll$name)) == 2 &&
+          length(unique(ll$t[grepl("^(key|label)", ll$name)])) == 1 &&
+          ll$l[ll$name == "title"] < min(ll$l[grepl("^key", ll$name)]) && q$labels$colour == "Type of contact reduction")
+  pm <- print_panels_mm(q, w_in, h_in)
+  cats <- levels(pp$data$bin)
+  lab_w <- metrics(FIG_BASE_SIZE * 8 / 9, function() max(vapply(cats, function(s) mm_w(grid::stringWidth(s)), 0)))
+  step <- pm$width[1] / (length(cats) - 1 + 2 * 0.6)
+  check(sprintf("one panel %.1f x %.1f mm at 140 x %d mm; the seven x labels upright, %.1f mm apart for %.1f mm of text (+1)",
+                pm$width[1], pm$height[1], r$height_mm, step, lab_w),
+        nrow(pm) == 1 && r$height_mm == 75 && step >= lab_w + 1 && identical(cats, c("ω = 0", HG_BAND_DISPLAY)) &&
+          is.expression(q$labels$x))
 }
 
 done()
