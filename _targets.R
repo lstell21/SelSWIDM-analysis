@@ -16,18 +16,28 @@ library(splines)
 # tun the R scripts in the R/ folder
 tar_source()
 
-# scope (A27): the data deposit holds data/rerun/<batch>/ (main, w0, paired,
-# tie1, tie2), data/exploratory/<arm>/ (EX-A, EX-B, EX-P) and
-# data/recording-check/. SELCOR_SCOPE=paper (the default) builds every target
-# whose data are in the deposit, among them every file the manuscript uses;
-# SELCOR_SCOPE=all also builds the checks on folders outside it: the bug check
-# (data/bugcheck/, bugcheck2/), the cluster check (data/exploratory/exa80/),
-# the robustness batch (data/robustness/) and R5's earlier main design (data/).
+# scope (A27): the data deposit holds data/rerun/<batch>/ (main, w0, tie1,
+# tie2), data/exploratory/<arm>/ (EX-A, EX-B, EX-P) and data/recording-check/.
+# SELCOR_SCOPE=paper (the default) builds every target whose data are in the
+# deposit, among them every file the manuscript uses; SELCOR_SCOPE=all also
+# builds the checks on folders outside it: the bug check (data/bugcheck/,
+# bugcheck2/), the cluster check (data/exploratory/exa80/), the robustness
+# batch (data/robustness/), R5's earlier main design (data/) and the paired
+# batch (data/rerun/paired/; A37: no longer in the deposit, the paper does not
+# use it).
 SELCOR_SCOPE <- Sys.getenv("SELCOR_SCOPE", "paper")
 if (!SELCOR_SCOPE %in% c("paper", "all")) {
   stop("SELCOR_SCOPE must be \"paper\" or \"all\", not \"", SELCOR_SCOPE, "\"", call. = FALSE)
 }
 scope_all <- SELCOR_SCOPE == "all"
+# The paired batch's own targets are in scope "all" only (A37). The targets it
+# shares with the other batches take its parts only there: in their commands,
+# !!if_paired(x) is x in "all" and NULL in "paper", and !!!paired_args(...) the
+# arguments in "all" and none in "paper" (evaluated when the pipeline is
+# defined), so their commands in "all" are those of before A37.
+if_paired   <- function(x) if (scope_all) substitute(x)
+paired_args <- function(...) if (scope_all) as.list(substitute(list(...)))[-1]
+PRINT_PDFS_SCOPE <- if (scope_all) PRINT_PDFS else PRINT_PDFS[PRINT_PDFS$plot != "plot_alpha_bins_p3", ]
 
 
 # target list when working with raw open data
@@ -631,14 +641,16 @@ list(
   # exclusion_pool(exclusion_by_alpha, "main")
   tar_target(
     exclusion_by_alpha,
-    exclusion_alpha_bins(list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
+    exclusion_alpha_bins(list(main = ss_data_complete, w0 = ss_data_w0_complete,
+                              !!!paired_args(paired = ss_data_p3_complete),
                               tie1 = mech_m1$runs, tie2 = mech_m2$runs))
   ),
-  # connected runs above the last alpha bin of Figures S11 and 4 (alpha > 0.9)
+  # connected runs above the last alpha bin of Figures S11 and 4 (alpha > 0.9;
+  # Figure 4, the paired batch's, in scope "all" only)
   tar_target(
     alpha_above_09,
     rbind(alpha_above_last_bin(ss_data_filtered, seq(0.10, 0.35, 0.05), 0.05, "Figure S11"),
-          alpha_above_last_bin(ss_data_p3_filtered, P3_GAMMAS, P3_GAMMA_W, "Figure 4"))
+          !!!paired_args(alpha_above_last_bin(ss_data_p3_filtered, P3_GAMMAS, P3_GAMMA_W, "Figure 4")))
   ),
   # where the alpha bins end, per batch (alpha_bin_end(), option b of 2 Nov),
   # and the shaded region of every shaded figure: Figures 3, 4, S11 and the
@@ -646,7 +658,7 @@ list(
   tar_target(
     alpha_ends,
     unlist(lapply(Filter(Negate(is.null), list(main = ss_data_complete, w0 = ss_data_w0_complete,
-                                               paired = ss_data_p3_complete)),
+                                               !!!paired_args(paired = ss_data_p3_complete))),
                   function(d) alpha_bin_end(d$nb.alpha)))
   ),
   tar_target(shading, shading_bounds(exclusion_by_alpha, alpha_ends)),
@@ -754,17 +766,20 @@ list(
   # tar_make(names = data_check_results) first, before any result target.
   tar_target(
     data_check_results,
-    data_checks(batches = list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
+    data_checks(batches = list(main = ss_data_complete, w0 = ss_data_w0_complete,
+                               !!!paired_args(paired = ss_data_p3_complete),
                                tie1 = mech_m1$runs, tie2 = mech_m2$runs),
-                rs_list = list(main = rs_data_filtered, w0 = rs_data_w0_filtered, paired = rs_data_p3_filtered),
+                rs_list = list(main = rs_data_filtered, w0 = rs_data_w0_filtered,
+                               !!!paired_args(paired = rs_data_p3_filtered)),
                 mech = list(tie1 = mech_m1, tie2 = mech_m2),
-                paired_start = check_paired_start_p3, frozen = check_p3,
+                !!!paired_args(paired_start = check_paired_start_p3, frozen = check_p3),
                 check2 = list(tie1 = mech_check2_m1, tie2 = mech_check2_m2), check3 = mech_check3)
   ),
   tar_target(data_checks_csv, write_data_checks(data_check_results, "reports/data_checks.csv"), format = "file"),
   # burn-in descriptive (plan A11, C8): change from round 25 to round 30
   tar_target(burn_in_changes,
-             burn_in_change(list(main = rs_data_filtered, w0 = rs_data_w0_filtered, paired = rs_data_p3_filtered))),
+             burn_in_change(list(main = rs_data_filtered, w0 = rs_data_w0_filtered,
+                                 !!!paired_args(paired = rs_data_p3_filtered)))),
   tar_target(burn_in_change_csv, write_burn_in_change(burn_in_changes, "reports/burn_in_change.csv"), format = "file"),
   # take-off at 5 % and 20 % (plan A5, D4), with the 10 % AMEs for comparison
   tar_target(takeoff_sensitivity_pp,
@@ -774,14 +789,15 @@ list(
              format = "file"),
   # precision of every reported interval (plan D6)
   tar_target(precision,
-             precision_table(ame_pp_table, paired_p3, test_takeoff_w0,
+             precision_table(ame_pp_table, !!if_paired(paired_p3), test_takeoff_w0,
                              test_c1, test_c1_w0, mech_h1, mech_h3)),
   tar_target(precision_csv, write_precision_csv(precision, "reports/precision.csv"), format = "file"),
   tar_target(precision_macros, write_precision_macros(precision, "reports/precision_macros.tex"), format = "file"),
   tar_target(precision_table_tex, write_precision_table(precision, "reports/precision_table.tex"), format = "file"),
   # run counts for the text (plan, "Batch sizes and run counts in the text")
   tar_target(batch_macros,
-             write_batch_macros(list(main = ss_data_complete, w0 = ss_data_w0_complete, paired = ss_data_p3_complete,
+             write_batch_macros(list(main = ss_data_complete, w0 = ss_data_w0_complete,
+                                     !!!paired_args(paired = ss_data_p3_complete),
                                      tie1 = mech_m1$runs, tie2 = mech_m2$runs),
                                 ss_data_filtered, gradient_main, s_alpha_below_cut, "reports/batch_macros.tex"),
              format = "file"),
@@ -836,10 +852,10 @@ list(
                pre_homophily_main = pre_homophily_main, pre_homophily_w0 = pre_homophily_w0,
                pre_homophily_w0_diff = pre_homophily_w0_diff, w0_pre_homophily = w0_pre_homophily,
                test_takeoff_w0 = test_takeoff_w0, twopart_w0 = twopart_w0, turnover_w0 = turnover_w0,
-               paired_p3 = paired_p3, alpha_bins_p3 = alpha_bins_p3, spline_df_main = spline_df_main,
+               !!!paired_args(paired_p3 = paired_p3, alpha_bins_p3 = alpha_bins_p3), spline_df_main = spline_df_main,
                descriptives_main = descriptives_main, size_by_design = size_by_design,
                takeoff_by_design = takeoff_by_design, takeoff_sensitivity_pp = takeoff_sensitivity_pp,
-               placebo_p3 = placebo_p3, omega_gradient_p3 = omega_gradient_p3, model_p3 = model_p3,
+               !!!paired_args(placebo_p3 = placebo_p3, omega_gradient_p3 = omega_gradient_p3, model_p3 = model_p3),
                mech_check3 = mech_check3, mech_h1 = mech_h1, ame_pp_d_ends = ame_pp_d_ends,
                burn_in_max_cells = burn_in_max_cells, turnover_by_design = turnover_by_design,
                pre_homophily_w0_by_n = pre_homophily_w0_by_n, recording_check = recording_check,
@@ -849,8 +865,9 @@ list(
 
   # figures as vector PDF with the manuscript's labels (A23; R/16_print_pdf.R):
   # from the cached plot targets, relabelled at export; the PNG exports stay
-  lapply(seq_len(nrow(PRINT_PDFS)), function(i) {
-    r <- PRINT_PDFS[i, ]
+  # (PRINT_PDFS_SCOPE: in scope "paper" without the paired batch's figure, A37)
+  lapply(seq_len(nrow(PRINT_PDFS_SCOPE)), function(i) {
+    r <- PRINT_PDFS_SCOPE[i, ]
     tar_target_raw(r$target, str2lang(sprintf('export_print_pdf(%s, "%s", fig_px(%d), fig_px(%d), %s, %s, %s)', r$plot,
                                               r$name, r$width_mm, r$height_mm, r$appendix, r$raster,
                                               if (is.na(r$p_top)) "NA" else r$p_top)), format = "file")
@@ -858,9 +875,9 @@ list(
   tar_target_raw("print_pdf_checks", str2lang(sprintf(
     paste('{ export_plot_mech_h3_pdf; export_plot_mech_routes_pdf; do.call(rbind, lapply(c(%s, "plots/print/mech_h3_new_ties.pdf",',
           '"plots/print/mech_routes_hg.pdf"), pdf_check)) }'),
-    paste(PRINT_PDFS$target, collapse = ", ")))),
+    paste(PRINT_PDFS_SCOPE$target, collapse = ", ")))),
   tar_target_raw("print_label_changes_tab", str2lang(sprintf("print_label_changes(list(%s), setNames(PRINT_PDFS$p_top, PRINT_PDFS$name))",
-    paste(sprintf("%s = %s", PRINT_PDFS$name, PRINT_PDFS$plot), collapse = ", ")))),
+    paste(sprintf("%s = %s", PRINT_PDFS_SCOPE$name, PRINT_PDFS_SCOPE$plot), collapse = ", ")))),
   tar_target(print_pdfs_csv, write_print_pdfs(print_pdf_checks, print_label_changes_tab, "reports/print_pdfs.csv"),
              format = "file"),
   tar_target(stats_macros_map, write_stats_map(stats_values, "reports/stats_macros_map.csv"), format = "file"),
@@ -872,7 +889,10 @@ list(
   # Registered as design "p3" (data/phase3/split). Until data are unpacked
   # there, the read targets return NULL and everything below is skipped; the
   # analyses that need the full batch also skip below P3_MIN_N runs.
+  # Scope "all": the paired batch (data/rerun/paired/) is not in the data
+  # deposit, and the paper and the supplement do not use it (A37).
   # manifest of data/phase3: checked on every run, so unpacking data triggers the reads
+  if (scope_all) list(
   tar_target(
     manifest_p3,
     design_manifest("p3"),
@@ -941,6 +961,7 @@ list(
   tar_target(
     export_plot_c1_p3,
     plot_c1_p3 %>% export_plots_if("p3_c1_1_change_homophily", FIG_W_FULL, fig_px(65))
+  )
   ),
 
 
@@ -1048,13 +1069,17 @@ list(
     ame_pp_omega0,
     ame_omega0(ss_data_w0_filtered %>% as_proportion(), test_c3_w0, gradient_endpoint_w0, twopart_w0)
   ),
+  # the paired batch's statements: scope "all" only (A37); without them
+  # ame_table() leaves out the inventory's rows of the paired batch
+  if (scope_all) list(
   tar_target(
     ame_pp_phase3,
     ame_phase3(ss_data_p3_filtered, omega_gradient_p3, placebo_p3)
+  )
   ),
   tar_target(
     ame_pp_table,
-    ame_table(AME_INVENTORY, AME_PREVIOUS, ame_pp_main, ame_pp_omega0, ame_pp_phase3)
+    ame_table(AME_INVENTORY, AME_PREVIOUS, ame_pp_main, ame_pp_omega0, !!!paired_args(ame_pp_phase3))
   ),
   tar_target(
     ame_pp_csv,

@@ -45,10 +45,4 @@
 "60_results.tex:370","fs-w1","main design, omega < 0.05 (as line 52)","0.285",2.843,1.441,4.271,4952,"gradient_main","final size","averaged over the band's runs",0.225,NA,NA
 "60_results.tex:370","fs-w2","main design, 0.05 <= omega < 0.15 (as line 52)","0.232",1.961,0.979,2.968,9882,"gradient_main","final size","averaged over the band's runs",0.154,NA,NA
 "60_results.tex:370","fs-w0","omega = 0 design, within-band specification (as line 56)","0.160",2.253,1.927,2.579,99669,"gradient_endpoint_w0","final size","averaged over all runs",0.1753,NA,NA
-"60_results.tex:424","p3-frozen","paired batch, frozen runs (placebo), s alone","-0.001",-0.087,-0.288,0.117,94396,"placebo_p3","final size","averaged over all runs",-0.0215,NA,NA
-"60_results.tex:439","p3-w4","paired batch, adapting runs, 0.35 <= omega < 0.65","-0.145",-2.233,-2.753,-1.736,27577,"omega_gradient_p3","final size","averaged over the band's runs",-0.152,NA,NA
-"60_results.tex:439","p3-w5","paired batch, adapting runs, 0.65 <= omega < 0.85","-0.190",-2.826,-3.443,-2.26,18123,"omega_gradient_p3","final size","averaged over the band's runs",-0.1922,NA,NA
-"60_results.tex:439","p3-w6","paired batch, adapting runs, omega >= 0.85","-0.129",-0.765,-1.404,-0.075,13711,"omega_gradient_p3","final size","averaged over the band's runs",-0.053,NA,NA
-"60_results.tex:440","p3-w1","paired batch, adapting runs, omega < 0.05","-0.085",2.549,1.241,3.8,4883,"omega_gradient_p3","final size","averaged over the band's runs",0.1964,NA,NA
-"60_results.tex:440","p3-w2","paired batch, adapting runs, 0.05 <= omega < 0.15","0.089",1.314,0.39,2.178,10035,"omega_gradient_p3","final size","averaged over the band's runs",0.1009,NA,NA
 "APP_B_additional-results.tex:162","fs-pooled","pooled estimate, batch reported in the main text","-0.081",-1.206,-1.535,-0.877,94294,"gradient_main","final size","averaged over all runs",-0.0804,NA,NA

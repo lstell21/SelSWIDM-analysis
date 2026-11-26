@@ -33,21 +33,28 @@ mac <- readLines("reports/stats_macros.tex", encoding = "UTF-8")
 defs <- mac[startsWith(mac, "\\expandafter\\def\\csname stat@")]
 keys <- sub("^\\\\expandafter\\\\def\\\\csname stat@([^\\\\]+)\\\\endcsname\\{.*$", "\\1", defs)
 vals <- sub("^\\\\expandafter\\\\def\\\\csname stat@[^\\\\]+\\\\endcsname\\{(.*)\\}$", "\\1", defs)
-check("one definition per key of STATS_SPEC, in its order", identical(keys, STATS_SPEC$key))
+# A37: the keys of the paired batch's targets in scope "all" only
+spec <- if (scope_all) STATS_SPEC else STATS_SPEC[!STATS_SPEC$target %in% STATS_PAIRED_TARGETS, ]
+check(sprintf("one definition per key of STATS_SPEC, in its order (%d keys; the paired batch's %d in scope \"all\" only)",
+              nrow(spec), sum(STATS_SPEC$target %in% STATS_PAIRED_TARGETS)), identical(keys, spec$key))
 cache <- list()
-expected <- vapply(seq_len(nrow(STATS_SPEC)), function(i) {
-  tg <- STATS_SPEC$target[i]
+expected <- vapply(seq_len(nrow(spec)), function(i) {
+  tg <- spec$target[i]
   if (is.null(cache[[tg]])) cache[[tg]] <<- tar_read_raw(tg)
-  v <- eval(parse(text = STATS_SPEC$expr[i]), envir = list2env(list(x = cache[[tg]]), parent = globalenv()))
-  st_format(v, STATS_SPEC$fmt[i])
+  v <- eval(parse(text = spec$expr[i]), envir = list2env(list(x = cache[[tg]]), parent = globalenv()))
+  st_format(v, spec$fmt[i])
 }, "")
 bad <- which(vals != expected)
 check(sprintf("every key equals its target's value (%d keys)", length(keys)), length(bad) == 0)
 if (length(bad)) cat(sprintf("  %s: file %s, target %s\n", keys[bad], vals[bad], expected[bad]), sep = "")
 mp <- read.csv("reports/stats_macros_map.csv", colClasses = "character", encoding = "UTF-8")
 check("stats_macros_map.csv: same keys and values; target, place and old as in STATS_SPEC",
-      identical(mp$key, keys) && identical(mp$value, vals) && identical(mp$target, STATS_SPEC$target) &&
-        identical(mp$place, STATS_SPEC$place) && identical(mp$old, STATS_SPEC$old))
+      identical(mp$key, keys) && identical(mp$value, vals) && identical(mp$target, spec$target) &&
+        identical(mp$place, spec$place) && identical(mp$old, spec$old))
+if (!scope_all) {
+  check("scope \"paper\" (A37): no key of the paired batch (p3-*, placebo-*) in the file or the map; no key says 'paired batch'",
+        !any(grepl("^(p3|placebo)-", c(keys, mp$key))) && !any(grepl("paired", vals)))
+}
 
 cat("\n## A24: key formats, the empty alpha bin\n")
 val_of <- function(k) vals[keys == k]
@@ -57,8 +64,10 @@ check("st_ppe2(): two decimals, the sign on the value",
 check("tos-to-w4-20 and tos-to-w5-20 with two decimals (value and interval)",
       all(grepl("^\\$[+-][0-9]+\\.[0-9]{2}\\$~pp \\[\\$-?[0-9]+\\.[0-9]{2}\\$, \\$-?[0-9]+\\.[0-9]{2}\\$\\]$",
                 c(val_of("tos-to-w4-20"), val_of("tos-to-w5-20")))))
-check("p3-dlt-w1 ... w6 carry their sign (+ or -, 0.0 unsigned)",
-      all(grepl("^([+-][0-9]|0\\.0$)", vapply(paste0("p3-dlt-w", 1:6), val_of, ""))))
+if (scope_all) {
+  check("p3-dlt-w1 ... w6 carry their sign (+ or -, 0.0 unsigned)",
+        all(grepl("^([+-][0-9]|0\\.0$)", vapply(paste0("p3-dlt-w", 1:6), val_of, ""))))
+}
 tex <- list.files("reports", pattern = "\\.tex$", full.names = TRUE)
 nan <- tex[vapply(tex, function(f) any(grepl("NaN", readLines(f, encoding = "UTF-8"), fixed = TRUE)), logical(1))]
 check(sprintf("no NaN in any reports/*.tex (%d files)", length(tex)), length(nan) == 0)

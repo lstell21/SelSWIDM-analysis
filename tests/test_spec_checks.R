@@ -146,7 +146,8 @@ if (is.null(got)) {
         nrow(got$screen) == 15 && identical(read.csv(STRUCTURAL_SCREEN_FILE)$term, got$screen$term))
   check(sprintf("alpha bins end at %s; shading from %s (%s), to the panel edge", paste(got$ends, collapse = ", "),
                 paste(got$shading$from, collapse = ", "), paste(got$shading$batch, collapse = ", ")),
-        all(got$ends == 0.9) && setequal(got$shading$batch, names(EXCLUSION_BATCHES)) && all(got$shading$to == Inf) &&
+        all(got$ends == 0.9) && all(got$shading$to == Inf) &&
+          setequal(got$shading$batch, setdiff(names(EXCLUSION_BATCHES), if (!scope_all) "paired")) &&   # A37
           identical(got$shading$end, unname(got$ends[got$shading$batch])))
   # the start of the shading in the mechanism figures: tie1 by the rule, from exclusion_by_alpha
   ex <- tar_read(exclusion_by_alpha)

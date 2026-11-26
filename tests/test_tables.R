@@ -204,8 +204,10 @@ check(sprintf("... %d rows below the two head rows: the seven design rows and th
         identical(sub(" & .*$", "", trimws(rows[-(1:2)])), unname(PRECISION_TABLE_ROWS)))
 pr <- tryCatch(tar_read(precision), error = function(e) NULL)
 if (!is.null(pr))
-  check("... the precision target still computes the dropped rows (p3-delta, p3-w1, h3-low)",
-        all(c("p3-delta", "p3-w1", "h3-low") %in% pr$rows$key))
+  # A37: the paired batch's rows (p3-delta, p3-w1) in scope "all" only
+  check("... the precision target still computes the dropped H3 row (h3-low), the paired batch's (p3-delta, p3-w1) in scope \"all\" only",
+        "h3-low" %in% pr$rows$key && all(c("p3-delta", "p3-w1") %in% pr$rows$key) == scope_all &&
+          any(pr$rows$batch %in% "paired") == scope_all)
 et <- tx$exclusion_by_alpha_table
 ex <- tryCatch(tar_read(exclusion_by_alpha), error = function(e) NULL)
 check("exclusion_by_alpha_table: four batch columns (the two designs, tie-level 1 and 2), no paired batch",
@@ -216,9 +218,9 @@ if (!is.null(ex)) {
   cells <- do.call(rbind, lapply(strsplit(sub(" \\\\\\\\$", "", trimws(body)), " & ", fixed = TRUE), `[`, -1))
   expect <- sapply(EXCLUSION_TABLE_BATCHES, function(b)
     sprintf("%.1f", ex$excluded_pct[ex$batch == b][match(EXCLUSION_BINS[seq_len(nrow(cells))], ex$bin[ex$batch == b])]))
-  check(sprintf("... every cell (%d bins x 4) is its batch's share in exclusion_by_alpha; the paired batch is still computed",
+  check(sprintf("... every cell (%d bins x 4) is its batch's share in exclusion_by_alpha; the paired batch computed in scope \"all\" only (A37)",
                 nrow(cells)),
-        identical(unname(cells), unname(expect)) && "paired" %in% ex$batch)
+        identical(unname(cells), unname(expect)) && ("paired" %in% ex$batch) == scope_all)
 }
 
 tables <- c(list.files("reports", "_table\\.tex$", full.names = TRUE), "reports/regression_notes.tex")

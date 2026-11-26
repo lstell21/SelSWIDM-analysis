@@ -11,7 +11,7 @@ batch. Unpack the archives into `data/` (gitignored), running from the repositor
 the archives in `<deposit>/`:
 
 ```sh
-for b in main w0 paired tie1 tie2; do       # each archive unpacks into the current folder
+for b in main w0 tie1 tie2; do              # each archive unpacks into the current folder
   mkdir -p data/rerun/$b && tar -xzf <deposit>/$b.tgz -C data/rerun/$b
 done
 for a in EX-A EX-B EX-P; do                 # likewise
@@ -24,7 +24,6 @@ tar -xzf <deposit>/recording-check.tgz -C data    # unpacks into data/recording-
 |---|---|---|
 | `data/rerun/main/` | main design | design `main` (`R/00_data-wrangling.R`) |
 | `data/rerun/w0/` | omega = 0 | design `w0` |
-| `data/rerun/paired/` | paired: a frozen and an adapting arm from the same network | design `p3` (`R/04_phase3.R`) |
 | `data/rerun/tie1/` | tie-level record, main design | design `m1` (`R/05_mechanism.R`) |
 | `data/rerun/tie2/` | tie-level record, omega = 0 | design `m2` |
 | `data/exploratory/EX-A/`, `EX-B/`, `EX-P/` | exploratory batch | `R/09_exploratory.R` |
@@ -32,6 +31,10 @@ tar -xzf <deposit>/recording-check.tgz -C data    # unpacks into data/recording-
 
 Each batch folder holds `split/<shard>/` (a shard's `config.properties` and
 `data/nunnerbuskens/*.csv`) and `batch-info.txt`.
+
+The paired batch (`data/rerun/paired/`, design `p3` in `R/04_phase3.R`: a
+frozen and an adapting arm from the same network) is not in the deposit: the
+paper and the supplement do not use it. Only scope `all` reads it (see Run).
 
 ## Setup (once per machine)
 
@@ -72,28 +75,38 @@ SELCOR_SCOPE=all Rscript run_targets.R      # adds the checks on data outside th
 In PowerShell, set the scope with `$env:SELCOR_SCOPE = "all"` before calling `Rscript run_targets.R`.
 
 **Scope.** `SELCOR_SCOPE=paper` (the default) builds every target whose data
-are in the deposit (214 targets), among them every file the manuscript uses.
-`SELCOR_SCOPE=all` adds 42 targets that read folders outside the deposit: the
+are in the deposit (220 targets), among them every file the manuscript uses.
+`SELCOR_SCOPE=all` adds 61 targets that read folders outside the deposit: the
 bug check (`data/bugcheck/`, `data/bugcheck2/`), the cluster check
-(`data/exploratory/exa80/`), the robustness batch (`data/robustness/`) and R5
+(`data/exploratory/exa80/`), the robustness batch (`data/robustness/`), R5
 of the exploratory diagnostics for the earlier main design (`data/split/`,
-merged into `data/simulation-summary-complete.csv`). The manuscript uses
-none of their values; their reports are committed in `reports/` (`bugcheck*`,
-`cluster_check_exa80.*`, `robustness*`, `exploratory_r5_old.csv`). Switching
-the scope does not make any target of the other scope outdated.
+merged into `data/simulation-summary-complete.csv`) and the paired batch
+(`data/rerun/paired/`, not deposited). The manuscript uses none of their
+values; the reports of the first four are committed in `reports/`
+(`bugcheck*`, `cluster_check_exa80.*`, `robustness*`, `exploratory_r5_old.csv`).
+
+The paired batch also enters targets it shares with the other batches: the
+exclusion by alpha and the shading, the data checks, the burn-in change, the
+precision, the run counts and the `\stat` and `\ppe` keys. In scope `paper`
+these leave it out; in `all` they include it (its keys in the macro files, its
+rows in the CSVs). The files committed in `reports/` are those of scope
+`paper`. Switching the scope therefore rebuilds these shared targets, and with
+the shading the figures that draw it and the report (about 20 min); the
+targets of scope `all` alone stay up to date.
 
 **Run time** (on the laptop). The first run merges each design's shards into
 merge caches beside its `split/` (`simulation-summary-*.csv`,
 `round-summary-*.csv`). The round summaries take longest: main 1 h 10 min
-(filtered) and 1 h 42 min (complete), w0 1 h 4 min, paired 1 h 2 min. In all,
-the first run takes about 10 h, the sum of the targets' build times. Later runs read
+(filtered) and 1 h 42 min (complete), w0 1 h 4 min, paired 1 h 2 min (scope
+`all` only). In all, the first run takes about 8 h in scope `paper` and 10 h in
+scope `all`, the sum of the targets' build times. Later runs read
 the merge caches and rebuild only outdated targets: 1–2 min when nothing
 changed.
 
 **Tests.** After a build, `Rscript tests/test_<name>.R` from the repository
-root, one file at a time (about 16 min for all of them); most of them read the
-built targets. The sections on targets of scope `all` skip, with a message,
-while their data folder is not unpacked.
+root, one file at a time (about 16 min for all of them), with the scope of
+that build; most of them read the built targets. The sections on targets of
+scope `all` skip, with a message, while their data folder is not unpacked.
 
 ## Outputs
 
@@ -101,7 +114,7 @@ while their data folder is not unpacked.
 |---|---|
 | macros: `\stat`, `\ppe`/`\ppv`/`\ppci`, `\batch`, exclusion, `\expl`, `\mech`, precision | `reports/stats_macros.tex`, `ame_pp_macros.tex`, `batch_macros.tex`, `exclusion_macros.tex`, `exploratory_macros.tex`, `mechanism_macros.tex`, `precision_macros.tex` |
 | table rows and notes | `reports/descriptives_table.tex`, `regression_main_table.tex`, `regression_w0_table.tex`, `regression_notes.tex`, `s_by_alpha_table.tex`, `screen_s_table.tex`, `screen_structural_table.tex`, `exclusion_by_alpha_table.tex`, `precision_table.tex` |
-| figures, vector PDF with the manuscript's labels | `plots/print/*.pdf`, `plots/print/appendix/*.pdf`; `reports/print_pdfs.csv` lists the 18 the paper and the supplement include |
+| figures, vector PDF with the manuscript's labels | `plots/print/*.pdf`, `plots/print/appendix/*.pdf`; `reports/print_pdfs.csv` lists the 20 the paper and the supplement include (the two model figures, drawn in Python, besides) |
 | where each `\stat` key comes from | `reports/stats_macros_map.csv` (key, value, target, expression, place in the manuscript) |
 | further reports (checks, diagnostics, CSVs) | `reports/` |
 | rendered report | `reports/01_analysis.html` |

@@ -154,8 +154,12 @@ check("dc_burn_in(): pass when no burn-in round has an infection and every outbr
       dc_burn_in(list(main = rsb), list())$status == "pass" && dc_burn_in(list(main = bad1), list())$status == "FAIL" &&
         dc_burn_in(list(main = bad2), list())$status == "FAIL")
 ok <- data_checks(list(main = good), list(main = rsb), list(), NULL, NULL, list(), NULL)
-check("data_checks(): one table of checks 1-6; paired and tie-level checks 'not run' without their data",
-      !any(ok$status == "FAIL") && all(ok$status[grepl("^4|^5", ok$check)] == "not run"))
+check("data_checks(): one table of checks 1-6; without a paired batch no check 4 (A37), tie-level checks 'not run' without their data",
+      !any(ok$status == "FAIL") && !any(grepl("^4", ok$check)) && all(ok$status[grepl("^5", ok$check)] == "not run"))
+DESIGNS$p3 <- DESIGNS$main   # the synthetic batch-info and config, as for main
+okp <- data_checks(list(main = good, paired = good), list(main = rsb), list(), check2 = list(), check3 = NULL)
+check("... with a paired batch (scope \"all\"): check 4, 'not run' without the start and frozen checks",
+      !any(okp$status == "FAIL") && sum(grepl("^4", okp$check)) == 2 && all(okp$status[grepl("^4", okp$check)] == "not run"))
 check_error("... and it stops the pipeline when a check fails",
             data_checks(list(main = good[c(1:1000, seq(2, 2000, 2)), ]), list(main = rsb), list(), NULL, NULL, list(), NULL),
             "data checks failed")
@@ -209,8 +213,10 @@ dcr <- tryCatch(tar_read(data_check_results), error = function(e) NULL)
 if (is.null(dcr)) {
   cat("data_check_results not built -- pipeline section skipped\n")
 } else {
-  check("data checks on the final data: 26 checks, all pass (none fails, none 'not run')",
-        nrow(dcr) == 26 && all(dcr$status == "pass"))
+  # A37: the paired batch's six checks (1, 2, 3, two of 4, 6) in scope "all" only
+  check(sprintf("data checks on the final data: %d checks, all pass (none fails, none 'not run'); the paired batch's in scope \"all\" only",
+                if (scope_all) 26 else 20),
+        nrow(dcr) == (if (scope_all) 26 else 20) && all(dcr$status == "pass") && (sum(dcr$batch == "paired") == 6) == scope_all)
   c2 <- tar_read(test_c2); c2w <- tar_read(test_c2_w0); c1 <- tar_read(test_c1)
   check("C2: signed z (main negative, omega = 0 positive), |z| = -qnorm(p / 2), r = z / sqrt(n)",
         c2$Z < 0 && c2w$Z > 0 && isTRUE(all.equal(abs(c2$Z), -qnorm(c2$`p-value` / 2))) &&
@@ -218,15 +224,21 @@ if (is.null(dcr)) {
   check("C1: Welch on Fisher z, Cohen's d inside its interval",
         c1$method == "Welch Two Sample t-test" && c1$cohen_d_ci[["lo"]] < c1$`effect size (cohen_d)` &&
           c1$cohen_d_ci[["hi"]] > c1$`effect size (cohen_d)`)
-  pw <- tar_read(paired_p3)$welch
-  check("paired batch (final data): difference in mean Delta -0.65 pp [-1.16, -0.15], p = .011",
-        isTRUE(all.equal(round(c(pw$delta_mean_diff, pw$ci_lo, pw$ci_hi), 2), c(-0.65, -1.16, -0.15))) && round(pw$p, 3) == 0.011)
+  if (scope_all) {
+    pw <- tar_read(paired_p3)$welch
+    check("paired batch (final data): difference in mean Delta -0.65 pp [-1.16, -0.15], p = .011",
+          isTRUE(all.equal(round(c(pw$delta_mean_diff, pw$ci_lo, pw$ci_hi), 2), c(-0.65, -1.16, -0.15))) && round(pw$p, 3) == 0.011)
+  } else {
+    cat("paired batch: scope \"all\" only (A37) -- skipped\n")
+  }
   sr <- tar_read(s_alpha_below_cut)
   check("restricted refit below the shading boundary of the main design (final data: alpha < 0.5)",
         sr$cut == shade_of(tar_read(shading), "main")[["from"]] && sr$n == sum(tar_read(ss_data_filtered)$nb.alpha < sr$cut))
   bm <- readLines("reports/batch_macros.tex")
-  check("reports/batch_macros.tex: 32 keys; main 120,000 runs, 94,294 analyzed, 47,485 selective (50.4 %)",
-        sum(startsWith(bm, "\\expandafter")) == 32 &&
+  check(sprintf("reports/batch_macros.tex: %d keys (the paired batch's 5 in scope \"all\" only); main 120,000 runs, 94,294 analyzed, 47,485 selective (50.4 %%)",
+                if (scope_all) 32 else 27),
+        sum(startsWith(bm, "\\expandafter")) == (if (scope_all) 32 else 27) &&
+          any(grepl("batch@paired-", bm, fixed = TRUE)) == scope_all &&
           all(c("\\expandafter\\def\\csname batch@main-runs\\endcsname{\\num{120000}}",
                 "\\expandafter\\def\\csname batch@main-analyzed\\endcsname{\\num{94294}}",
                 "\\expandafter\\def\\csname batch@main-selective\\endcsname{\\num{47485}}",
@@ -241,8 +253,8 @@ if (is.null(dcr)) {
         all(unique(tar_read(ame_pp_table)$key) %in% pr$rows$key) &&
           any(grepl("halfw@batch-max", readLines("reports/precision_macros.tex"))))
   bc <- tar_read(burn_in_changes)
-  check("burn-in descriptive (final data, burn-in 30): rows for main, w0 and paired, none 'not computable'",
-        nrow(bc) > 0 && setequal(unique(bc$batch), c("main", "w0", "paired")) && !any(grepl("not computable", bc$note)))
+  check("burn-in descriptive (final data, burn-in 30): rows for main, w0 (and paired in scope \"all\"), none 'not computable'",
+        nrow(bc) > 0 && setequal(unique(bc$batch), c("main", "w0", if (scope_all) "paired")) && !any(grepl("not computable", bc$note)))
   check("mechanism: the early windows from the batches' burn-in (final data: rounds 31-35 for H1, 31 and 40 for H3)",
         identical(as.numeric(tar_read(mech_h1)$early_rounds), as.numeric(31:35)) &&
           identical(as.numeric(tar_read(mech_h3)$early_rounds), c(31, 40)))

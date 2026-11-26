@@ -444,10 +444,14 @@ AME_PREVIOUS <- tibble::tribble(
 
 # The inventory with its effects in pp and, per statement, its earlier value;
 # stops if a statement has no effect or an earlier value is missing. (The
-# result rows call their id "key".)
+# result rows call their id "key".) Without the paired batch's results
+# (ame_pp_phase3: scope "all" only, A37) its rows of the inventory are left out.
+AME_PAIRED_TARGETS <- c("placebo_p3", "omega_gradient_p3")
+
 ame_table <- function(inventory, previous, ...) {
   res <- bind_rows(Filter(Negate(is.null), list(...))) %>% rename(id = key)
   stopifnot(!anyDuplicated(res$id))
+  if (!any(startsWith(res$id, "phase3 "))) inventory <- inventory[!inventory$model_target %in% AME_PAIRED_TARGETS, ]
   out <- inventory %>% left_join(res, by = "id")
   if (anyNA(out$ame_pp)) stop("ame_table: no effect for ", paste(unique(out$id[is.na(out$ame_pp)]), collapse = "; "))
   prev <- previous %>% mutate(value = res$ame_pp[match(prev_id, res$id)])

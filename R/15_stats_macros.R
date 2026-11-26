@@ -511,7 +511,12 @@ lv-s-w0|premise_levels_hg|lv_of(x, "omega = 0", "selective")|d1|new|
 # Evaluates every row of STATS_SPEC against the targets in `targets` (a named
 # list) and returns key, value (formatted), raw (the unformatted number or text,
 # ";"-joined for ppe), target, expr, place, old.
+# The paired batch's targets exist in scope "all" only (A37): their keys are
+# left out when they are not passed; any other missing target stops.
+STATS_PAIRED_TARGETS <- c("paired_p3", "alpha_bins_p3", "placebo_p3", "omega_gradient_p3", "model_p3")
+
 stats_table <- function(targets, spec = STATS_SPEC) {
+  spec <- spec[spec$target %in% names(targets) | !spec$target %in% STATS_PAIRED_TARGETS, ]
   missing <- setdiff(unique(spec$target), names(targets))
   if (length(missing)) stop("stats_table(): targets not passed: ", paste(missing, collapse = ", "), call. = FALSE)
   if (anyDuplicated(spec$key)) stop("stats_table(): duplicated keys", call. = FALSE)
