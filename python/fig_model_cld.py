@@ -1,5 +1,5 @@
-# Draft of a system dynamics diagram (causal loop diagram) of the SelCoR model, as a candidate Figure 1
-# (Andre's suggestion, 25 Nov 2026). Conventions after Sterman (2000): variables as words, arrows from cause to
+# Draft of a system dynamics diagram (causal loop diagram) of the SelCoR model, as a candidate Figure 1.
+# Conventions after Sterman (2000): variables as words, arrows from cause to
 # effect, link polarity + (same direction) or - (opposite direction), loops labelled R (reinforcing, even number of
 # negative links) or B (balancing, odd number). Parameters that no loop changes are set in grey.
 # The loop polarities are checked in code (check_loops) against the edge list before drawing.

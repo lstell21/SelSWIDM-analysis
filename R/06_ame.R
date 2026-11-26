@@ -571,7 +571,7 @@ TWOPART_TITLES <- c(final       = "Final size (% infected),\nall runs",
                     conditional = "Final size (% infected),\noutbreaks that took off")
 TWOPART_Y      <- "Effect of contact selection\n(percentage points)"
 # In each panel a dashed line at the omega = 0 batch's estimate, so that the
-# main design's bands can be read against it (Hendrik, 30 Oct; A13)
+# main design's bands can be read against it
 TWOPART_REF_LABEL <- "ω = 0 batch"
 
 # A32: the same figure by H_G bins (labels = HG_BAND_LABELS, display =

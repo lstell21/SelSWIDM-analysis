@@ -32,7 +32,7 @@ check_error("NA structure is not silently accepted",
             assert_structure(data.frame(nb.ep.structure = c("dynamic", NA)), "dynamic"))
 check_error("assert_dynamic_only() rejects a BOTH round summary", assert_dynamic_only(rs_both, "rs"))
 check("assert_dynamic_only() accepts dynamic data", identical(assert_dynamic_only(rs_dyn), rs_dyn))
-check("data without nb.ep.structure pass (preprint batch)", identical(assert_structure(data.frame(x = 1), "both"), data.frame(x = 1)))
+check("data without nb.ep.structure pass (older simulation output)", identical(assert_structure(data.frame(x = 1), "both"), data.frame(x = 1)))
 
 
 cat("\n## readers on a synthetic BOTH batch (no directory count or name pattern)\n")

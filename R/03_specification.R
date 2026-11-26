@@ -107,9 +107,8 @@ HG_BAND_LABELS <- paste("H_G", OMEGA_BAND_LABELS)
 HG_BAND_DISPLAY <- OMEGA_BAND_DISPLAY
 
 # The term for the homophily the network has before the outbreak (A32): every
-# figure and table label takes it from here, capitalised at label starts.
-# Leonard decides the term with André on 27 Nov 2026; the default is "initial
-# homophily".
+# figure and table label takes it from here, capitalised at label starts, so
+# that it can be changed in this one place; it is "initial homophily".
 TERM_INIT <- "initial homophily"
 cap1 <- function(x) paste0(toupper(substring(x, 1, 1)), substring(x, 2))
 # The two designs' names, the same in every figure and table the manuscript
@@ -354,7 +353,7 @@ check_structural_terms <- function(screen, mode = structural_terms, in_use = STR
 # conjecture 2: the omega gradient ----
 
 # Effect of s fitted separately within bands of omega. dvar lets the same
-# function run on the preprint data, which predates the single nb.d weight.
+# function run on older simulation output, from before the single nb.d weight.
 omega_gradient <- function(data, dvar = "nb.d") {
   terms <- gsub("nb.d", dvar, STRATUM_TERMS, fixed = TRUE)
   rows <- do.call(rbind, lapply(seq_along(OMEGA_BANDS), function(i) {

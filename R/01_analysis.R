@@ -531,7 +531,7 @@ regression_analyses <- function(ss_data, response = "net.dynamic.pct.rec") {
   # |estimate| > 0.01, delta pseudo-R2 > 0.01) does not reproduce this set on
   # the re-run data: against the main-effects model only alpha x gamma clears
   # delta-R2 > 0.01 (d x gamma 0.008, omega x gamma 0.002, N x d 0.001), and
-  # N x omega (0.0014) would rank above N x d. Open with Hendrik.
+  # N x omega (0.0014) would rank above N x d. This is an open question.
   # (default outcome: the call is kept verbatim, see table_model())
   model7_quasi <- if (identical(response, DEFAULT_RESPONSE)) fit_quasi(MAIN_TERMS, ss_data) else
     fit_quasi(MAIN_TERMS, ss_data, response)

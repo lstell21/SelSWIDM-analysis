@@ -37,7 +37,8 @@ done <- function() {
 
 # synthetic BOTH batch ----
 #
-# Follows PHASE3_analysis_claude-code.md section 1: burn-in of 10 rounds, a
+# Follows section 1 of the Phase 3 analysis brief (internal, not in the
+# repository): burn-in of 10 rounds, a
 # static arm (frozen network: clustering and assortativity constant), then a
 # dynamic arm from the same index case, then post-epidemic rounds; sim.round
 # keeps counting; each arm ends with one stopped-epidemic round. The run

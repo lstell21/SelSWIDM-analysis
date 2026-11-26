@@ -7,7 +7,8 @@
 #     (fitted models via their formula, ggplots via plot_env) serialize
 #     differently inside tar_make() than in a plain session even with
 #     unchanged code; for those the authoritative check is the tar_meta()
-#     comparison before / after the rebuild (PHASE3_analysis_REPORT.md).
+#     comparison before / after the rebuild (in the Phase 3 analysis report;
+#     internal, not in the repository).
 # (2) Pointed at a copy of the outcome under another name, they give the same
 #     numbers, so `response` really selects the outcome column.
 source("tests/setup.R")

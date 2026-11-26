@@ -599,7 +599,7 @@ write_robustness_csv <- function(rp, path = "reports/robustness_part1.csv") {
                             result = if (z == p5$selected) sprintf("range %.1f to %.1f h with every S11b cell projection -0.05 / +0.05 h",
                                                                    p5$range_h[1], p5$range_h[2]) else ""))
     })))
-  write.csv(out, path, row.names = FALSE, na = "")
+  write.csv(mask_job_dir_df(out), path, row.names = FALSE, na = "")   # <job dir>: R/10_cluster_check.R (A38)
   path
 }
 
@@ -807,7 +807,7 @@ write_robustness_md <- function(rp, path = "reports/robustness_part1.md") {
                 f(sum(x$wall_h), 1), f(sum(x$wall_h) / 24, 1), if (z == p5$selected) "rule B" else ""))
     })),
     if (length(low_note)) c("", low_note))
-  writeLines(lines, path, useBytes = TRUE)
+  writeLines(mask_job_dir(lines), path, useBytes = TRUE)
   path
 }
 

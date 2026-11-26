@@ -5,7 +5,7 @@
 #      independent Python values (point estimates, within 0.1 pp).
 #   3. A4: the Model 2 rows recomputed as AMEs, the keys, the number format
 #      and the macro file.
-#   4. A13: the earlier (preprint) batch is retired.
+#   4. A13: no key of the earlier batch (pre-*) is left.
 source("tests/setup.R")
 
 
@@ -124,9 +124,7 @@ cat("
 ")
 check("no pre-* key in the table, the CSV or the macro file",
       !any(grepl("^pre-", tab$key)) && !any(grepl("^pre-", csv$key)) && !any(grepl("@pre-", mac, fixed = TRUE)))
-check("no target reads the earlier batch any more",
-      !any(c("preprint_file", "gradient_preprint", "ame_pp_preprint", "plot_app_omega_gradient_replication_pp",
-             "plot_app_omega_gradient_replication") %in% tar_manifest()$name))
+# (A38: the check of the retired targets' names was dropped; the names no longer exist anywhere)
 
 
 cat("\n## A5: no statement at gamma's mean\n")

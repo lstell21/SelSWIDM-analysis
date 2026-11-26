@@ -80,6 +80,13 @@ read_cluster_check <- function(manifest, guard, root = EXPLORATORY_ROOT) {
 
 # settings ----
 
+# The cluster job's directory in batch-info's command and jar paths
+# (/home/<user>/.../jobs/<job id>) is written as "<job dir>" in the reports
+# (A38: the repository is public); the files after it stay as they are.
+JOB_DIR_PATTERN <- "/home/[^ ]*/jobs/[0-9a-f-]{36}"
+mask_job_dir <- function(x) gsub(JOB_DIR_PATTERN, "<job dir>", x)
+mask_job_dir_df <- function(d) { d[] <- lapply(d, function(v) if (is.character(v)) mask_job_dir(v) else v); d }
+
 read_batch_info <- function(path) {
   l <- grep(" : ", readLines(path), value = TRUE, fixed = TRUE)
   setNames(trimws(sub("^[^:]+: ", "", l)), trimws(sub(" *:.*$", "", l)))
@@ -248,7 +255,7 @@ write_cluster_check_csv <- function(cc, path = "reports/cluster_check_exa80.csv"
                         exa80 = if (cc$consistent) "consistent" else "not consistent", ex_a = NA,
                         status = paste("smallest Holm-adjusted p:", num(cc$min_p_holm)))
   verdict[setdiff(names(res), names(verdict))] <- NA
-  write.csv(rbind(set, res, verdict), path, row.names = FALSE, na = "")
+  write.csv(mask_job_dir_df(rbind(set, res, verdict)), path, row.names = FALSE, na = "")
   path
 }
 
@@ -306,7 +313,7 @@ write_cluster_check_md <- function(cc, path = "reports/cluster_check_exa80.md") 
     "",
     "| fixed or counted | exa80 | EX-A |", "|---|---|---|",
     sprintf("| %s | %s | %s |", s$fixed$item, fx(s$fixed$exa80), fx(s$fixed$ex_a)))
-  writeLines(lines, path, useBytes = TRUE)
+  writeLines(mask_job_dir(lines), path, useBytes = TRUE)
   path
 }
 

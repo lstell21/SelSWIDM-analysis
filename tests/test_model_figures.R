@@ -25,10 +25,15 @@ if (!all(file.exists(file.path(src, pairs)))) {
 } else {
   same <- vapply(names(pairs), function(k) {
     orig <- readLines(file.path(src, pairs[[k]]), encoding = "UTF-8")
+    if (k == "fig_model_cld") {   # A38: the header comment without the parenthesis that named a person and a date
+      orig[1] <- paste0(orig[1], ".")
+      orig[2] <- sub("^# \\([^)]*\\)\\. ", "# ", orig[2])
+    }
     copy <- readLines(file.path("python", paste0(k, ".py")), encoding = "UTF-8")
     identical(copy[seq_along(orig)], orig) && any(grepl('^if __name__ == "__main__":', copy[-seq_along(orig)]))
   }, logical(1))
-  check("python/fig_model_schematic.py and fig_model_cld.py: the A36 originals unchanged, then a main block", all(same))
+  check("python/fig_model_schematic.py and fig_model_cld.py: the A36 originals unchanged (but the CLD's reworded header, A38), then a main block",
+        all(same))
 }
 
 cat("\n## the exports\n")

@@ -466,8 +466,9 @@ plot_mechanism_h2 <- function(h2, shade = NULL, min_runs = 30) {
 #
 # Decision of 26 Oct 2026 (Leonard): the new-tie explanation of the
 # moderate-clustering peak goes into the paper. The criteria were fixed before
-# computing (Claude Science, H3_new_ties_criteria.md, quoted in section 8 of
-# MECHANISM_analysis_REPORT.md); h3_new_ties.py is the Python reference these
+# computing (Claude Science, H3_new_ties_criteria.md, quoted in section 8 of the
+# mechanism analysis report; both internal, not in the repository);
+# h3_new_ties.py is the Python reference these
 # functions reproduce. Definitions as for H1/H2: a transmission runs over a new
 # tie if tie.formed.round >= 0; connected runs only; take-off = final size >
 # 10 %; alpha bins 0.1 wide and closed on the right, as pandas' cut() in the
