@@ -1,12 +1,13 @@
 # SelSWIDM analysis
 
 `targets` pipeline consuming simulation output from
-[nidm-simulation-sel](https://github.com/lstell21/nidm-simulation-sel). It
+[nidm-simulation-sel](https://github.com/lstell21/nidm-simulation-sel)
+(release selcor-v1.0, <https://doi.org/10.5281/zenodo.24563238>). It
 produces every number, table and figure file the manuscript uses.
 
 ## Data
 
-The simulation output is in the data deposit, [data DOI]: one archive per
+The simulation output is in the data deposit, <https://doi.org/10.5281/zenodo.24561685>: one archive per
 batch. Unpack the archives into `data/` (gitignored), running from the repository root with
 the archives in `<deposit>/`:
 
@@ -142,3 +143,19 @@ offending file rather than emitting NAs silently.
 **`nb.d`, not `nb.d1`/`nb.d2`.** Commit `3ad9972` in the simulation repo replaced
 the two weights with a single `nb.d`. Anything still referencing the old names
 predates that and will not run against current output.
+
+## Citation
+
+If you use this code, please cite the paper:
+
+Stellbrink, L., Nunner, H., and Calero Valdez, A. When Birds of a Feather Flock
+Under Threat: How Selective Contact Behavior Shapes Network Composition and
+Disease Dynamics. Submitted to *Social Networks*.
+
+The archived release of this repository has a DOI on Zenodo.
+
+## Licence
+
+The code is under the MIT licence ([LICENSE](LICENSE)). `apa7.csl` keeps its
+own licence (CC BY-SA 3.0, see its header). The simulation output in the data
+deposit is under CC BY-SA 4.0.
