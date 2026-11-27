@@ -60,6 +60,13 @@ FIG_LABELS <- list(
   pathlength_t9  = "Average path length\nat time step 9",
   homophily_t9   = "Health behavior homophily\nat time step 9"
 )
+# The y title of the model curves at set parameter values (A41: Figure 6 of the
+# paper, Supplementary S9 and S10), so that they do not read like the figures
+# of raw output, which keep FIG_LABELS$size (S1, S2, S5-S8). The half-width
+# panels (Figure 6, and S10 built from them) on two lines: on one line the title
+# is longer than the 55 mm panel is high.
+FIG_SIZE_PREDICTED    <- "Predicted final outbreak size (%)"
+FIG_SIZE_PREDICTED_2L <- "Predicted final\noutbreak size (%)"
 
 # Ranges in figure labels with an en dash ("0.10–0.15"); the band keys stored
 # in the results keep their hyphens.

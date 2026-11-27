@@ -1,18 +1,18 @@
 "bin","quantity","key","estimate","lo","hi","runs"
-"omega = 0","predicted final size, random","lv-r-w0",57.54,57.302,57.772,50036
-"omega = 0","predicted final size, selective","lv-s-w0",59.793,59.562,60.018,49633
-"H_G < 0.05","predicted final size, random","lv-r-h1",57.429,56.525,58.341,2757
-"H_G < 0.05","predicted final size, selective","lv-s-h1",60.521,59.577,61.389,2845
-"H_G 0.05-0.15","predicted final size, random","lv-r-h2",57.473,56.679,58.247,3820
-"H_G 0.05-0.15","predicted final size, selective","lv-s-h2",59.166,58.396,59.926,3807
-"H_G 0.15-0.35","predicted final size, random","lv-r-h3",58.597,57.927,59.254,5768
-"H_G 0.15-0.35","predicted final size, selective","lv-s-h3",60.245,59.611,60.903,5834
-"H_G 0.35-0.65","predicted final size, random","lv-r-h4",59.344,58.791,59.892,8310
-"H_G 0.35-0.65","predicted final size, selective","lv-s-h4",59.311,58.749,59.882,8529
-"H_G 0.65-0.85","predicted final size, random","lv-r-h5",57.173,56.636,57.684,8272
-"H_G 0.65-0.85","predicted final size, selective","lv-s-h5",54.512,54.002,55.048,8120
-"H_G > 0.85","predicted final size, random","lv-r-h6",47.055,46.739,47.366,17882
-"H_G > 0.85","predicted final size, selective","lv-s-h6",43.982,43.676,44.296,18350
+"omega = 0","adjusted final size, random","lv-r-w0",57.54,57.302,57.772,50036
+"omega = 0","adjusted final size, selective","lv-s-w0",59.793,59.562,60.018,49633
+"H_G < 0.05","adjusted final size, random","lv-r-h1",57.429,56.525,58.341,2757
+"H_G < 0.05","adjusted final size, selective","lv-s-h1",60.521,59.577,61.389,2845
+"H_G 0.05-0.15","adjusted final size, random","lv-r-h2",57.473,56.679,58.247,3820
+"H_G 0.05-0.15","adjusted final size, selective","lv-s-h2",59.166,58.396,59.926,3807
+"H_G 0.15-0.35","adjusted final size, random","lv-r-h3",58.597,57.927,59.254,5768
+"H_G 0.15-0.35","adjusted final size, selective","lv-s-h3",60.245,59.611,60.903,5834
+"H_G 0.35-0.65","adjusted final size, random","lv-r-h4",59.344,58.791,59.892,8310
+"H_G 0.35-0.65","adjusted final size, selective","lv-s-h4",59.311,58.749,59.882,8529
+"H_G 0.65-0.85","adjusted final size, random","lv-r-h5",57.173,56.636,57.684,8272
+"H_G 0.65-0.85","adjusted final size, selective","lv-s-h5",54.512,54.002,55.048,8120
+"H_G > 0.85","adjusted final size, random","lv-r-h6",47.055,46.739,47.366,17882
+"H_G > 0.85","adjusted final size, selective","lv-s-h6",43.982,43.676,44.296,18350
 "H_G < 0.05","AME, take-off probability","to-h1",5.161,3.337,6.899,5602
 "H_G 0.05-0.15","AME, take-off probability","to-h2",3.159,1.518,4.773,7627
 "H_G 0.15-0.35","AME, take-off probability","to-h3",3.741,2.466,4.915,11602

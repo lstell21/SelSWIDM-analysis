@@ -728,7 +728,7 @@ plot_alpha_bins_by_gamma <- function(bins, anchored_gamma = TRUE, shade = NULL) 
     scale_gamma(bands, labels = band_display(bands), anchored = anchored_gamma) +
     (if ("arm" %in% names(bins)) scale_linetype_manual(values = LINETYPE_ARM)) +
     labs(x = FIG_LABELS$alpha,
-         y = FIG_LABELS$size,
+         y = FIG_SIZE_PREDICTED,
          colour = FIG_LABELS$gamma,
          fill = FIG_LABELS$gamma) +
     (if ("arm" %in% names(bins)) labs(linetype = "Network during outbreak")) +

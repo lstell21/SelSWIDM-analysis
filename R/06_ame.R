@@ -237,7 +237,7 @@ write_hg_csv <- function(ame_hg, levels, path = "reports/ame_pp_hg.csv") {
   k <- ame_hg_keys(ame_hg)
   ame <- data.frame(bin = k$scope, quantity = paste("AME,", AME_PARTS[k$part]), key = k$key, estimate = k$ame_pp,
                     lo = k$lo, hi = k$hi, runs = k$n)
-  lv <- data.frame(bin = levels$bin, quantity = paste("predicted final size,", levels$condition),
+  lv <- data.frame(bin = levels$bin, quantity = paste("adjusted final size,", levels$condition),
                    key = paste0("lv-", substr(levels$condition, 1, 1), "-",
                                 ifelse(levels$bin == "omega = 0", "w0", paste0("h", match(levels$bin, HG_BAND_LABELS)))),
                    estimate = levels$level, lo = levels$lo, hi = levels$hi, runs = levels$runs)
@@ -605,9 +605,9 @@ plot_twopart_pp <- function(ame_main, ame_w0, labels = OMEGA_BAND_LABELS, displa
 # x axis of the figures by H_G (A32): H with subscript G, bold like the other
 # axis titles (plotmath ignores the theme's bold face, so bold() sets it).
 HG_AXIS_TITLE <- expression(bold(H[G] ~ "at the outbreak's start"))
-PREMISE_Y <- "Predicted final size (% infected)"
+PREMISE_Y <- "Adjusted final size (% infected)"
 
-# The premise figure (A32, design check D1): predicted final size per condition
+# The premise figure (A32, design check D1): adjusted final size per condition
 # in each H_G bin of the design with initial homophily, averaged over the bin's
 # runs (premise_levels()), with 95 % simulation intervals; the design without
 # (omega = 0) as two reference points at the left, set off by a dotted line.

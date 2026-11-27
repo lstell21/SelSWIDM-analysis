@@ -172,7 +172,7 @@ list(
                                                          mod = "nb.gamma",
                                                          mod_bins = seq(0.1, 0.4, 0.05),
                                                          labels = list("x" = FIG_LABELS$d_2l,
-                                                                       "y" = FIG_LABELS$size,
+                                                                       "y" = FIG_SIZE_PREDICTED_2L,
                                                                        "color" = FIG_LABELS$gamma_short))
   ),
   tar_target(
@@ -189,7 +189,7 @@ list(
                                                          mod = "nb.gamma",
                                                          mod_bins = seq(0.1, 0.4, 0.05),
                                                          labels = list("x" = FIG_LABELS$alpha_2l,
-                                                                       "y" = FIG_LABELS$size,
+                                                                       "y" = FIG_SIZE_PREDICTED_2L,
                                                                        "color" = FIG_LABELS$gamma_short))
   ),
   tar_target(
@@ -583,7 +583,7 @@ list(
                                                             mod = "nb.gamma",
                                                             mod_bins = seq(0.1, 0.4, 0.05),
                                                             labels = list("x" = FIG_LABELS$alpha_2l,
-                                                                          "y" = FIG_LABELS$size,
+                                                                          "y" = FIG_SIZE_PREDICTED_2L,
                                                                           "color" = FIG_LABELS$gamma_short))
   ),
   tar_target(
