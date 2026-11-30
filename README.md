@@ -1,5 +1,7 @@
 # SelSWIDM analysis
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24685090.svg)](https://doi.org/10.5281/zenodo.24685090)
+
 `targets` pipeline consuming simulation output from
 [nidm-simulation-sel](https://github.com/lstell21/nidm-simulation-sel)
 (release selcor-v1.0, <https://doi.org/10.5281/zenodo.24563238>). It
@@ -152,7 +154,9 @@ Stellbrink, L., Nunner, H., and Calero Valdez, A. When Birds of a Feather Flock
 Under Threat: How Selective Contact Behavior Shapes Network Composition and
 Disease Dynamics. Submitted to *Social Networks*.
 
-The archived release of this repository has a DOI on Zenodo.
+The release selcor-v1.0 of this repository is archived on Zenodo:
+<https://doi.org/10.5281/zenodo.24685090>. The DOI
+<https://doi.org/10.5281/zenodo.24685089> always points to the newest archived release.
 
 ## Licence
 
