@@ -221,7 +221,7 @@ cat("\n## tie-level routes by H_G at the outbreak's start (A33)\n")
 toy <- data.frame(run = paste0("r", 1:12), selective = rep(c(FALSE, TRUE), 6), omega = 0,
                   hg = c(-0.1, -0.1, 0.04, 0.04, 0.05, 0.05, 0.5, 0.5, 0.85, 0.85, 0.99, 0.99),
                   connected = c(rep(TRUE, 10), FALSE, FALSE), takeoff = rep(c(TRUE, TRUE, FALSE), 4),
-                  cross_form = c(0.8, 0.1, 0.6, 0.3, 0.5, 0.2, 0.4, 0.1, 0.2, 0.1, 0.9, 0.9),
+                  cross_form = c(0.8, 0.1, 0.6, 0.3, 0.5, 0.2, 0.4, 0.1, 0.2, 0.1, 0.9, 0.9), cut_dr = 0.2, cut_bridge = 0.4,
                   newtie_tr = c(0.3, NA, 0.9, 0.5, 0.2, 0.2, 0.3, 0.3, 0.1, 0.3, 0.5, 0.5),
                   cross_tr = 0.5, newcross_tr = 0.1, index_r_rel = 0, index_degree = 8)
 tc <- route_contrasts(toy, by_hg = TRUE)
@@ -240,8 +240,9 @@ if (is.null(rt)) {
   cat("mech_routes not built -- skipped\n")
 } else {
   rr1 <- tar_read(route_runs_m1)
-  check("mech_routes: 7 measures, the first batch in the six H_G bins, the second overall (49 rows)",
-        nrow(rt) == 49 && all(table(rt$batch) == c(tie1 = 42, tie2 = 7)) &&
+  check("mech_routes: 9 measures (A42: cut_dr and cut_bridge), the first batch in the six H_G bins, the second overall (63 rows)",
+        nrow(rt) == 63 && all(table(rt$batch) == c(tie1 = 54, tie2 = 9)) &&
+          identical(unique(rt$measure), ROUTE_MEASURES$measure) &&
           setequal(rt$bin[rt$batch == "tie1"], HG_BAND_LABELS) && all(rt$bin[rt$batch == "tie2"] == "all"))
   tk <- rt[rt$batch == "tie1" & rt$measure == "takeoff", ]
   check(sprintf("... the bins hold the connected runs of the first batch once (%s)", format(sum(rr1$connected), big.mark = ",")),
@@ -256,7 +257,7 @@ if (is.null(rt)) {
     m <- merge(rt, ref, by.x = c("batch", "label", "bin"), by.y = c("batch", "measure", "bin"), suffixes = c("", ".ref"))
     dmax <- max(abs(unlist(lapply(c("random", "selective", "diff", "lo", "hi"), function(cc) m[[cc]] - m[[paste0(cc, ".ref")]]))))
     check(sprintf("every value as in a2_tie1_by_hg.csv and a2_tie2_overall.csv within 1e-6 (largest %.1e), same runs", dmax),
-          nrow(m) == 49 && dmax < 1e-6 && all(m$n_rand == m$n_rand.ref & m$n_sel == m$n_sel.ref))
+          nrow(m) == 63 && dmax < 1e-6 && all(m$n_rand == m$n_rand.ref & m$n_sel == m$n_sel.ref))
   }
   mac <- readLines(tar_read(mechanism_macros))
   val <- function(k) sub("^.*\\\\endcsname\\{(.*)\\}$", "\\1", grep(sprintf("csname mech@%s\\\\endcsname", k), mac, value = TRUE))
@@ -264,13 +265,30 @@ if (is.null(rt)) {
           paste0("route-newcross-", c("r", "s"), "-", rep(c("h1", "w0"), each = 2)),
           paste0("route-new-d-", c(paste0("h", 1:6), "w0")), "route-to-d-w0",
           "route-idx-r", "route-idx-r-in0", "route-idx-deg", "route-idx-deg-in0")
+  hw <- c(paste0("h", 1:6), "w0")
+  rk_new <- c(paste0("route-form-", c("r", "s"), "-", rep(paste0("h", 2:6), each = 2)),   # A42: 40 keys
+              paste0("route-cutdr-", c("r", "s"), "-", rep(hw, each = 2)),
+              paste0("route-cutbridge-", c("r", "s"), "-", rep(hw, each = 2)),
+              "route-cutdr-notmore", "route-cutbridge-notmore")
   nw <- rt[rt$batch == "tie2" & rt$measure == "newtie_tr", ]
-  check("mechanism_macros.tex: the 20 route keys after the H3 keys, e.g. route-new-d-w0 in the style of \\ppe",
-        all(vapply(rk, function(k) length(val(k)) == 1, TRUE)) &&
+  check("mechanism_macros.tex: the 60 route keys after the H3 keys, e.g. route-new-d-w0 in the style of \\ppe",
+        length(unique(c(rk, rk_new))) == 60 && all(vapply(c(rk, rk_new), function(k) length(val(k)) == 1, TRUE)) &&
           val("route-new-d-w0") == sprintf("$%s$~pp [$%s$, $%s$]", fmt_pp(100 * nw$diff, TRUE), fmt_pp(100 * nw$lo),
                                            fmt_pp(100 * nw$hi)) &&
           val("route-form-r-h1") == sprintf("%.0f", 100 * rt$random[rt$measure == "cross_form" & rt$bin == HG_BAND_LABELS[1]]) &&
           val("route-idx-r-in0") %in% c("yes", "no"))
+  rv <- function(m, b, cond) rt[[cond]][rt$measure == m & rt$bin == b]
+  check("... the 40 keys of A42: formed-tie and local-bridge shares as integer percent, the cuts' |delta r| with two decimals",
+        all(grepl("^[0-9]+$", vapply(grep("^route-(form|cutbridge)-[rs]-", rk_new, value = TRUE), val, ""))) &&
+          all(grepl("^[0-9]+\\.[0-9]{2}$", vapply(grep("^route-cutdr-[rs]-", rk_new, value = TRUE), val, ""))) &&
+          val("route-form-s-h6") == sprintf("%.0f", 100 * rv("cross_form", HG_BAND_LABELS[6], "selective")) &&
+          val("route-cutdr-r-h5") == sprintf("%.2f", rv("cut_dr", HG_BAND_LABELS[5], "random")) &&
+          val("route-cutbridge-s-w0") == sprintf("%.0f", 100 * rv("cut_bridge", "all", "selective")))
+  check(sprintf("... route-cutdr-notmore (%s) and route-cutbridge-notmore (%s): yes or no, by lo <= 0 in all seven intervals",
+                val("route-cutdr-notmore"), val("route-cutbridge-notmore")),
+        sum(rt$measure == "cut_dr") == 7 && sum(rt$measure == "cut_bridge") == 7 &&
+          val("route-cutdr-notmore") == (if (all(rt$lo[rt$measure == "cut_dr"] <= 0)) "yes" else "no") &&
+          val("route-cutbridge-notmore") == (if (all(rt$lo[rt$measure == "cut_bridge"] <= 0)) "yes" else "no"))
   grDevices::pdf(NULL)
   check("the routes figure builds: two panels, H_G bins with the omega = 0 batch at the left",
         inherits(patchwork::patchworkGrob(tar_read(plot_mech_routes)), "gtable") &&

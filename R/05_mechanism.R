@@ -651,11 +651,17 @@ plot_mechanism_h3 <- function(h3, shade = NULL, min_runs = 30) {
 # new ties (tie.formed.round != -1), with |delta r| > 0.2 and both, and the index
 # case's risk perception (minus the population mean) and degree. Connected runs
 # only (path length < 100); transmission measures in runs that take off (> 10 %).
+# A42: the dissolved ties ("cuts") as in tie_mechanism.py: their mean |delta r|
+# (cut_dr) and the share that leave the two agents without a common neighbour,
+# i.e. local bridges (cut_bridge: distance.after == -1 or >= 3; a cut without a
+# distance counts as not a bridge, as there). NA in a run without a cut.
 ROUTE_CROSS <- 0.2
 ROUTE_MEASURES <- data.frame(
-  measure = c("takeoff", "cross_form", "newtie_tr", "cross_tr", "newcross_tr", "index_r_rel", "index_degree"),
-  subset  = c("all", "all", "takeoff", "takeoff", "takeoff", "all", "all"),
-  label   = c("take-off, share", "share of formed ties with |Δr| > 0.2", "share of transmissions over new ties",
+  measure = c("takeoff", "cross_form", "cut_dr", "cut_bridge", "newtie_tr", "cross_tr", "newcross_tr", "index_r_rel",
+              "index_degree"),
+  subset  = c("all", "all", "all", "all", "takeoff", "takeoff", "takeoff", "all", "all"),
+  label   = c("take-off, share", "share of formed ties with |Δr| > 0.2", "|Δr| of dissolved ties",
+              "share of cuts leaving no common neighbour", "share of transmissions over new ties",
               "share of transmissions with |Δr| > 0.2", "share of transmissions over new ties with |Δr| > 0.2",
               "risk perception of the index case − population mean", "degree of the index case"),
   stringsAsFactors = FALSE)
@@ -674,10 +680,12 @@ route_runs <- function(design, manifest) {
     ss <- rd(d, "simulation-summary.csv", c("sim.uid", "nb.selective", "nb.omega", "nb.r.sigma.av",
                                             "net.pathlength.pre.epidemic.av", HG_VAR, "net.dynamic.pct.rec",
                                             "index.r.sigma", "index.degree"))
-    te <- rd(d, "tie-events.csv", c("sim.uid", "event", "initiator.r.sigma", "partner.r.sigma"))
+    te <- rd(d, "tie-events.csv", c("sim.uid", "event", "initiator.r.sigma", "partner.r.sigma", "distance.after"))
+    cut <- te[te$event == "dissolve", ]
     te <- te[te$event == "form", ]
     tx <- rd(d, "transmissions.csv", c("sim.uid", "infectee.r.sigma", "infector.r.sigma", "tie.formed.round"))
     f_te <- factor(te$run, levels = ss$run)
+    f_cut <- factor(cut$run, levels = ss$run)
     f_tx <- factor(tx$run, levels = ss$run)
     share <- function(x, f) as.vector(tapply(x, f, mean))
     dr <- abs(tx$infectee.r.sigma - tx$infector.r.sigma)
@@ -685,6 +693,8 @@ route_runs <- function(design, manifest) {
     data.frame(run = ss$run, selective = ss$nb.selective %in% c("true", TRUE), omega = ss$nb.omega, hg = ss[[HG_VAR]],
                connected = ss$net.pathlength.pre.epidemic.av < 100, takeoff = ss$net.dynamic.pct.rec > TAKEOFF_PCT,
                cross_form = share(abs(te$initiator.r.sigma - te$partner.r.sigma) > ROUTE_CROSS, f_te),
+               cut_dr = share(abs(cut$initiator.r.sigma - cut$partner.r.sigma), f_cut),
+               cut_bridge = share(!is.na(cut$distance.after) & (cut$distance.after == -1 | cut$distance.after >= 3), f_cut),
                newtie_tr = share(new, f_tx), cross_tr = share(dr > ROUTE_CROSS, f_tx),
                newcross_tr = share(new & dr > ROUTE_CROSS, f_tx),
                index_r_rel = ss$index.r.sigma - ss$nb.r.sigma.av, index_degree = ss$index.degree)
@@ -735,20 +745,34 @@ write_routes_csv <- function(routes, path = "reports/mech_routes.csv") {
 # integer percent, shares of transmissions with one decimal, differences in pp
 # with their interval in the style of \ppe; the index case: the largest absolute
 # difference across the six bins and the second batch, and whether every
-# interval includes 0 ("yes" / "no").
+# interval includes 0 ("yes" / "no"). A42: the formed-tie shares in every bin
+# (h2-h6), and per bin and in the second batch the cuts' mean |delta r| (two
+# decimals) and share of local bridges (integer percent), with a summary key
+# each: "yes" if selective - random has lo <= 0 in every bin and in the second
+# batch (selective reduction does not cut more different or more bridging ties).
 route_macro_values <- function(routes) {
   if (is.null(routes)) return(NULL)
   g <- function(measure, bin, col) routes[[col]][routes$measure == measure & routes$bin == bin]
   pct0 <- function(x) sprintf("%.0f", 100 * x)
   pct1 <- function(x) sprintf("%.1f", 100 * x)
+  dec2 <- function(x) sprintf("%.2f", x)
   ppe <- function(measure, bin) sprintf("$%s$~pp [$%s$, $%s$]", fmt_pp(100 * g(measure, bin, "diff"), sign = TRUE),
                                         fmt_pp(100 * g(measure, bin, "lo")), fmt_pp(100 * g(measure, bin, "hi")))
   h1 <- HG_BAND_LABELS[1]
   idx <- routes[routes$measure %in% c("index_r_rel", "index_degree"), ]
   largest <- function(m) max(abs(idx$diff[idx$measure == m]))
   in0 <- function(m) if (all(idx$lo[idx$measure == m] <= 0 & idx$hi[idx$measure == m] >= 0)) "yes" else "no"
+  bin_of <- function(k) if (k == "w0") "all" else HG_BAND_LABELS[as.integer(sub("^h", "", k))]
+  by_cond <- function(prefix, measure, ks, fmt) unlist(lapply(ks, function(k)
+    setNames(c(fmt(g(measure, bin_of(k), "random")), fmt(g(measure, bin_of(k), "selective"))),
+             paste0(prefix, c("-r-", "-s-"), k))))
+  notmore <- function(m) if (all(routes$lo[routes$measure == m] <= 0)) "yes" else "no"
+  hw <- c(paste0("h", seq_along(HG_BAND_LABELS)), "w0")
   c("route-form-r-h1" = pct0(g("cross_form", h1, "random")), "route-form-s-h1" = pct0(g("cross_form", h1, "selective")),
+    by_cond("route-form", "cross_form", paste0("h", seq_along(HG_BAND_LABELS)[-1]), pct0),
     "route-form-r-w0" = pct0(g("cross_form", "all", "random")), "route-form-s-w0" = pct0(g("cross_form", "all", "selective")),
+    by_cond("route-cutdr", "cut_dr", hw, dec2), "route-cutdr-notmore" = notmore("cut_dr"),
+    by_cond("route-cutbridge", "cut_bridge", hw, pct0), "route-cutbridge-notmore" = notmore("cut_bridge"),
     "route-newcross-r-h1" = pct1(g("newcross_tr", h1, "random")),
     "route-newcross-s-h1" = pct1(g("newcross_tr", h1, "selective")),
     "route-newcross-r-w0" = pct1(g("newcross_tr", "all", "random")),

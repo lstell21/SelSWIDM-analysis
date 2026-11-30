@@ -13,9 +13,11 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 W, H = 7.48, 4.35                       # layout frame (inches at 190 mm); draw() scales it to width_mm (140 mm = text width)
 NAVY, GREY, RED, BLUE = "#1f2d4d", "#7a7a7a", "#c0392b", "#1f5fa6"
 MUTED, MUTED_BLUE, MUTED_RED = "#8a93a6", "#8fa9cc", "#d9a39c"   # muted elements
-EMPHASIS_LOOPS = ("R2", "B4")   # with emphasis="selective": the loops through partner choice by risk perception, where the conditions differ
+EMPHASIS_LOOPS = ("R2", "B4")   # with emphasis="selective": the loops through tie changes chosen by risk perception, where the conditions differ
 EMPHASIS_EXTRA_EDGES = [("formed", "choice")]   # new ties chosen by risk perception belong to the same mechanism
 REGION_FILL = {"disease": "#f3f5f8", "behavior": "#f7f4ef", "network": "#eef4f1"}
+
+PROPOSED = {("lowrisk", "transmission"), ("bridges", "transmission")}   # links we propose and did not show: drawn dashed
 
 NODES = {   # key: (x, y, label, kind)
     "infected":     (0.95, 3.15, "Infected\nagents", "endo"),
@@ -27,12 +29,12 @@ NODES = {   # key: (x, y, label, kind)
     "dissolved":    (4.40, 3.20, "Ties\ndissolved", "endo"),
     "contacts":     (3.02, 1.95, "Ties per agent", "endo"),
     "formed":       (4.62, 1.95, "Ties\nformed", "endo"),
-    "choice":       (5.80, 3.20, "Partner choice by\nrisk perception", "endo"),
+    "choice":       (5.80, 3.20, "Tie changes chosen\nby risk perception", "endo"),
     "s":            (5.80, 3.80, "Selective contact reduction ($s$)", "exo"),
     "omega":        (6.58, 2.62, "Likelihood of choosing\nby risk perception ($\\omega$)", "exo"),
     "homophily":    (5.80, 1.95, "Health behavior\nhomophily ($H_G$)", "endo"),
     "lowrisk":      (5.15, 0.98, "Ties among agents with\nlow risk perception", "endo"),
-    "bridges":      (6.85, 1.05, "Ties bridging\ngroups", "endo"),
+    "bridges":      (6.70, 1.05, "Ties between\nagents who differ\nin risk perception", "endo"),
 }
 
 EDGES = [   # (from, to, polarity, curvature)
@@ -137,7 +139,9 @@ def draw(out_base, sizes=(7, 6.5, 6), width_mm=140, emphasis="selective"):   # L
         seg = pts[i0_:i1_ + 1]
         muted = edge_muted(a, b)
         col = GREY if exo else (MUTED if muted else NAVY)
-        ax.add_patch(FancyArrowPatch(path=Path(seg), arrowstyle="-|>", mutation_scale=7, lw=0.8, color=col, zorder=2))
+        ls = (0, (3.2, 1.8)) if (a, b) in PROPOSED else "solid"
+        ax.add_patch(FancyArrowPatch(path=Path(seg), arrowstyle="-|>", mutation_scale=7, lw=0.8, color=col, linestyle=ls,
+                                     zorder=2))
         n_ = len(seg)
         i_s = int(n_ * SIGN_POS.get((a, b), 0.80 if n_ > 120 else 0.62))
         d = seg[min(i_s + 3, n_ - 1)] - seg[max(i_s - 3, 0)]; d = d / (np.linalg.norm(d) + 1e-9)
@@ -150,6 +154,10 @@ def draw(out_base, sizes=(7, 6.5, 6), width_mm=140, emphasis="selective"):   # L
             col = MUTED_RED if lid.startswith("R") else MUTED_BLUE
         ax.text(x, y + 0.07, "\u21bb " + lid, ha="center", va="bottom", fontsize=mid, fontweight="bold", color=col, zorder=4)
         ax.text(x, y + 0.03, name, ha="center", va="top", fontsize=small, color=col, linespacing=1.0, zorder=4)
+    kx, ky = 5.95, 0.30   # key: model rule or result (solid), proposed link (dashed, as PROPOSED)
+    for dy, ls, label in ((0.13, "solid", "model rule or result"), (0.0, (0, (3.2, 1.8)), "proposed link")):
+        ax.plot([kx, kx + 0.30], [ky + dy, ky + dy], color=NAVY, lw=0.8, linestyle=ls, zorder=4)
+        ax.text(kx + 0.36, ky + dy, label, ha="left", va="center", fontsize=small, color=NAVY, zorder=4)
     with mpl.rc_context({"savefig.bbox": "standard", "pdf.fonttype": 42}):   # exact width; TrueType fonts in the PDF
         for ext in ("pdf", "png"):
             fig.savefig(f"{out_base}.{ext}", dpi=400 if ext == "png" else None)

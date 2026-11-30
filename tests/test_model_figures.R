@@ -1,7 +1,8 @@
 # Model figures exported by script (A34; R/18_model_figures.R, python/).
 #   Rscript tests/test_model_figures.R
 #   1. venv_python(): the venv's Python, or a stop with the two commands that create it.
-#   2. The scripts: Claude Science's versions plus a main block; the pinned requirements.
+#   2. The scripts: the schematic as Claude Science's version plus a main block; the causal loop diagram's
+#      A42 changes (labels, the proposed links dashed, the key).
 #   3. The exports: PDF and PNG of each, the PDFs one page, 140 mm wide, vector only.
 #   4. The loop check of the causal loop diagram: 8 cycles, 6 labelled; a polarity that does
 #      not match its loop's letter stops the script with an error.
@@ -19,22 +20,30 @@ check("python/.venv is ignored by git", any(trimws(readLines(".gitignore")) == "
 
 cat("\n## the scripts\n")
 src <- "reports/memo/handoff-2026-10-14/handover/A36"   # A36: signs placed, TrueType fonts (A34's versions before)
-pairs <- c(fig_model_schematic = "model_schematic.py", fig_model_cld = "sd_diagram.py")
-if (!all(file.exists(file.path(src, pairs)))) {
-  cat("Claude Science's originals (reports/memo/, not deposited) not here -- skipped\n")
+if (!file.exists(file.path(src, "model_schematic.py"))) {
+  cat("Claude Science's original (reports/memo/, not deposited) not here -- skipped\n")
 } else {
-  same <- vapply(names(pairs), function(k) {
-    orig <- readLines(file.path(src, pairs[[k]]), encoding = "UTF-8")
-    if (k == "fig_model_cld") {   # A38: the header comment without the parenthesis that named a person and a date
-      orig[1] <- paste0(orig[1], ".")
-      orig[2] <- sub("^# \\([^)]*\\)\\. ", "# ", orig[2])
-    }
-    copy <- readLines(file.path("python", paste0(k, ".py")), encoding = "UTF-8")
-    identical(copy[seq_along(orig)], orig) && any(grepl('^if __name__ == "__main__":', copy[-seq_along(orig)]))
-  }, logical(1))
-  check("python/fig_model_schematic.py and fig_model_cld.py: the A36 originals unchanged (but the CLD's reworded header, A38), then a main block",
-        all(same))
+  orig <- readLines(file.path(src, "model_schematic.py"), encoding = "UTF-8")
+  copy <- readLines("python/fig_model_schematic.py", encoding = "UTF-8")
+  check("python/fig_model_schematic.py: the A36 original unchanged, then a main block",
+        identical(copy[seq_along(orig)], orig) && any(grepl('^if __name__ == "__main__":', copy[-seq_along(orig)])))
 }
+# fig_model_cld.py departs from the A36 original since A42 (Figure 7: two node labels reworded, the links we only
+# propose drawn dashed, with a key), so its A42 changes are checked instead.
+cld <- readLines("python/fig_model_cld.py", encoding = "UTF-8")
+node_line <- function(k) cld[grepl(sprintf('^ *"%s": *\\(', k), cld)]
+check("python/fig_model_cld.py: the labels \"Tie changes chosen / by risk perception\" and \"Ties between / agents who differ / in risk perception\" (A42)",
+      length(node_line("choice")) == 1 && length(node_line("bridges")) == 1 &&
+        grepl('"Tie changes chosen\\nby risk perception"', node_line("choice"), fixed = TRUE) &&
+        grepl('"Ties between\\nagents who differ\\nin risk perception"', node_line("bridges"), fixed = TRUE))
+prop <- grep("^PROPOSED = ", cld, value = TRUE)
+prop_edges <- if (length(prop) == 1) regmatches(sub("#.*", "", prop), gregexpr('\\("[a-z]+", "[a-z]+"\\)', sub("#.*", "", prop)))[[1]]
+check("... PROPOSED holds exactly the two proposed links (low-risk ties -> transmission, bridging ties -> transmission), drawn dashed",
+      length(prop) == 1 && length(prop_edges) == 2 &&
+        setequal(prop_edges, c('("lowrisk", "transmission")', '("bridges", "transmission")')) &&
+        any(grepl("if (a, b) in PROPOSED", cld, fixed = TRUE)))
+check("... the key texts \"model rule or result\" and \"proposed link\"",
+      any(grepl('"model rule or result"', cld, fixed = TRUE)) && any(grepl('"proposed link"', cld, fixed = TRUE)))
 
 cat("\n## the exports\n")
 ex <- tryCatch(list(schematic = tar_read(export_fig_model_schematic), cld = tar_read(export_fig_model_cld)),
