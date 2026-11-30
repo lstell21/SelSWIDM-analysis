@@ -154,7 +154,7 @@ def draw(out_base, sizes=(7, 6.5, 6), width_mm=140, emphasis="selective"):   # L
             col = MUTED_RED if lid.startswith("R") else MUTED_BLUE
         ax.text(x, y + 0.07, "\u21bb " + lid, ha="center", va="bottom", fontsize=mid, fontweight="bold", color=col, zorder=4)
         ax.text(x, y + 0.03, name, ha="center", va="top", fontsize=small, color=col, linespacing=1.0, zorder=4)
-    kx, ky = 5.95, 0.30   # key: model rule or result (solid), proposed link (dashed, as PROPOSED)
+    kx, ky = 5.85, 0.30   # key: model rule or result (solid), proposed link (dashed, as PROPOSED)
     for dy, ls, label in ((0.13, "solid", "model rule or result"), (0.0, (0, (3.2, 1.8)), "proposed link")):
         ax.plot([kx, kx + 0.30], [ky + dy, ky + dy], color=NAVY, lw=0.8, linestyle=ls, zorder=4)
         ax.text(kx + 0.36, ky + dy, label, ha="left", va="center", fontsize=small, color=NAVY, zorder=4)
