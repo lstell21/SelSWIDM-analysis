@@ -23,6 +23,10 @@ done
 tar -xzf <deposit>/recording-check.tgz -C data    # unpacks into data/recording-check/
 ```
 
+On Windows, run these commands in Git Bash and write `<deposit>` in the form `/c/Users/...`: with
+`C:/Users/...`, GNU tar reads `C:` as a remote host and stops (`--force-local` also avoids this). The commands
+do not run in PowerShell as written.
+
 | folder | batch | read by |
 |---|---|---|
 | `data/rerun/main/` | main design | design `main` (`R/00_data-wrangling.R`) |
@@ -41,9 +45,13 @@ paper and the supplement do not use it. Only scope `all` reads it (see Run).
 
 ## Setup (once per machine)
 
+**R.** R 4.6.1, the version in `renv.lock`. If several R versions are installed, or `Rscript` is not on
+PATH (Windows), call the `Rscript` of R 4.6.1 by its full path, for example
+`C:\Program Files\R\R-4.6.1\bin\Rscript.exe`, or put its folder first on PATH.
+
 **R packages.** `Rscript automate_renv_restore.R` — restores package by package
 so one compilation failure does not block the rest, and records anything it had
-to upgrade.
+to upgrade. The first restore downloads renv and the packages, so it needs internet.
 
 **Pandoc.** `tar_render()` uses rmarkdown, which does not find Quarto's bundled
 pandoc on its own; without it the `report_analysis` target fails with
@@ -97,19 +105,24 @@ rows in the CSVs). The files committed in `reports/` are those of scope
 the shading the figures that draw it and the report (about 20 min); the
 targets of scope `all` alone stay up to date.
 
-**Run time** (on the laptop). The first run merges each design's shards into
+**Run time and memory.** The first run merges each design's shards into
 merge caches beside its `split/` (`simulation-summary-*.csv`,
-`round-summary-*.csv`). The round summaries take longest: main 1 h 10 min
+`round-summary-*.csv`). The round summaries take longest: on the first laptop main 1 h 10 min
 (filtered) and 1 h 42 min (complete), w0 1 h 4 min, paired 1 h 2 min (scope
-`all` only). In all, the first run takes about 8 h in scope `paper` and 10 h in
-scope `all`, the sum of the targets' build times. Later runs read
+`all` only). In all, the first run took about 8 h in scope `paper` and 10 h in
+scope `all` there, the sum of the targets' build times; on a second Windows laptop (Intel Core Ultra 7, 32 GB)
+it took 3 h in scope `paper`. One R process needs about 18 GB of free memory at its peak (when the three
+figures over time are saved). Later runs read
 the merge caches and rebuild only outdated targets: 1–2 min when nothing
-changed.
+changed. After a full build, `tar_outdated()` still lists 68 targets: the four manifests that always
+rerun (`cue = tar_cue(mode = "always")`) and the targets downstream of them.
 
 **Tests.** After a build, `Rscript tests/test_<name>.R` from the repository
-root, one file at a time (about 16 min for all of them), with the scope of
+root, one file at a time (10–16 min for all of them), with the scope of
 that build; most of them read the built targets. The sections on targets of
 scope `all` skip, with a message, while their data folder is not unpacked.
+Three more sections (in `test_hg.R`, `test_mechanism.R` and `test_model_figures.R`) compare against
+reference files of the authors that are not in the repository; they skip with a message as well.
 
 ## Outputs
 
