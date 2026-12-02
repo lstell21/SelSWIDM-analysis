@@ -150,9 +150,9 @@ predates that and will not run against current output.
 
 If you use this code, please cite the paper:
 
-Stellbrink, L., Nunner, H., and Calero Valdez, A. When Birds of a Feather Flock
-Under Threat: How Selective Contact Behavior Shapes Network Composition and
-Disease Dynamics. Submitted to *Social Networks*.
+Stellbrink, L., Nunner, H., and Calero Valdez, A. Flocking Under Threat: How
+Selective Contact Behavior Shapes Network Composition and Disease Dynamics.
+Submitted to *Social Networks*.
 
 The release selcor-v1.0 of this repository is archived on Zenodo:
 <https://doi.org/10.5281/zenodo.24685090>. The DOI
